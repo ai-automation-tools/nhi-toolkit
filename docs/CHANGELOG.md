@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-07
+
+- `docs/README.md` indexes the suite docs and each tool's, and the root README links it and ends on a Docs · Security · License footer, as the org layout asks.
+
 ## 2026-12-04
 
 - *Phase 2* One suite homepage, `nhi-toolkit.ai-automation-tools.dev`, replaces the two tool homepages, which forward to it. One Cronsole catalog there: `publish-registry.yml` merges both tools' `registry/`, and each tool's drift check compares only its own entries.
