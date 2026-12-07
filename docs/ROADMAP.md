@@ -32,7 +32,7 @@ stale, in the same commit.
 - [x] `scope-drift-trimmer` archived with a README pointing here — done 2026-12-04: scope-drift-trimmer #25. `scope-drift-trimmer-site` stays: it serves the homepage and the Cronsole catalog
 - [x] Local clone folder renamed `Live_Apps/ghost-grant` → `Live_Apps/nhi-toolkit` and the archived clone moved to `Repos/Archive/scope-drift-trimmer`; then the four jobs' `repo`, the `fleet.json` path and REPOS.md (`Update-RepoInventory.ps1`) follow. Done 2026-12-06: the clone is `Mike_IAM/Repos/nhi-toolkit` (restructure phase 2), the archived clone is in `Repos/Archive/scope-drift-trimmer`, and the jobs, `fleet.json` and REPOS.md follow.
 - [x] One suite homepage at `nhi-toolkit.ai-automation-tools.dev` covering both tools, with one Cronsole catalog at `/registry/` holding both packs; the two tool homepages forward to it, `registry-drift.yml` checks only the new host, and Cronsole's gallery `EXTERNAL_SOURCES` lists it in place of the two old hosts — done 2026-12-04: `ghost-grant-site` renamed `nhi-toolkit-site` (nhi-toolkit-site #6); `publish-registry.yml` merges every `tools/<tool>/registry/`; each tool's `--published` compares only its own entries; Scope Drift Trimmer's template now points at `tools/scope-drift-trimmer` of a suite clone
-- [ ] `scope-drift-trimmer-demo.` forwards to `nhi-toolkit-demo./scope-drift-trimmer/` (a `404.html` and index redirect in the archived repo's Pages, or the record dropped) 🔒 Needs owner
+- [x] `scope-drift-trimmer-demo.` forwards to `nhi-toolkit-demo./scope-drift-trimmer/` — done 2026-12-07: the archived repo's Pages now serve an index and `404.html` redirect from a `gh-pages` branch (query and hash kept); repo re-archived
 
 ## 🔗 Phase 3: Everything that named the old repos (done 2026-12-04)
 
