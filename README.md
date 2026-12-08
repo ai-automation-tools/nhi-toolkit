@@ -61,7 +61,7 @@ Then run a tool from its folder, as its README shows: `cd tools/scope-drift-trim
 |:---|:---|
 | [`tools/<tool>/`](tools/) | One folder per tool: its own `package.json`, source, tests, demo page, docs, Cronsole catalog and `SECURITY.md` |
 | [`site/`](site/) | The demo index that links each tool's demo |
-| [`docs/`](docs/) | The suite [roadmap](docs/ROADMAP.md) and [changelog](docs/CHANGELOG.md). Each tool keeps its own under `tools/<tool>/docs/` |
+| [`docs/`](docs/README.md) | The suite [roadmap](docs/ROADMAP.md) and [changelog](docs/CHANGELOG.md). Each tool keeps its own under `tools/<tool>/docs/` |
 | [`.github/workflows/`](.github/workflows/) | CI over every tool (Ubuntu and Windows), the demo site, and the Cronsole catalog publish and drift checks |
 
 ## ➕ Adding a tool
@@ -76,3 +76,9 @@ workspace), a demo that uses relative paths only, a row in the table above, a li
 MIT. See [LICENSE](LICENSE).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<p align="center">
+  <a href="docs/README.md">Docs</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">License</a>
+</p>
