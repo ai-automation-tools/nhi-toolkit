@@ -120,9 +120,10 @@ Scope Drift Trimmer group.
 | [**Export your data**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html) | The AWS CLI and PowerShell commands that export AWS IAM, Entra ID and Okta, what each needs, and each one's window |
 | [**Rule catalog**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-rules.html) | When each of the four rules fires and at what severity, and what each importer records as used, unused or unknown |
 
-To run the review unattended, import the Cronsole template
-[**Inventory Access Review**](https://cronsole.ai-automation-tools.dev/#/t/scope-drift-trimmer-inventory-review), or
-[the pack](https://cronsole.ai-automation-tools.dev/#/collection/scope-drift-trimmer):
+To run the review unattended, import a Cronsole template:
+[**Inventory Access Review**](https://cronsole.ai-automation-tools.dev/#/t/scope-drift-trimmer-inventory-review) on an inventory another suite tool writes,
+[**Export Folder Access Review**](https://cronsole.ai-automation-tools.dev/#/t/scope-drift-trimmer-export-review) on a folder of your AWS IAM, Entra ID or Okta exports, or
+[the pack](https://cronsole.ai-automation-tools.dev/#/collection/scope-drift-trimmer) with both:
 [Schedule it with Cronsole](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-analyze.html#schedule-it-with-cronsole).
 The catalog is built by `node scripts/build-registry.ts` into [`registry/`](registry/) and published to
 `https://nhi-toolkit.ai-automation-tools.dev/registry/`, merged with the suite's other catalogs, where the gallery reads it.

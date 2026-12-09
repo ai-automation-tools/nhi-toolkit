@@ -15,6 +15,7 @@ for (const [name, fetchFn, want] of [
   ["a 429 is unknown", answering(429, { "retry-after": "60" }), "unknown"],
   ["a 500 is unknown", answering(500), "unknown"],
   ["a 503 is unknown", answering(503), "unknown"],
+  ["a 410 (retired API version) is unknown", answering(410), "unknown"],
   ["a network error is unknown", async () => { throw new TypeError("fetch failed"); }, "unknown"],
 ] as const) {
   test(`github: ${name}`, async () => {
@@ -29,11 +30,22 @@ test("github: a request that outlasts the timeout is unknown", async () => {
   assert.equal(await github(TOKEN, hang, 20), "unknown");
 });
 
-test("github: calls GET /user with the token as a bearer and nothing else", async () => {
-  let seen: { url: string; method: string; auth: string | null } | undefined;
+test("github: calls GET /user with the token as a bearer, on API version 2026-03-10", async () => {
+  let seen: { url: string; method: string; auth: string | null; version: string | null } | undefined;
   await github(TOKEN, async (url, init) => {
-    seen = { url: String(url), method: init?.method ?? "GET", auth: new Headers(init?.headers).get("authorization") };
+    const headers = new Headers(init?.headers);
+    seen = {
+      url: String(url),
+      method: init?.method ?? "GET",
+      auth: headers.get("authorization"),
+      version: headers.get("x-github-api-version"),
+    };
     return new Response("{}", { status: 200 });
   });
-  assert.deepEqual(seen, { url: "https://api.github.com/user", method: "GET", auth: `Bearer ${TOKEN}` });
+  assert.deepEqual(seen, {
+    url: "https://api.github.com/user",
+    method: "GET",
+    auth: `Bearer ${TOKEN}`,
+    version: "2026-03-10",
+  });
 });

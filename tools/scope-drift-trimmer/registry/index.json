@@ -2,6 +2,29 @@
   "registryVersion": "1.0",
   "templates": [
     {
+      "id": "scope-drift-trimmer-export-review",
+      "name": "Scope Drift Trimmer: Export Folder Access Review",
+      "description": "Runs `sdt analyze` on a folder of AWS IAM, Entra ID or Okta export files, the ones the export commands on https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html write, and writes an Agent Security Suite inventory with scope-drift-trimmer findings: dormant privileged identities, unused grants, narrower permissions, and write or admin grants whose use the platform doesn't record. Fails the run when a finding is at or above the chosen severity, so the failure alert is the prompt to review. Every finding carries a draft remediation for a human to review and run; nothing is applied. You refresh the folder yourself, whenever you export again; usage windows end when the export was taken, not when the run starts, so a week you don't refresh it gives the same answer. AWS files record that time themselves; an Entra ID or Okta export needs the exported-at.json its script writes, and without it every window ends at the run's time and the summary says so. Reads the folder's .json files, writes one, makes no network call and holds no credential. Needs Node 22.18 or newer and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root; the clone path is its tools/scope-drift-trimmer folder.",
+      "category": "monitoring",
+      "tags": [
+        "scope-drift-trimmer",
+        "access-review",
+        "nhi",
+        "iam",
+        "least-privilege"
+      ],
+      "runtime": "node",
+      "os": "cross-platform",
+      "compatibleTargets": [
+        "windows",
+        "cronsole-native",
+        "linux",
+        "macos"
+      ],
+      "path": "templates/scope-drift-trimmer-export-review.json",
+      "sha256": "90141949d867e747d4db36a7c529fa0795d8f5ec0b3863df9a2078fdc736784d"
+    },
+    {
       "id": "scope-drift-trimmer-inventory-review",
       "name": "Scope Drift Trimmer: Inventory Access Review",
       "description": "Runs `sdt analyze` on an Agent Security Suite inventory that another suite tool writes on its own schedule, and writes it back with scope-drift-trimmer findings: dormant privileged identities, unused grants, narrower permissions, and write or admin grants whose use the platform doesn't record. Fails the run when a finding is at or above the chosen severity, so the failure alert is the prompt to review. Every finding carries a draft remediation for a human to review and run; nothing is applied. Usage windows end when the inventory's data was taken, not when the run starts, so a day the other tool skips gives the same answer. Reads one file, writes one, makes no network call and holds no credential. Needs Node 22.18 or newer and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root; the clone path is its tools/scope-drift-trimmer folder.",
@@ -29,12 +52,13 @@
     {
       "id": "scope-drift-trimmer",
       "name": "Scope Drift Trimmer: Access Review",
-      "description": "Re-runs the non-human identity access review on the inventory the Agent Security Suite writes, and fails when a finding needs a human.",
+      "description": "Re-runs the non-human identity access review on the inventory the Agent Security Suite writes, or on your AWS IAM, Entra ID and Okta exports, and fails when a finding needs a human.",
       "templateIds": [
-        "scope-drift-trimmer-inventory-review"
+        "scope-drift-trimmer-inventory-review",
+        "scope-drift-trimmer-export-review"
       ],
       "path": "packs/scope-drift-trimmer.json",
-      "sha256": "222f26869d20f7a8c18f85b32726a2080055e2aeacf085ae72e0727606f9457a"
+      "sha256": "6c11f25e9909ef22e514ce8eed8c76a946087a95f2fb4308ca16dea9ef36f473"
     }
   ]
 }
