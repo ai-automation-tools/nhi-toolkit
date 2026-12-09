@@ -30,14 +30,14 @@ async function ask(
 // GET /user is GitHub's whoami and changes nothing. 200 means the token still works, 401
 // means GitHub refuses it. Anything else (403 rate limit, 5xx, timeout, network error) is
 // unknown, never dead. GitHub's Credential Revocation API was not used: it revokes tokens,
-// and GhostGrant only reads.
+// and GhostGrant only reads. A retired API version answers 410 Gone, which lands in unknown.
 export const github: Adapter = (token, fetchFn, timeoutMs = TIMEOUT_MS) =>
   ask(timeoutMs, async (signal) => {
     const res = await fetchFn("https://api.github.com/user", {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+        "X-GitHub-Api-Version": "2026-03-10",
         "User-Agent": "ghostgrant",
       },
       signal,

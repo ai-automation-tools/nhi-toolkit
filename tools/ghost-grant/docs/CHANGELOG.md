@@ -15,6 +15,9 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- The GitHub adapter asks on REST API version `2026-03-10` instead of `2022-11-28` (supported until March 10, 2028). None of that version's breaking changes touches `GET /user`, so 200 is still alive and 401 dead; a test pins the header, and another that a `410 Gone` (what a retired version answers) is `unknown`. `docs/UPSTREAMS.md`'s GitHub row matches. *Charter and scheduling*
+- The suite homepage's Resources link README › Responsible use, closing that item. *Charter and scheduling*
+- Roadmap: ticked **Cronsole catalog**, already true: the catalog publishes to `nhi-toolkit-site`, the drift check is green daily, and the suite homepage's Schedule it section links the `ghost-grant` pack in Cronsole's gallery. *Charter and scheduling*
 - How to use GhostGrant moved to the suite's docs site, https://nhi-toolkit.ai-automation-tools.dev/docs/: four pages in its GhostGrant group (Manifest format, Checks and alerts, Reports, Suite inventories) on a new NHI Toolkit docs section. `docs/manifest.md` and `docs/inventory.md` are gone, the README's Live checks, Re-checks and alerts, Reports and Suite inventories sections became one Docs section, every link points at the pages, and `AGENTS.md` has a *Docs site* section with the page map. *Charter and scheduling*
 - The Cronsole catalog is published at `nhi-toolkit.ai-automation-tools.dev/registry/`, merged with Scope Drift Trimmer's; the homepage is the suite's, and `ghost-grant.ai-automation-tools.dev` forwards to it.
 - The upstream check queued the move to GitHub REST API version `2026-03-10` (`2022-11-28` is supported until March 10, 2028) and recorded the Pages and ESLint rows as checked. *Upstream*
