@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/now-phase_2:_suite_homepage-F59E0B?style=for-the-badge" alt="Now: Phase 2">
+  <img src="https://img.shields.io/badge/now-after_public_release-F59E0B?style=for-the-badge" alt="Now: after public release">
   <img src="https://img.shields.io/badge/stage-public_since_2026--11--03-2ea44f?style=for-the-badge" alt="Stage: public since 2026-11-03">
   <a href="../README.md"><img src="https://img.shields.io/badge/↩-README-6B7280?style=for-the-badge" alt="Back to README"></a>
 </p>
@@ -24,7 +24,7 @@ stale, in the same commit.
 - [x] One CI (Ubuntu and Windows) with each tool's extra checks; one Pages site serving `/ghost-grant/`, `/scope-drift-trimmer/` and an index — done 2026-12-04
 - [x] Repo, demo and clone URLs in both tools point at `nhi-toolkit` — done 2026-12-04
 
-## 🏷️ Phase 2: Rename and hosts
+## 🏷️ Phase 2: Rename and hosts (done 2026-12-07)
 
 - [x] Repo renamed `ghost-grant` → `nhi-toolkit` — done 2026-12-04: GitHub redirects the old URLs
 - [x] Pages custom domain is `nhi-toolkit-demo.ai-automation-tools.dev`, HTTPS enforced; `/`, `/ghost-grant/` and `/scope-drift-trimmer/` answer 200 — done 2026-12-04. `ghost-grant-demo.` no longer resolves to anything; `scope-drift-trimmer-demo.` still serves the archived repo's last build
@@ -51,6 +51,8 @@ stale, in the same commit.
 Nothing below blocks go-live.
 
 ### Growth
+
+The suite's routines work each tool's own roadmap (`tools/<tool>/docs/ROADMAP.md`); the runway checks count those too.
 
 - [ ] The next NHI tool lands as `tools/<name>/`, not a new repo; the org pipeline's graduate stage knows to put Pillar A identity tools here
 - [ ] One `nhi` command with a subcommand per tool, once a third tool makes two bin names a nuisance
