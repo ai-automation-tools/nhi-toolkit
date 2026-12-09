@@ -1,6 +1,6 @@
 // Entra import: a Microsoft Graph export of service principals (with owners expanded),
 // their appRoleAssignments, oauth2PermissionGrants and the beta servicePrincipalSignInActivity
-// report, written by the README's PowerShell snippet as { "value": [...] } files. Shapes,
+// report, written by the docs site's PowerShell export as { "value": [...] } files. Shapes,
 // checked 2026-11-10:
 // https://learn.microsoft.com/graph/api/resources/serviceprincipal
 // https://learn.microsoft.com/graph/api/resources/approleassignment

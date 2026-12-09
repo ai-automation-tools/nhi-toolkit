@@ -1,5 +1,5 @@
 // Okta import: service apps from the OAuth Client API, their scope grants and 90 days of System
-// Log events for them, as the README's PowerShell writes them (one JSON array per page).
+// Log events for them, as the docs site's PowerShell export writes them (one JSON array per page).
 // Shapes, checked 2026-11-21:
 // https://developer.okta.com/docs/api/openapi/okta-oauth/oauth/client/listclients
 //   ("Okta uses the app ID for the client_id"; client_secret is only returned on create)
