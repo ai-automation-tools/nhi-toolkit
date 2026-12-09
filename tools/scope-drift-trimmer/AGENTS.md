@@ -124,11 +124,38 @@ Carried from the spec. If a roadmap item seems to need one of these, stop and fl
 - Commit messages: plain imperative sentences ("Add the unused-grant rule"), no Conventional
   Commit prefixes.
 
+## Docs site
+
+How to use Scope Drift Trimmer lives on the suite's docs site, not in this repo: https://nhi-toolkit.ai-automation-tools.dev/docs/, the
+Scope Drift Trimmer group. The pages are hand-edited HTML in the `docs/` folder of `ai-automation-tools/nhi-toolkit-site`
+(private; its `AGENTS.md` has the page rules). Setup (clone, install, build, the quick start) stays in
+`README.md`; the roadmap, changelog, spec, `UPSTREAMS.md` and other project documents stay in `docs/`.
+
+**A change needs a docs update** when it adds or changes behaviour a user sees; fixes a bug
+the pages describe, work around or list as a limit; adds, renames or removes a command, flag,
+exit code, rule, severity, importer, export file or export command; changes what an importer
+records as used, unused or unknown; or changes the security model. Refactors, tests and
+changes no user can notice need none.
+
+| Page | Covers |
+|:---|:---|
+| `docs/index.html` | The suite intro: one card per page, grouped by tool |
+| `docs/scope-drift-trimmer-analyze.html` | `sdt analyze` usage and flags, inputs, when a window ends, exit codes, the summary for the inventory, Entra and Okta fixtures, the Cronsole template |
+| `docs/scope-drift-trimmer-exports.html` | The AWS CLI, Entra ID and Okta export commands, what each needs, `exported-at.json`, each platform's window |
+| `docs/scope-drift-trimmer-rules.html` | The `usageKnown` rule, when a window ends, the four rules with severities and drafts, what the AWS, Entra and Okta importers record |
+
+**How:** edit the pages on a branch of `nhi-toolkit-site` named exactly as this PR's branch,
+link the two PRs both ways, and merge the site PR first (the org PR sweep pairs them by
+name). A new page goes in every page's sidebar. Every PR body has a `Docs site:` line: the
+site PR's link, or `no change` and why. Links meant for a user (README, `--help`, error and
+summary messages) point at the pages, never at a Markdown guide.
+
 ## What "done" means for a roadmap item
 
 1. The item's own text is true of the code, checked by running it.
 2. `npm run lint`, `npm test` and `npm run build` pass, and new behaviour has a test.
-3. Anything the change made untrue is fixed: `README.md`, `docs/`, this file.
+3. Anything the change made untrue is fixed: `README.md`, `docs/`, this file, and the docs
+   site pages (*Docs site* above).
 4. `docs/CHANGELOG.md` has a line for it, tagged with the roadmap phase in italics, in the
    same commit that flips the box to `- [x]` with a dated note.
 5. It's on a `roadmap/auto-<date>` branch with a PR into `main`. Never push to `main`.

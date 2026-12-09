@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/README.md"><strong>Explore the docs »</strong></a>
+  <a href="https://nhi-toolkit.ai-automation-tools.dev/docs/"><strong>Explore the docs »</strong></a>
 </p>
 
 <p align="center">
@@ -59,13 +59,13 @@ It is a local CLI. There's no GhostGrant server, no account, and no telemetry.
 
 | Feature | Status |
 |:---|:---|
-| **`ghostgrant decommission <manifest>`** | ✅ Records a decommission entry with a timestamp and the manifest's checksum. [Manifest format](docs/manifest.md) |
+| **`ghostgrant decommission <manifest>`** | ✅ Records a decommission entry with a timestamp and the manifest's checksum. [Manifest format](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-manifest.html) |
 | **`ghostgrant check --mock`** | ✅ Runs every check that's due against canned responses and prints alive/dead |
-| **`ghostgrant check --live`** | ✅ GitHub: asks `GET /user` with each token you pipe in. 200 is alive, 401 is dead, a timeout, 5xx or rate limit is unknown. [Live checks](#-live-checks) |
+| **`ghostgrant check --live`** | ✅ GitHub: asks `GET /user` with each token you pipe in. 200 is alive, 401 is dead, a timeout, 5xx or rate limit is unknown. [Live checks](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-checks.html#live-checks) |
 | **Slack adapter** | ✅ `check --live` asks Slack's `auth.test`. `ok: true` is alive; `invalid_auth`, `token_revoked`, `token_expired` or `account_inactive` is dead; any other error, a 429, 5xx or timeout is unknown. |
 | **Re-check windows and flip alerts** | ✅ Each `check` runs the window that's due (at decommission, then 24h, 7d, 30d, 90d) and skips records with nothing due. Dead-to-alive prints an `ALERT` and goes to `alerts.log`. |
-| **`ghostgrant report <agent>`** | ✅ A dated plain-text report of every check for one agent and what it found, or the same data with `--json`. [Reports](#-reports) |
-| **Agent Security Suite inventories** | ✅ `ghostgrant import <inventory.json>` records every retired identity in the suite's shared format; `ghostgrant export --format inventory` writes the checks back as `lastVerifiedDeadAt` and `critical` findings. Both validate against the vendored schema. [Inventory format](docs/inventory.md) |
+| **`ghostgrant report <agent>`** | ✅ A dated plain-text report of every check for one agent and what it found, or the same data with `--json`. [Reports](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-reports.html) |
+| **Agent Security Suite inventories** | ✅ `ghostgrant import <inventory.json>` records every retired identity in the suite's shared format; `ghostgrant export --format inventory` writes the checks back as `lastVerifiedDeadAt` and `critical` findings. Both validate against the vendored schema. [Suite inventories](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html) |
 | **AWS IAM, Okta, Google Workspace** | Slices 5 to 7 |
 | **Static demo dashboard** | ✅ `site/` renders a bundled report for a fictional agent (GitHub credentials, every window, one flip) with the CLI's own `Report` type. `npm run build` writes it to `_site/site/`, and the Pages workflow publishes it to [nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) on every push to `main`. The page links the same sample as a downloadable inventory |
 
@@ -93,7 +93,7 @@ These are out of scope on purpose, so please don't open an issue asking for them
   reaches a record, a report, a log line or an error message.
 - **Tokens never go in a manifest.** A manifest names each credential by provider, type, a
   visible prefix and a salted hash. `decommission` refuses anything that looks like a raw
-  token, without echoing it. [Manifest format](docs/manifest.md)
+  token, without echoing it. [Manifest format](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-manifest.html)
 - **A report isn't compliance evidence.** It says what was checked and what each provider
   answered, on the dates it ran. It isn't signed, attested or audit-grade.
 
@@ -107,7 +107,7 @@ cd nhi-toolkit && npm install && cd tools/ghost-grant
 # 2. Build the CLI into dist/ and the demo page into _site/site/
 npm run build
 
-# 3. Record the example manifest (format: docs/manifest.md) and check it in mock mode
+# 3. Record the example manifest and check it in mock mode
 node dist/cli.js decommission examples/manifest.yaml
 node dist/cli.js check --mock
 node dist/cli.js report billing-bot --mock
@@ -120,103 +120,29 @@ npm test && npm run lint
 Records live under `$GHOSTGRANT_HOME` (default `~/.ghostgrant`); point it somewhere else to
 try things without touching your real records.
 
-## 🔑 Live checks
+## 📖 Docs
 
-`check --live` needs the tokens themselves, which the manifest never holds. Pipe them in on
-stdin, one per line. Each token goes to the credential whose `prefix` it starts with, is
-sent to that provider once, and is dropped when the run ends. Nothing prints or stores it.
+How to use GhostGrant once it's built lives on the [NHI Toolkit docs](https://nhi-toolkit.ai-automation-tools.dev/docs/), in the
+GhostGrant group. In those pages `ghostgrant` means `node dist/cli.js` here until it's on npm.
 
-```bash
-printenv OLD_AGENT_GH_TOKEN OLD_AGENT_SLACK_TOKEN | node dist/cli.js check --live
-```
-
-A credential with no matching token, or more than one, reports `unknown` and nobody is
-called. So does every provider that doesn't have an adapter yet. `unknown` never counts as
-dead.
-
-## ⏱️ Re-checks and alerts
-
-Each credential gets checked at decommission, then 24 hours, 7 days, 30 days and 90 days
-after it. Run `ghostgrant check` as often as you like, by hand or from cron: it only asks
-about the window that's due and says when the next one is. If you miss a window, the next
-run checks the latest one that's due instead. An `unknown` answer doesn't settle a window,
-so the next run asks again.
-
-A credential whose last definite answer was dead and now answers alive prints an `ALERT`
-line and adds one JSON line to `$GHOSTGRANT_HOME/alerts.log`. Mock and live answers are kept
-apart, so a canned answer never counts as a real check.
-
-`ghostgrant check` exits so a scheduler can act on it:
-
-| Exit code | Meaning |
-|---|---|
-| `0` | No new alert: everything due was checked, or nothing was due |
-| `1` | Error, such as a missing `--mock`/`--live` flag |
-| `2` | This run wrote at least one new `ALERT` |
-
-A credential that stays alive after its flip alerts once, so the next run is back to `0`.
-Any non-zero exit is worth a notification: `2` is a flip, `1` means the check didn't run.
-
-### Schedule it with Cronsole
-
-Both schedules are templates in the [Cronsole](https://cronsole.ai-automation-tools.dev/)
-gallery. Each runs the built CLI in your clone through `bash`, with `GHOSTGRANT_HOME` set to
-the folder you decommissioned into.
-
-| Template | Runs | When |
-|:---|:---|:---|
-| [**Daily Credential Re-check**](https://cronsole.ai-automation-tools.dev/#/t/ghost-grant-recheck) | `printenv <token variables> \| ghostgrant check --live`: the tokens come from environment variables you name (task secrets in Cronsole) and are piped on stdin, never written down. The run fails with `2` on a new `ALERT` and `1` when the check didn't run. | daily |
-| [**Weekly Report**](https://cronsole.ai-automation-tools.dev/#/t/ghost-grant-report) | `ghostgrant report <agent> --json > <file>`, from the local records only: no provider call, no token. | weekly |
-
-[Both as a pack](https://cronsole.ai-automation-tools.dev/#/collection/ghost-grant). The catalog
-is built by `node scripts/build-registry.ts` into [`registry/`](registry/) and published to
-`https://nhi-toolkit.ai-automation-tools.dev/registry/`, merged with the suite's other catalogs, where the gallery reads it. Until the
-first publish, the gallery links don't open the templates yet.
-
-## 📄 Reports
-
-`ghostgrant report <agent>` prints every live check for one agent: each credential, each
-window, when it was asked and what came back, with any dead-to-alive flip marked. Add
-`--mock` to report the mock checks instead (the two are never mixed), and `--json` for the
-same data as JSON. The JSON shape is the `Report` type in [`src/report.ts`](src/report.ts).
-
-The last line says what the checks add up to:
-
-| Verdict | Meaning |
+| Page | What's on it |
 |:---|:---|
-| `clean` | Every credential answered dead at every window checked, through 90d |
-| `dead-so-far` | Every answer so far is dead; the line says when the next check is due |
-| `unknown` | A credential has no alive or dead answer for a window that was checked |
-| `alive` | A credential's latest answer is alive |
-| `flipped` | A credential went from dead back to alive |
-| `not-checked` | No checks of that kind yet |
+| [**Manifest format**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-manifest.html) | The manifest's fields, what gets rejected, and where records and alerts are kept |
+| [**Checks and alerts**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-checks.html) | `check --mock` and `--live`, piping tokens, what each provider answers, the re-check windows, flip alerts, exit codes and the Cronsole schedules |
+| [**Reports**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-reports.html) | `report` as text and `--json`, and what each verdict means |
+| [**Suite inventories**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html) | `import`, `export --format inventory`, fingerprint pairing and handing the export to ASCC |
 
-`unknown` never counts as dead, so it keeps a report from being `clean`. The report says
-what was checked and what each provider answered, nothing more: it isn't signed, and it
-isn't compliance evidence.
-
-## 🧩 Suite inventories
-
-Other Agent Security Suite tools write the same
-[agent inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
-so a retired agent one of them found can be checked here without writing a manifest:
-
-```bash
-node dist/cli.js import inventory.json                          # records each retired identity
-node dist/cli.js check --mock
-node dist/cli.js export --format inventory --mock > checked.json
-```
-
-Imported credentials pair with stdin tokens by fingerprint in `check --live`. The export
-carries each credential's last dead answer as `lastVerifiedDeadAt`, and a critical
-`ghost-grant/credential-still-live` finding for any that still answers alive. Details in
-[docs/inventory.md](docs/inventory.md).
+To run it unattended, import the Cronsole templates
+[**Daily Credential Re-check**](https://cronsole.ai-automation-tools.dev/#/t/ghost-grant-recheck) and
+[**Weekly Report**](https://cronsole.ai-automation-tools.dev/#/t/ghost-grant-report), or
+[both as a pack](https://cronsole.ai-automation-tools.dev/#/collection/ghost-grant):
+[Schedule it with Cronsole](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-checks.html#schedule-it-with-cronsole).
 
 ## 🗂️ What's in here
 
 | Folder | What's inside |
 |:---|:---|
-| [**📚 docs/**](docs/README.md) | The roadmap, the changelog, and the product spec and build plan. |
+| [**📚 docs/**](docs/README.md) | The roadmap, the changelog, and the product spec and build plan. How to use the tool is on the [docs site](https://nhi-toolkit.ai-automation-tools.dev/docs/). |
 | [**🧰 src/**](src/README.md) | The CLI source. |
 | [**📝 examples/**](examples/manifest.yaml) | A sample manifest for a fictional agent, used in the quick start. |
 | [**🧩 schemas/**](schemas/agent-inventory.schema.json) | The Agent Security Suite inventory schema v0.1, vendored unedited. Import and export validate against it. |
@@ -234,12 +160,12 @@ carries each credential's last dead answer as `lastVerifiedDeadAt`, and a critic
 |:---|:---|
 | [**ai-automation-tools**](https://github.com/ai-automation-tools) | The org this lives in. Its other tools are listed on the profile page. |
 | [**CloakScan**](https://github.com/ai-automation-tools/cloakscan) | Another agent-security tool in the org. GhostGrant checks that a retired agent's credentials stopped working; CloakScan checks the pages a live agent reads for hidden instructions. |
-| [**AI Security Command Center**](https://github.com/ai-automation-tools/ai-security-command-center) | The suite's enforcing tool: a Claude Code hook that asks Cedar policy before each tool call. `ascc inventory --import` reads GhostGrant's inventory export, so the retired identities you check here show up in its inventory. See [Inventory format](docs/inventory.md#use-it-with-ascc). |
+| [**AI Security Command Center**](https://github.com/ai-automation-tools/ai-security-command-center) | The suite's enforcing tool: a Claude Code hook that asks Cedar policy before each tool call. `ascc inventory --import` reads GhostGrant's inventory export, so the retired identities you check here show up in its inventory. See [Use it with ASCC](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html#use-it-with-ascc). |
 
 ---
 
 <p align="center">
-  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> on <a href="https://nodejs.org/">Node.js</a> · <a href="docs/README.md">Docs</a> · <a href="../../LICENSE">MIT License</a>
+  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> on <a href="https://nodejs.org/">Node.js</a> · <a href="https://nhi-toolkit.ai-automation-tools.dev/docs/">Docs</a> · <a href="../../LICENSE">MIT License</a>
 </p>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

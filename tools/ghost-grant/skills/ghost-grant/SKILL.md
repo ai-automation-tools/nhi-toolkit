@@ -98,7 +98,7 @@ credentials:
 The whole file is rejected (exit 1, nothing recorded) if it is empty, not YAML, missing or
 mis-shaping a field, has a prefix over 12 characters, or contains anything shaped like a raw
 secret (GitHub, Slack, AWS secret key, Okta, Google API or OAuth token, PEM private key).
-Errors name the field, never the value. Full reference: `docs/manifest.md` in the repo.
+Errors name the field, never the value. Full reference: https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-manifest.html
 
 ## Live checks and tokens
 
@@ -200,7 +200,7 @@ ghostgrant export --format inventory > checked.json
   already recorded. A raw-secret shape anywhere in the file rejects the whole file.
 - Export: the latest dead answer becomes `lastVerifiedDeadAt`; a credential whose latest
   definite answer is alive gets a `critical` finding `ghost-grant/credential-still-live`.
-  Other tools' findings and `x` keys pass through unchanged. Details: `docs/inventory.md`.
+  Other tools' findings and `x` keys pass through unchanged. Details: https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html
 - A `tokens.txt` holds live secrets: keep it out of the repo and delete it afterwards, or
   prefer piping from the environment.
 

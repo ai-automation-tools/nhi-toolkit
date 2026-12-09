@@ -17,7 +17,7 @@ export function exportAdapterFor(file: InputFile): Adapter | null {
 }
 
 /**
- * The file the README's Entra ID and Okta export scripts write, `{"exportedAt": "<ISO time>"}`,
+ * The file the Entra ID and Okta export scripts (docs site, "Export your data") write, `{"exportedAt": "<ISO time>"}`,
  * because neither platform's responses record when they were taken.
  */
 export const EXPORT_TIME_FILE = "exported-at.json";

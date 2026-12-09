@@ -61,7 +61,7 @@ function analyzeInventory(file: InputFile, now: Date, imported: boolean): Analys
   const err = validateInventory(document);
   if (err) throw new InventoryError(`output failed schema validation: ${formatSchemaError(err)}`);
   const note = imported && !ext.dataTime
-    ? "Windows end at this run's time: no export file records when its data was taken (the README's export scripts write exported-at.json)."
+    ? "Windows end at this run's time: no export file records when its data was taken (the export scripts at https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html write exported-at.json)."
     : "";
   return { document, findings, summary: summarize(input, file.name, dataTime, findings, note) };
 }
