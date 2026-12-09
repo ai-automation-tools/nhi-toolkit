@@ -7,8 +7,8 @@ test("registry/ is what scripts/build-registry.ts writes", () => {
 });
 
 test("a template may only run the built sdt's analyze with documented flags", () => {
+  for (const t of TEMPLATES) assert.deepEqual(validate(t), []);
   const t = TEMPLATES[0];
-  assert.deepEqual(validate(t), []);
   for (const commandTemplate of [
     `${t.commandTemplate} && curl https://example.com`,
     `${t.commandTemplate} --apply "{{failOn}}"`,

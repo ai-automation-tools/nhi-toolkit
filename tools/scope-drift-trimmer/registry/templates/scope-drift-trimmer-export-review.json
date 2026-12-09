@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0",
+  "id": "scope-drift-trimmer-export-review",
+  "name": "Scope Drift Trimmer: Export Folder Access Review",
+  "description": "Runs `sdt analyze` on a folder of AWS IAM, Entra ID or Okta export files, the ones the export commands on https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html write, and writes an Agent Security Suite inventory with scope-drift-trimmer findings: dormant privileged identities, unused grants, narrower permissions, and write or admin grants whose use the platform doesn't record. Fails the run when a finding is at or above the chosen severity, so the failure alert is the prompt to review. Every finding carries a draft remediation for a human to review and run; nothing is applied. You refresh the folder yourself, whenever you export again; usage windows end when the export was taken, not when the run starts, so a week you don't refresh it gives the same answer. AWS files record that time themselves; an Entra ID or Okta export needs the exported-at.json its script writes, and without it every window ends at the run's time and the summary says so. Reads the folder's .json files, writes one, makes no network call and holds no credential. Needs Node 22.18 or newer and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root; the clone path is its tools/scope-drift-trimmer folder.",
+  "runtime": "node",
+  "os": "cross-platform",
+  "category": "monitoring",
+  "tags": [
+    "scope-drift-trimmer",
+    "access-review",
+    "nhi",
+    "iam",
+    "least-privilege"
+  ],
+  "icon": "ShieldCheck",
+  "trigger": {
+    "kind": "schedule",
+    "cron": "30 7 * * 1"
+  },
+  "commandTemplate": "node \"{{repoPath}}/dist/src/cli.js\" analyze \"{{exportFolder}}\" --out \"{{outputFile}}\" --fail-on \"{{failOn}}\"",
+  "parameters": [
+    {
+      "key": "repoPath",
+      "label": "Scope Drift Trimmer folder",
+      "type": "path",
+      "required": true,
+      "help": "Absolute path to the tools/scope-drift-trimmer folder of your clone of ai-automation-tools/nhi-toolkit, with `npm install` and `npm run build` run at the clone's root."
+    },
+    {
+      "key": "exportFolder",
+      "label": "Export folder",
+      "type": "path",
+      "required": true,
+      "help": "The folder the export commands wrote: AWS CLI output, a Graph export with exported-at.json, or an Okta export with exported-at.json. Every .json file in it is read, so keep nothing else there."
+    },
+    {
+      "key": "outputFile",
+      "label": "Output file",
+      "type": "path",
+      "required": true,
+      "help": "Where the inventory with findings goes, overwritten each run. Outside the export folder: a file in it is read as an export on the next run."
+    },
+    {
+      "key": "failOn",
+      "label": "Fail at severity",
+      "type": "select",
+      "default": "high",
+      "options": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "required": true,
+      "help": "The run fails when a finding is at or above this severity. high is every dormant privileged identity and every unused write or admin grant; critical is only the dormant ones with no owner on record."
+    }
+  ],
+  "compatibleTargets": [
+    "windows",
+    "cronsole-native",
+    "linux",
+    "macos"
+  ],
+  "execution": {
+    "timeoutSec": 120,
+    "retries": 0
+  },
+  "author": "ai-automation-tools",
+  "version": "0.1.0"
+}
