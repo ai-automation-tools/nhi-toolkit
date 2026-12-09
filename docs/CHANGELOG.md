@@ -6,10 +6,10 @@
 
 ---
 
-
 ## 2026-12-09
 
 - Roadmap: Phase 2 marked done (2026-12-07) and the badge moved to after public release.
+
 ## 2026-12-07
 
 - `docs/README.md` indexes the suite docs and each tool's, and the root README links it and ends on a Docs · Security · License footer, as the org layout asks.
