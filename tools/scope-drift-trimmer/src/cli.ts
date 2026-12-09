@@ -11,9 +11,11 @@ const USAGE = `Usage: sdt analyze <inventory.json> [--out <file>] [--fail-on <se
        sdt --version
 
   Export files are AWS CLI output (IAM Access Analyzer unused-access findings, the analyzer,
-  its recommendations, IAM last-accessed reports) and Microsoft Graph exports (service
-  principals, appRoleAssignments, oauth2PermissionGrants, servicePrincipalSignInActivities).
-  A folder stands for every .json file in it. The README shows the export commands.
+  its recommendations, IAM last-accessed reports), Microsoft Graph exports (service
+  principals, appRoleAssignments, oauth2PermissionGrants, servicePrincipalSignInActivities)
+  and Okta exports (service apps, their scope grants, the System Log).
+  A folder stands for every .json file in it. The export commands:
+  https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html
 
   --out <file>          write the inventory with scope-drift-trimmer findings added
   --fail-on <severity>  exit 1 when a finding is at or above: ${SEVERITIES.join(", ")}

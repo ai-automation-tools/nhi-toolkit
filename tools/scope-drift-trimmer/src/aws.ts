@@ -1,5 +1,5 @@
 // AWS import: IAM Access Analyzer unused-access findings and IAM last-accessed reports, as the
-// AWS CLI writes them (README, "Export from AWS"). Roles only: IAM users can be people, and
+// AWS CLI writes them (docs site, "Export your data"). Roles only: IAM users can be people, and
 // human identities are out of scope. Shapes, checked 2026-11-10:
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetFindingV2.html
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetFindingRecommendation.html
@@ -24,7 +24,7 @@ function kindOf(o: Obj): Kind | null {
   return null;
 }
 
-/** A file holds one CLI response or an array of them (the README's loops write arrays). */
+/** A file holds one CLI response or an array of them (the export commands' loops write arrays). */
 const docs = (doc: unknown): Obj[] | null => {
   const list = Array.isArray(doc) ? doc : [doc];
   return list.length > 0 && list.every((o) => isObj(o) && kindOf(o) !== null) ? (list as Obj[]) : null;
@@ -129,7 +129,7 @@ function read(files: InputFile[]) {
       if (o.IsTruncated === true) throw new InventoryError(`${file}: the last-accessed report is truncated; export every page`);
       const services = arr(o.ServicesLastAccessed);
       const arn = o.Arn ?? services.map((s) => s.LastAuthenticatedEntity).find(roleArn);
-      if (typeof arn !== "string") throw new InventoryError(`${file}: no role ARN; add it with the README's --query`);
+      if (typeof arn !== "string") throw new InventoryError(`${file}: no role ARN; add it with --query "merge(@, {Arn: ...})" (https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html#export-from-aws)`);
       if (!roleArn(arn)) continue; // a user, group or policy report
       const r = role(arn, file);
       const times = services.map((s) => isoTime(s.LastAuthenticated, file));

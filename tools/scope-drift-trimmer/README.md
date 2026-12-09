@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/README.md"><strong>Explore the docs »</strong></a>
+  <a href="https://nhi-toolkit.ai-automation-tools.dev/docs/"><strong>Explore the docs »</strong></a>
 </p>
 
 <p align="center">
@@ -105,226 +105,33 @@ Findings: 1 critical, 3 high, 2 medium, 0 low, 4 info
   ...
 ```
 
-The same command reads export files. On the fictional Entra export in `tests/fixtures/entra/`
-(a folder stands for every `.json` file in it):
+The same command reads AWS IAM, Entra ID and Okta export files: `sdt analyze tests/fixtures/entra`
+runs it on a fictional Entra export. In a built clone, `node dist/src/cli.js` does the same
+without installing.
 
-```bash
-sdt analyze tests/fixtures/entra
-```
+## 📖 Docs
 
-```text
-sdt 0.0.0: app-role-assignments.json, exported-at.json, oauth2-permission-grants.json, service-principals.json, sign-in-activity.json, 4 identities, 7 grants, as of 2026-11-05T00:00:00.000Z
-Findings: 1 critical, 1 high, 0 medium, 0 low, 2 info
-  CRITICAL  legacy-invoice-sync: Dormant privileged identity with no owner: legacy-invoice-sync has not been used in 90 days and holds Mail.ReadWrite, Mail.Send
-  HIGH      reporting-dashboard: Dormant privileged identity: reporting-dashboard has not been used in 90 days and holds Files.ReadWrite.All
-  INFO      hr-directory-reader: Use not observable: 1 write/admin grant on hr-directory-reader could not be judged
-  INFO      orphan-webhook: Use not observable: 1 write/admin grant on orphan-webhook could not be judged
-```
+How to use Scope Drift Trimmer once it's built lives on the [NHI Toolkit docs](https://nhi-toolkit.ai-automation-tools.dev/docs/), in the
+Scope Drift Trimmer group.
 
-`hr-directory-reader` signed in on 2026-10-30, inside the window, and Entra records sign-ins per app, not per
-permission, so its `User.ReadWrite.All` is listed and not judged. `orphan-webhook` isn't in the
-sign-in report at all, which is not the same as never signing in.
-
-The fictional Okta export in `tests/fixtures/okta/` gives:
-
-```text
-sdt 0.0.0: clients.json, exported-at.json, grants-0oa1oktasvc00001.json, grants-others.json, system-log.json, 4 identities, 8 grants, as of 2026-11-05T00:00:00.000Z
-Findings: 0 critical, 2 high, 1 medium, 0 low, 1 info
-  HIGH      user-provisioner: Unused grant: user-provisioner holds okta.groups.manage on okta:org, not used in 90 days
-  HIGH      stale-offboarding-bot: Dormant privileged identity: stale-offboarding-bot has not been used in 90 days and holds okta.users.manage
-  MEDIUM    group-sync-reader: Narrower permission available: group-sync-reader holds okta.groups.manage (write) but the System Log shows no writes; okta.groups.read may be enough
-  INFO      audit-exporter: Use not observable: 1 write/admin grant on audit-exporter could not be judged
-```
-
-No token issued to `user-provisioner` in 90 days carried `okta.groups.manage`, so it can't have
-been used. `group-sync-reader` did get tokens with `okta.groups.manage` but made no group change
-the System Log records, which reads as read-only use; that's an inference, so the finding is a
-narrowing to `okta.groups.read`, not an unused grant. `audit-exporter`'s token events don't say
-which scopes they carried, so its grants aren't judged.
-
-### Usage
-
-```text
-sdt analyze <inventory.json> [--out <file>] [--fail-on <severity>]
-sdt analyze <export files or folders...> [--out <file>] [--fail-on <severity>]
-sdt --version
-sdt --help
-```
-
-| Flag | What it does |
+| Page | What's on it |
 |:---|:---|
-| `--out <file>` | Writes the inventory with this run's findings. Nothing is written when the input is invalid. |
-| `--fail-on <severity>` | Exits 1 when a finding is at or above `critical`, `high`, `medium`, `low` or `info`. For CI. |
-| `--version`, `-v` | Prints `sdt` and its version. |
-| `--help`, `-h` | Prints the usage above. |
+| [**Run an analysis**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-analyze.html) | `sdt analyze` on an inventory or export files: the flags, exit codes, when each window ends, the summary for each fixture, and the Cronsole schedule |
+| [**Export your data**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html) | The AWS CLI and PowerShell commands that export AWS IAM, Entra ID and Okta, what each needs, and each one's window |
+| [**Rule catalog**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-rules.html) | When each of the four rules fires and at what severity, and what each importer records as used, unused or unknown |
 
-In a built clone, `node dist/src/cli.js` does the same without installing.
-Pass either one inventory or any number of export files, not both. Exports are imported into
-a schema v0.1 inventory first. Every window ends when the data was taken, not when `sdt` runs:
-AWS responses record that time, and the Entra ID and Okta scripts below save it in
-`exported-at.json`. The output keeps it in `x["scope-drift-trimmer"].dataTime`, so re-running on
-an old export or on `sdt`'s own output gives the same findings. An export without such a time
-ends its windows at the run's time, and the summary says so.
-
-Exit codes: `0` ran clean, `1` the `--fail-on` threshold was reached, `2` bad usage, an input
-that isn't a valid [schema v0.1](schemas/agent-inventory.schema.json) inventory (the message
-names the first error's document path and schema path), or an export file the tool can't read
-(the message names the file). Re-running on its own output replaces its earlier findings and
-keeps any status a reviewer set, such as `accepted-risk`.
-
-### Export from AWS
-
-Needs the AWS CLI v2, an IAM Access Analyzer **unused-access** analyzer (a paid feature, priced
-per role and user analyzed), and read access to Access Analyzer and IAM. In bash, AWS
-CloudShell or WSL:
-
-```bash
-ANALYZER_ARN=arn:aws:access-analyzer:us-east-1:123456789012:analyzer/your-unused-access-analyzer
-mkdir -p aws-export && cd aws-export
-aws accessanalyzer get-analyzer --analyzer-name "${ANALYZER_ARN##*/}" > analyzer.json
-
-# Unused-access findings for roles, and the analyzer's recommended policy for each
-IDS=$(aws accessanalyzer list-findings-v2 --analyzer-arn "$ANALYZER_ARN" \
-  --filter '{"status":{"eq":["ACTIVE"]},"resourceType":{"eq":["AWS::IAM::Role"]}}' \
-  --query 'findings[].id' --output text)
-for id in $IDS; do
-  aws accessanalyzer get-finding-v2 --analyzer-arn "$ANALYZER_ARN" --id "$id" > "finding-$id.json"
-  aws accessanalyzer generate-finding-recommendation --analyzer-arn "$ANALYZER_ARN" --id "$id" 2>/dev/null
-done
-sleep 30   # recommendations take a few seconds each; unfinished ones are skipped
-for id in $IDS; do
-  aws accessanalyzer get-finding-recommendation --analyzer-arn "$ANALYZER_ARN" --id "$id" \
-    > "recommendation-$id.json" 2>/dev/null || rm -f "recommendation-$id.json"
-done
-
-# Last-accessed details per role, at action level, with the role ARN added
-for arn in $(aws iam list-roles --query 'Roles[].Arn' --output text); do
-  job=$(aws iam generate-service-last-accessed-details --arn "$arn" --granularity ACTION_LEVEL --query JobId --output text)
-  while [ "$(aws iam get-service-last-accessed-details --job-id "$job" --query JobStatus --output text)" = IN_PROGRESS ]; do sleep 2; done
-  aws iam get-service-last-accessed-details --job-id "$job" --query "merge(@, {Arn: '$arn'})" > "last-accessed-${arn##*/}.json"
-done
-cd .. && sdt analyze aws-export --out inventory.json
-```
-
-The `--query "merge(@, {Arn: ...})"` adds the role ARN, which the last-accessed response only
-carries for services the role used. Only roles are imported; IAM users are skipped, because
-they can be people. The analyzer's `unusedAccessAge` is the window for every AWS grant.
-
-### Export from Entra ID
-
-Needs the `Microsoft.Graph.Authentication` PowerShell module, `Directory.Read.All` and
-`AuditLog.Read.All`, and a role such as Global Reader or Reports Reader. The sign-in report
-(`reports/servicePrincipalSignInActivities`) needs an **Entra ID P1 or P2** licence and is
-still in Graph beta (checked 2026-11-10). Without it every Entra grant is `usageKnown: false`
-and nothing is called unused. In PowerShell 7:
-
-```powershell
-Connect-MgGraph -Scopes Directory.Read.All, AuditLog.Read.All -NoWelcome
-New-Item -ItemType Directory -Force entra-export | Out-Null
-@{ exportedAt = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } | ConvertTo-Json |
-  Set-Content -Path entra-export/exported-at.json -Encoding utf8
-function Save-Graph([string]$Uri, [string]$Name) {
-  $n = 0
-  while ($Uri) {
-    $n++
-    $json = Invoke-MgGraphRequest -Method GET -Uri $Uri -OutputType Json
-    Set-Content -Path "entra-export/$Name-$n.json" -Value $json -Encoding utf8
-    $Uri = ($json | ConvertFrom-Json).'@odata.nextLink'
-  }
-}
-Save-Graph 'https://graph.microsoft.com/v1.0/servicePrincipals?$select=id,appId,displayName,appOwnerOrganizationId,servicePrincipalType,accountEnabled,appRoles,keyCredentials,passwordCredentials&$expand=owners' service-principals
-Save-Graph 'https://graph.microsoft.com/v1.0/oauth2PermissionGrants' oauth2-permission-grants
-Save-Graph 'https://graph.microsoft.com/beta/reports/servicePrincipalSignInActivities' sign-in-activity
-Get-ChildItem entra-export/service-principals-*.json |
-  ForEach-Object { (Get-Content $_ -Raw | ConvertFrom-Json).value } |
-  Where-Object appOwnerOrganizationId -ne 'f8cdef31-a31e-4b4a-93e4-5f571e91255a' |
-  ForEach-Object { Save-Graph "https://graph.microsoft.com/v1.0/servicePrincipals/$($_.id)/appRoleAssignments" "app-role-assignments-$($_.id)" }
-sdt analyze entra-export --out inventory.json
-```
-
-Each Graph page is saved as it arrived, so nothing is reformatted. Secret values never reach
-the output: credentials keep their key id and dates only. The window for Entra grants is a
-fixed 90 days.
-
-### Export from Okta
-
-Needs PowerShell 7.1 or newer and an Okta API token from an admin with the Read-Only
-Administrator role. The token is typed at the prompt and lives only in that session. Okta keeps
-90 days of System Log, which is the window for every Okta grant:
-
-```powershell
-$okta = 'https://your-org.okta.com'
-$h = @{ Authorization = "SSWS $(Read-Host -MaskInput 'Okta API token')"; Accept = 'application/json' }
-New-Item -ItemType Directory -Force okta-export | Out-Null
-function Save-Okta([string]$Uri, [string]$Name) {
-  $n = 0
-  while ($Uri) {
-    $r = Invoke-WebRequest -Uri $Uri -Headers $h
-    if ($r.Content.Trim() -ne '[]') { $n++; Set-Content -Path "okta-export/$Name-$n.json" -Value $r.Content -Encoding utf8 }
-    $Uri = $r.RelationLink['next']
-  }
-}
-Save-Okta "$okta/oauth2/v1/clients?limit=200" clients
-$apps = Get-ChildItem okta-export/clients-*.json | ForEach-Object { Get-Content $_ -Raw | ConvertFrom-Json } |
-  Where-Object application_type -eq 'service'
-foreach ($a in $apps) { Save-Okta "$okta/api/v1/apps/$($a.client_id)/grants" "grants-$($a.client_id)" }
-$until = (Get-Date).ToUniversalTime()
-$range = "since=$($until.AddDays(-90).ToString('yyyy-MM-ddTHH:mm:ssZ'))&until=$($until.ToString('yyyy-MM-ddTHH:mm:ssZ'))"
-@{ exportedAt = $until.ToString('yyyy-MM-ddTHH:mm:ssZ') } | ConvertTo-Json | Set-Content -Path okta-export/exported-at.json -Encoding utf8
-$filter = [uri]::EscapeDataString((($apps | ForEach-Object { "actor.id eq `"$($_.client_id)`"" }) -join ' or '))
-Save-Okta "$okta/api/v1/logs?$range&limit=1000&filter=$filter" system-log
-sdt analyze okta-export --out inventory.json
-```
-
-Only service apps (client credentials) are imported; other OAuth apps act for people. The
-System Log query names every service app in the export, so an app with no event in it got no
-token in 90 days. Empty pages aren't saved: with no System Log file at all, every Okta grant
-stays `usageKnown: false`. With a lot of service apps the filter can outgrow a URL; split
-`$apps` and run the log query once per part. Okta doesn't document where an access-token
-event lists its scopes or which field names the calling app, so the importer reads
-`debugContext.debugData.grantedScopes` and `actor.id`, and evidence calls what it concludes
-from them inference. The client secret never reaches the output.
-
-### The rules
-
-The full catalog, with what each importer records, is in [docs/rules.md](docs/rules.md).
-
-| Rule | Fires when | Severity |
-|:---|:---|:---|
-| `dormant-privileged-identity` | The platform records the identity's own use, nothing was used in the window, and it holds a `write`/`admin` grant | `critical` when the source records no owner, else `high` |
-| `unused-grant` | A grant whose use is recorded (`usageKnown: true`) wasn't used in its window. Quiet when the identity is already dormant | `high`, `medium` for `read` |
-| `narrower-permission-available` | A grant is in the versioned narrower-permission table (GitHub `administration` → `repository_creation`), or an Okta `.manage` scope was in the app's tokens but no write it covers is in the System Log (the draft grants the `.read` scope back) | `medium` |
-| `usage-not-observable` | `write`/`admin` grants whose use the platform doesn't record, such as `iam:PassRole`. They are listed, not judged | `info` |
-
-No rule calls a grant unused unless the platform recorded its use over a stated window, and an
-AWS wildcard is never judged from last-accessed data. Every finding's evidence names the data,
-the window and the source file, and every draft starts with `DRAFT. A human reviews and runs
-this. Validate against the target environment first.`
-
-### Schedule it with Cronsole
-
-Re-running the review on an inventory another suite tool writes is a template in the
-[Cronsole](https://cronsole.ai-automation-tools.dev/) gallery. It runs the built CLI in your clone,
-`node <clone>/dist/src/cli.js analyze <inventory.json> --out <file> --fail-on critical`, and makes
-no network call.
-
-| Template | Runs | When |
-|:---|:---|:---|
-| [**Inventory Access Review**](https://cronsole.ai-automation-tools.dev/#/t/scope-drift-trimmer-inventory-review) | `sdt analyze` on the inventory, writing it with findings to a separate file. The run fails when a finding is at or above the severity you pick (`critical` by default). | daily |
-
-[As a pack](https://cronsole.ai-automation-tools.dev/#/collection/scope-drift-trimmer). The output
-goes to its own file, because the inventory belongs to the tool that writes it. Windows end at the
-inventory's data time, so a day the other tool skips gives the same answer, not a slid window. A
-template for an export folder is on the [roadmap](docs/ROADMAP.md). The catalog is built by
-`node scripts/build-registry.ts` into [`registry/`](registry/) and published to
-`https://nhi-toolkit.ai-automation-tools.dev/registry/`, merged with the suite's other catalogs, where the gallery reads it. Until
-the first publish, the gallery links don't open the template yet.
+To run the review unattended, import the Cronsole template
+[**Inventory Access Review**](https://cronsole.ai-automation-tools.dev/#/t/scope-drift-trimmer-inventory-review), or
+[the pack](https://cronsole.ai-automation-tools.dev/#/collection/scope-drift-trimmer):
+[Schedule it with Cronsole](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-analyze.html#schedule-it-with-cronsole).
+The catalog is built by `node scripts/build-registry.ts` into [`registry/`](registry/) and published to
+`https://nhi-toolkit.ai-automation-tools.dev/registry/`, merged with the suite's other catalogs, where the gallery reads it.
 
 ## 🗂️ What's in here
 
 | Folder | What's inside |
 |:---|:---|
-| [**📚 docs/**](docs/README.md) | The roadmap, the changelog, the spec and build plan, and ADR-001. |
+| [**📚 docs/**](docs/README.md) | The roadmap, the changelog, the spec and build plan, and ADR-001. How to use the tool is on the [docs site](https://nhi-toolkit.ai-automation-tools.dev/docs/). |
 | [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules, the draft templates and the AWS, Entra and Okta importers. One TypeScript core that the browser demo imports too. |
 | [**📐 schemas/**](schemas/) | The Agent Security Suite's agent inventory schema v0.1, vendored. Every read and write is validated against it. |
 | [**🧪 tests/**](tests/) | `node:test` suites, run with `npm test`, over fictional fixtures, including AWS, Entra and Okta exports built from the documented response shapes. |
@@ -357,5 +164,5 @@ Agents working this repo read [AGENTS.md](AGENTS.md) first. Security reports go 
 ---
 
 <p align="center">
-  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> · <a href="docs/README.md">Docs</a> · <a href="../../LICENSE">MIT License</a> · part of <a href="https://github.com/ai-automation-tools">ai-automation-tools</a>
+  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> · <a href="https://nhi-toolkit.ai-automation-tools.dev/docs/">Docs</a> · <a href="../../LICENSE">MIT License</a> · part of <a href="https://github.com/ai-automation-tools">ai-automation-tools</a>
 </p>
