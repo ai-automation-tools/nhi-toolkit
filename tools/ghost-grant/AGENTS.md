@@ -51,6 +51,32 @@ Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Wo
   and `registry-drift.yml` checks the hosted copy daily; `--published` is the one build
   step that reaches the network, and it only reads.
 
+## Docs site
+
+How to use GhostGrant lives on the suite's docs site, not in this repo: https://nhi-toolkit.ai-automation-tools.dev/docs/, the GhostGrant
+group. The pages are hand-edited HTML in the `docs/` folder of `ai-automation-tools/nhi-toolkit-site`
+(private; its `AGENTS.md` has the page rules). Setup (clone, install, build, the quick start) stays in
+`README.md`; the roadmap, changelog, spec and other project documents stay in `docs/`.
+
+**A change needs a docs update** when it adds or changes behaviour a user sees; fixes a bug
+the pages describe, work around or list as a limit; adds, renames or removes a command, flag,
+manifest field, exit code, file location, environment variable or provider; or changes the
+security model. Refactors, tests and changes no user can notice need none.
+
+| Page | Covers |
+|:---|:---|
+| `docs/index.html` | The suite intro: one card per page, grouped by tool |
+| `docs/ghost-grant-manifest.html` | `decommission`, the manifest fields and rejection rules, `$GHOSTGRANT_HOME`, records and `alerts.log` |
+| `docs/ghost-grant-checks.html` | `check --mock`/`--live`, token pairing, each adapter's alive/dead/unknown mapping, re-check windows, flip alerts, exit codes, the Cronsole templates |
+| `docs/ghost-grant-reports.html` | `report`, `--json` and the `Report` type, the verdicts |
+| `docs/ghost-grant-inventory.html` | `import`, `export --format inventory`, fingerprint pairing, ASCC |
+
+**How:** edit the pages on a branch of `nhi-toolkit-site` named exactly as this PR's branch,
+link the two PRs both ways, and merge the site PR first (the org PR sweep pairs them by
+name). A new page goes in every page's sidebar. Every PR body has a `Docs site:` line: the
+site PR's link, or `no change` and why. Links meant for a user (README, `--help`, error
+messages, `skills/`) point at the pages, never at a Markdown guide.
+
 ## Verify
 
 Run all three from the repo root. All three must pass before a PR opens.
@@ -107,7 +133,8 @@ Carried from the spec. If a roadmap item seems to need one of these, stop and fl
 
 1. The item's own text is true of the code, checked by running it.
 2. `npm run lint`, `npm test` and `npm run build` pass, and new behavior has a test.
-3. Anything the change made untrue is fixed: `README.md`, `docs/`, this file.
+3. Anything the change made untrue is fixed: `README.md`, `docs/`, this file, and the docs
+   site pages (*Docs site* above).
 4. `docs/CHANGELOG.md` has a line for it, tagged with the roadmap phase in italics, in the
    same commit that flips the box to `- [x]` with a dated note.
 5. It's on a `roadmap/auto-<date>` branch with a PR into `main`. Never push to `main`.

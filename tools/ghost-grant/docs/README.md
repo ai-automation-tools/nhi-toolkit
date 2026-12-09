@@ -25,10 +25,8 @@
 
 ## 🧰 Using it
 
-| Document | What's inside |
-|:---|:---|
-| [**📝 manifest.md**](manifest.md) | The manifest's fields, what gets rejected, and where records are kept. |
-| [**🧩 inventory.md**](inventory.md) | Importing and exporting the Agent Security Suite's shared inventory format. |
+How to use GhostGrant (the manifest format, checks and alerts, reports, suite inventories) is on
+the [NHI Toolkit docs](https://nhi-toolkit.ai-automation-tools.dev/docs/), in the GhostGrant group. This folder keeps the project's own documents.
 
 ## 📦 Product
 
