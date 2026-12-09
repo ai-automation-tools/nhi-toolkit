@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- How to use GhostGrant moved to the suite's docs site, https://nhi-toolkit.ai-automation-tools.dev/docs/: four pages in its GhostGrant group (Manifest format, Checks and alerts, Reports, Suite inventories) on a new NHI Toolkit docs section. `docs/manifest.md` and `docs/inventory.md` are gone, the README's Live checks, Re-checks and alerts, Reports and Suite inventories sections became one Docs section, every link points at the pages, and `AGENTS.md` has a *Docs site* section with the page map. *Charter and scheduling*
 - The Cronsole catalog is published at `nhi-toolkit.ai-automation-tools.dev/registry/`, merged with Scope Drift Trimmer's; the homepage is the suite's, and `ghost-grant.ai-automation-tools.dev` forwards to it.
 - The upstream check queued the move to GitHub REST API version `2026-03-10` (`2022-11-28` is supported until March 10, 2028) and recorded the Pages and ESLint rows as checked. *Upstream*
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.
