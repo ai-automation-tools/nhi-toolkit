@@ -40,22 +40,35 @@ const STATUS: Record<string, Identity["status"]> = {
 /** RFC 4180: commas, double quotes doubled inside quoted fields, CRLF or LF. */
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
-  let row: string[] = [], field = "", quoted = false;
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
   const s = text.replace(/^\uFEFF/, "");
+  const endRow = () => {
+    row.push(field);
+    rows.push(row);
+    row = [];
+    field = "";
+  };
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (quoted) {
-      if (c === '"' && s[i + 1] === '"') (field += '"', i++);
-      else if (c === '"') quoted = false;
-      else field += c;
-    } else if (c === '"' && field === "") quoted = true;
-    else if (c === ",") (row.push(field), (field = ""));
-    else if (c === "\n" || c === "\r") {
+      if (c !== '"') field += c;
+      else if (s[i + 1] === '"') field += s[++i];
+      else quoted = false;
+    } else if (c === '"' && field === "") {
+      quoted = true;
+    } else if (c === ",") {
+      row.push(field);
+      field = "";
+    } else if (c === "\n" || c === "\r") {
       if (c === "\r" && s[i + 1] === "\n") i++;
-      row.push(field), rows.push(row), (row = []), (field = "");
-    } else field += c;
+      endRow();
+    } else {
+      field += c;
+    }
   }
-  if (field !== "" || row.length) (row.push(field), rows.push(row));
+  if (field !== "" || row.length) endRow();
   return rows.filter((r) => r.some((f) => f.trim() !== ""));
 }
 
