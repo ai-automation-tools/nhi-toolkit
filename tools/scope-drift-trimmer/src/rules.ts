@@ -1,10 +1,8 @@
 // The four rules. A grant is judged used or unused only when the platform records its use
 // (usageKnown: true) over a stated window; silence is never read as "unused".
-import { clean } from "@nhi-toolkit/core";
+import { clean, OKTA_WRITE_EVENTS } from "@nhi-toolkit/core";
+import type { AwsRecommendation, Finding, Grant, Identity } from "@nhi-toolkit/core";
 import { draftNarrowing, draftRemoval } from "./remediation.ts";
-import type { AwsRecommendation } from "./inventory.ts";
-import { OKTA_WRITE_EVENTS } from "./okta.ts";
-import type { Finding, Grant, Identity } from "@nhi-toolkit/core";
 
 const DAY = 86_400_000;
 const RULE = "scope-drift-trimmer/";

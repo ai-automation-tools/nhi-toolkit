@@ -86,7 +86,7 @@ test("the page loads only its own scripts and no module can open a connection", 
   assert.deepEqual(scripts, ["site/app.js"]);
   assert.doesNotMatch(html, /\bCNAME\b|\bhref="\/(?!\/)/);
   const modules = ["site/app.ts", "site/demo.ts", "src/engine.ts", "src/inventory.ts", "src/rules.ts", "src/remediation.ts",
-    ...["index", "json", "schema", "secrets"].map((f) => `../../packages/core/src/${f}.ts`)];
+    ...["index", "json", "mapper", "schema", "secrets", "sources/aws", "sources/entra", "sources/okta"].map((f) => `../../packages/core/src/${f}.ts`)];
   for (const m of modules) {
     const src = readFileSync(new URL(`../${m}`, import.meta.url), "utf8");
     assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import\(\s*["'`]http/, m);

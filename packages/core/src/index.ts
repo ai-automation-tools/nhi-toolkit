@@ -1,6 +1,10 @@
-// @nhi-toolkit/core: the one inventory schema, its validator, its types and the hygiene
-// helpers every tool shares. Browser-safe, so the demos import it as-is (ADR-001).
+// @nhi-toolkit/core: the one inventory schema, its validator, its types, the hygiene helpers
+// and the source mappers every tool shares. Browser-safe, so the demos import it as-is (ADR-001).
 export * from "./json.ts";
+export type * from "./mapper.ts";
+export * from "./sources/aws.ts";
+export * from "./sources/entra.ts";
+export * from "./sources/okta.ts";
 export * from "./schema.ts";
 export * from "./secrets.ts";
 export type * from "./types.ts";

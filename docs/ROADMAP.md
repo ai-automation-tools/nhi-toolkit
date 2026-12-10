@@ -25,8 +25,8 @@ marks one only the owner can do.
 
 > [!NOTE]
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
-> suite on an inventory hub, and `packages/core` now holds the one schema and validator both
-> analyzers use. Next: move the import mappers into core, then build the hub offline (Hub Phase 2).
+> suite on an inventory hub, and `packages/core` now holds the one schema, validator and source
+> mappers the analyzers use. Next: build the hub offline (Hub Phase 2).
 > Waiting on the owner: the suite roadmap routine.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
@@ -62,12 +62,12 @@ Nothing below blocks go-live.
 - [ ] Both tool routines' `description` fields name this repo and what each tool does today, and each prompt says "read types and the schema from `packages/core`; never vendor a copy"; both upstream jobs watch `packages/core` 🔒 Needs owner
 - [ ] Ripples of the new purpose: the org landing page's suite card and `docs/`, the `org-docs/README.md` row, and the Agent Security Suite README's *Suite members* row (role: "the inventory the other members read") 🔒 Needs owner
 
-### 🧩 Hub Phase 1: One core
+### 🧩 Hub Phase 1: One core (done 2026-12-10)
 
 - [x] `packages/core` (`@nhi-toolkit/core`, browser-safe) holds the one schema, its one validator and the shared types; the email rule is the stricter one (a dot in the domain) — done 2026-12-10: `packages/core/{schema,src}`, keyword-coverage and message tests in `packages/core/tests/`
 - [x] Scope Drift Trimmer reads types, schema, validator, `readJson`, `isoTime` and `clean` from core; its demo loads core through an import map — done 2026-12-10: `schemas/` deleted, existing tests pass, demo verified in a browser
 - [x] GhostGrant reads the schema, validator, `looksLikeSecret` and `strings` from core; its own validator and schema copy are gone; its error messages read as before — done 2026-12-10: existing tests pass unchanged
-- [ ] The AWS, Entra and Okta import mappers move to `packages/core/src/sources/<source>.ts` behind a `Mapper` interface (today's `Adapter`, renamed: `name`, `accepts`, `parse`, `dataTimes`). The `SdtExtensions` they produce (AWS recommendations, Okta read-only grant ids) stay Scope Drift Trimmer's: split them out as an SDT-side step, or carry them as schema v0.2 fields, so core holds no tool-specific types. Scope Drift Trimmer's import tests pass unchanged
+- [x] The AWS, Entra and Okta import mappers move to `packages/core/src/sources/<source>.ts` behind a `Mapper` interface (today's `Adapter`, renamed: `name`, `accepts`, `parse`, `dataTimes`). The `SdtExtensions` they produce (AWS recommendations, Okta read-only grant ids) stay Scope Drift Trimmer's: split them out as an SDT-side step, or carry them as schema v0.2 fields, so core holds no tool-specific types. Scope Drift Trimmer's import tests pass unchanged — done 2026-12-10: `packages/core/src/{mapper.ts,sources/}`; the mappers' extra output is core's source-neutral `SourceNotes` (`extensions` renamed `notes`), and `SdtExtensions` extends it with `dataTime` only; contract and import tests pass unchanged
 
 ### 🗄️ Hub Phase 2: The hub, offline
 

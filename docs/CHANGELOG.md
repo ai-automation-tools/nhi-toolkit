@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- *Hub Phase 1* The AWS, Entra and Okta mappers moved from Scope Drift Trimmer to `packages/core/src/sources/`, behind core's `Mapper` interface; what they read that the schema can't hold yet is core's source-neutral `SourceNotes`. Hub Phase 1 is done.
 - *Hub Phase 0* [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the suite on one inventory of every non-human identity: a hub (`packages/hub`, CLI `nhi`) with read-only live connectors, credentials by reference, file mode the default, self-hosted only; the two tools become its first analyzers and stay offline. Scope Drift Trimmer's ADR-001 is marked amended.
 - *Hub Phase 0* The roadmap is now the hub's: Hub Phases 0 to 4 and the triggers that wait for a user. The done Phases 1 to 3 collapse to one line each. The Growth item "one `nhi` command, once a third tool makes two bin names a nuisance" is removed: the hub's `nhi` replaces it.
 - *Hub Phase 0* The README tagline, root `package.json` description, `AGENTS.md` and docs index lead with the inventory, call the tools analyzers, and say the hub isn't built yet.

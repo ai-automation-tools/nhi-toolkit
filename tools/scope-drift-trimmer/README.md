@@ -133,7 +133,7 @@ The catalog is built by `node scripts/build-registry.ts` into [`registry/`](regi
 | Folder | What's inside |
 |:---|:---|
 | [**📚 docs/**](docs/README.md) | The roadmap, the changelog, the spec and build plan, and ADR-001. How to use the tool is on the [docs site](https://nhi-toolkit.ai-automation-tools.dev/docs/). |
-| [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules, the draft templates and the AWS, Entra and Okta importers. One TypeScript core that the browser demo imports too. The inventory schema, its types and its validator come from the suite's [`packages/core`](../../packages/core/). |
+| [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules and the draft templates. One TypeScript core that the browser demo imports too. The inventory schema, its validator and the AWS, Entra and Okta mappers come from the suite's [`packages/core`](../../packages/core/). |
 | [**🧪 tests/**](tests/) | `node:test` suites, run with `npm test`, over fictional fixtures, including AWS, Entra and Okta exports built from the documented response shapes. |
 | [**⏱️ registry/**](registry/) | The Cronsole template catalog, written by `node scripts/build-registry.ts`. Don't edit it by hand. |
 | [**🖥️ site/**](site/) | The demo page: `index.html`, the fictional `sample.inventory.json`, and `demo.ts`/`app.ts`, which import the engine from `src/`. `npm run build` writes it to `_site/`. |

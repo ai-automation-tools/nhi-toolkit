@@ -8,8 +8,9 @@
 // https://learn.microsoft.com/graph/api/resources/serviceprincipalsigninactivity?view=graph-rest-beta
 // The sign-in report needs Entra ID P1 or P2:
 // https://learn.microsoft.com/entra/identity/monitoring-health/concept-usage-insights-report
-import { isoTime, readJson, type Adapter, type SdtExtensions } from "./inventory.ts";
-import type { Access, Credential, Grant, Identity, InputFile } from "@nhi-toolkit/core";
+import { isoTime, readJson } from "../json.ts";
+import type { Mapper, SourceNotes } from "../mapper.ts";
+import type { Access, Credential, Grant, Identity, InputFile } from "../types.ts";
 
 /** Entra keeps no per-permission use, so this tool judges every grant over a fixed window. */
 export const ENTRA_WINDOW_DAYS = 90;
@@ -152,11 +153,11 @@ function read(files: InputFile[], asOf: Date) {
     });
 }
 
-export const entraAdapter: Adapter = {
+export const entraMapper: Mapper = {
   name: "entra",
   accepts: (doc) => items(doc) !== null,
   parse: (files, asOf = new Date()) => read(files, asOf).map((r) => r.identity),
-  extensions: (files, asOf = new Date()): SdtExtensions => ({
+  notes: (files, asOf = new Date()): SourceNotes => ({
     sources: Object.fromEntries(read(files, asOf).map((r) => [r.identity.id, r.sources])),
   }),
 };

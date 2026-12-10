@@ -1,17 +1,14 @@
-// Export files in, one schema v0.1 inventory out. Each file goes to the one adapter that
-// reads its shape; a file no adapter reads is refused by name.
-import { awsAdapter } from "./aws.ts";
-import { entraAdapter } from "./entra.ts";
-import { inventoryAdapter, InventoryError, isoTime, readJson, type Adapter, type SdtExtensions } from "./inventory.ts";
-import { oktaAdapter } from "./okta.ts";
-import { formatSchemaError, validateInventory } from "@nhi-toolkit/core";
-import type { InputFile, Inventory } from "@nhi-toolkit/core";
+// Export files in, one schema v0.1 inventory out. Each file goes to the one core mapper that
+// reads its shape; a file no mapper reads is refused by name.
+import { inventoryAdapter, InventoryError, isoTime, readJson, type SdtExtensions } from "./inventory.ts";
+import { awsMapper, entraMapper, formatSchemaError, oktaMapper, validateInventory } from "@nhi-toolkit/core";
+import type { InputFile, Inventory, Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
-export const EXPORT_ADAPTERS: Adapter[] = [awsAdapter, entraAdapter, oktaAdapter];
+export const EXPORT_ADAPTERS: Mapper[] = [awsMapper, entraMapper, oktaMapper];
 
 /** The export adapter that reads this file, or null (an inventory, or something unknown). */
-export function exportAdapterFor(file: InputFile): Adapter | null {
+export function exportAdapterFor(file: InputFile): Mapper | null {
   const doc = readJson(file);
   return inventoryAdapter.accepts(doc) ? null : (EXPORT_ADAPTERS.find((a) => a.accepts(doc)) ?? null);
 }
@@ -32,7 +29,7 @@ const exportedAt = (doc: unknown) => {
  * one is later), so re-running on an export nobody refreshed gives the answer it gave on the day.
  */
 export function importExports(files: InputFile[], now: Date): InputFile {
-  const groups = new Map<Adapter, InputFile[]>();
+  const groups = new Map<Mapper, InputFile[]>();
   const times: string[] = [];
   for (const file of files) {
     const marked = exportedAt(readJson(file));
@@ -60,7 +57,7 @@ export function importExports(files: InputFile[], now: Date): InputFile {
     generatedAt: asOf.toISOString(),
     producer: { name: "scope-drift-trimmer", version: VERSION },
     identities: [...groups].flatMap(([adapter, group]) => {
-      const e = adapter.extensions?.(group, asOf);
+      const e = adapter.notes?.(group, asOf);
       Object.assign(ext.sources, e?.sources);
       Object.assign(ext.awsRecommendations, e?.awsRecommendations);
       Object.assign(ext.oktaReadOnly, e?.oktaReadOnly);

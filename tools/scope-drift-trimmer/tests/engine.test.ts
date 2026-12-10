@@ -2,23 +2,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { analyze, failsAt } from "../src/engine.ts";
-import { awsAdapter } from "../src/aws.ts";
-import { entraAdapter } from "../src/entra.ts";
 import { EXPORT_TIME_FILE } from "../src/import.ts";
-import { oktaAdapter } from "../src/okta.ts";
-import { inventoryAdapter, InventoryError, type Adapter } from "../src/inventory.ts";
-import { validateInventory } from "@nhi-toolkit/core";
+import { inventoryAdapter, InventoryError } from "../src/inventory.ts";
+import { awsMapper, entraMapper, oktaMapper, validateInventory, type Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "../src/version.ts";
 import { fixture } from "./helpers.ts";
 
 // The shared adapter contract: every adapter, on its committed fictional fixtures.
 // exported-at.json belongs to no adapter: src/import.ts reads it.
 const folder = (dir: string) => readdirSync(new URL(`./fixtures/${dir}/`, import.meta.url)).filter((n) => n !== EXPORT_TIME_FILE).map((n) => `${dir}/${n}`);
-const ADAPTERS: [Adapter, string[]][] = [
+const ADAPTERS: [Mapper, string[]][] = [
   [inventoryAdapter, ["estate.inventory.json"]],
-  [awsAdapter, folder("aws")],
-  [entraAdapter, folder("entra")],
-  [oktaAdapter, folder("okta")],
+  [awsMapper, folder("aws")],
+  [entraMapper, folder("entra")],
+  [oktaMapper, folder("okta")],
 ];
 
 for (const [adapter, files] of ADAPTERS) {
