@@ -67,6 +67,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   carry an `ApiKey`; one that does stops the sync. A self-signed appliance certificate needs
   `NODE_EXTRA_CA_CERTS`. Built from One Identity's public `safeguard-ps` source; not yet run
   against an appliance.
+- **`cyberark`** (CyberArk Privilege Cloud, Gen 2 API). Config: `identityTenant` (the id before
+  `.id.cyberark.cloud`) and `subdomain` (before `.privilegecloud.cyberark.cloud`), then
+  `clientId` and `clientSecret` (a service user set up as an OAuth confidential client; the
+  secret by reference) or `accessToken` (a reference to a command that prints a platform token).
+  Reads the Accounts list only, paged by `nextLink`. Least privilege: List accounts on each Safe
+  to inventory, never Use or Retrieve accounts. Secret, check-out and rotation paths are refused,
+  and a list page holding a secret value stops the sync. Built from CyberArk's public API docs
+  and `ark-sdk-python`; not yet run against a tenant.
 - **`okta`** (Okta management API). Config: `domain` (e.g. `acme.okta.com`), then `accessToken`
   (a reference to a command that prints an OAuth access token from a service app granted
   `okta.clients.read`, `okta.appGrants.read`, `okta.logs.read` and `okta.apiTokens.read`) or

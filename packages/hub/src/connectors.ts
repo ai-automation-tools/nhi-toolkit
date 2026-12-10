@@ -1,7 +1,8 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, csvMapper, entraMapper, oktaMapper, safeguardMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, csvMapper, cyberarkMapper, entraMapper, oktaMapper, safeguardMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
+import { cyberarkLive } from "./cyberark-live.ts";
 import { entraLive } from "./entra-live.ts";
 import { oktaLive } from "./okta-live.ts";
 import { safeguardLive } from "./safeguard-live.ts";
@@ -25,4 +26,6 @@ export const CONNECTORS: Record<string, Connector> = {
   csv: { id: "csv", mapper: csvMapper, usage: "none" },
   scim: { id: "scim", mapper: scimMapper, usage: "none" },
   safeguard: { id: "safeguard", mapper: safeguardMapper, usage: "none", live: safeguardLive },
+  // The Accounts list records no check-out; activities would, and aren't read.
+  cyberark: { id: "cyberark", mapper: cyberarkMapper, usage: "none", live: cyberarkLive },
 };

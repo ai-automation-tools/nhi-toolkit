@@ -1,0 +1,45 @@
+{
+  "value": [
+    {
+      "categoryModificationTime": 1735689600,
+      "platformId": "WinDomain",
+      "safeId": "Windows-Service-Accounts",
+      "id": "12_1",
+      "name": "Operating System-WinDomain-contoso.example-svc-sql",
+      "address": "contoso.example",
+      "userName": "svc-sql",
+      "secretType": "password",
+      "secretManagement": {
+        "automaticManagementEnabled": true,
+        "lastModifiedTime": 1762300800
+      },
+      "createdTime": 1735689600,
+      "safeName": "Windows-Service-Accounts",
+      "platformAccountProperties": {
+        "LogonDomain": "CONTOSO"
+      }
+    },
+    {
+      "categoryModificationTime": 1704067200,
+      "platformId": "WinDomain",
+      "safeId": "Windows-Service-Accounts",
+      "id": "12_2",
+      "name": "Operating System-WinDomain-contoso.example-svc-backup",
+      "address": "contoso.example",
+      "userName": "svc-backup",
+      "secretType": "password",
+      "secretManagement": {
+        "automaticManagementEnabled": false,
+        "lastModifiedTime": 1762300800,
+        "manualManagementReason": "Breaks the nightly backup job"
+      },
+      "createdTime": 1704067200,
+      "safeName": "Windows-Service-Accounts",
+      "platformAccountProperties": {
+        "LogonDomain": "CONTOSO"
+      }
+    }
+  ],
+  "count": 3,
+  "nextLink": "api/Accounts?offset=2&limit=2"
+}
