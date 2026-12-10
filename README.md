@@ -35,9 +35,9 @@ to AI agents over a read-only MCP server. Credentials are passed by reference, n
 every connector is read-only, enforced in code; file mode stays the default.
 [ADR-002](docs/decisions/adr-002-live-inventory-hub.md) records the decision and the
 [roadmap](docs/ROADMAP.md) the build order. **Built so far:** [`packages/hub`](packages/hub/README.md)
-syncs AWS, Entra ID, Okta, One Identity Safeguard, CyberArk Privilege Cloud, BeyondTrust Password Safe, SailPoint ISC, HashiCorp Vault, Kubernetes, Google Cloud, Google Workspace, GitHub, SCIM 2.0 servers
+syncs AWS, Entra ID, Okta, One Identity Safeguard, CyberArk Privilege Cloud, BeyondTrust Password Safe, Delinea Secret Server, SailPoint ISC, HashiCorp Vault, Kubernetes, Google Cloud, Google Workspace, GitHub, SCIM 2.0 servers
 (IdentityIQ among them) and any system that can write a CSV from exported files into local
-snapshots, and pulls Entra ID, Okta, AWS, Safeguard, CyberArk, BeyondTrust, SailPoint ISC, Vault, Kubernetes, Google Cloud, Google Workspace and GitHub live, read-only. It links the same account across sources by exact keys (a vaulted
+snapshots, and pulls Entra ID, Okta, AWS, Safeguard, CyberArk, BeyondTrust, Delinea, SailPoint ISC, Vault, Kubernetes, Google Cloud, Google Workspace and GitHub live, read-only. It links the same account across sources by exact keys (a vaulted
 account, its IGA record), takes each one's owner by source precedence, exports one inventory for
 the analyzers, shows what changed between syncs (`nhi diff`), and serves it all to AI agents over
 a read-only MCP server (`nhi mcp`). The live connectors are built from public vendor docs and

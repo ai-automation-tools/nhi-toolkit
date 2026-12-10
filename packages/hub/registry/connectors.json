@@ -45,6 +45,17 @@
       "verified": false
     },
     {
+      "id": "delinea",
+      "name": "Delinea Secret Server",
+      "category": "pam",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "none",
+      "verified": false
+    },
+    {
       "id": "github",
       "name": "GitHub",
       "category": "devops",
