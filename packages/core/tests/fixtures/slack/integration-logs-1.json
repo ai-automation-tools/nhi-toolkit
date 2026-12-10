@@ -1,0 +1,7 @@
+{ "ok": true, "logs": [
+  { "app_id": "A0FAKEDEPLOY", "app_type": "app", "user_id": "U0FAKEPERSON1", "user_name": "dana", "date": "1680000000", "change_type": "added", "scope": "chat:write,channels:read" },
+  { "app_id": "A0FAKEDEPLOY", "app_type": "app", "user_id": "U0FAKEPERSON1", "user_name": "dana", "date": "1700000000", "change_type": "updated", "scope": "chat:write,channels:read,admin.users:write" },
+  { "app_id": "A0FAKESURVEY", "app_type": "app", "user_id": "U0FAKEPERSON1", "user_name": "dana", "date": "1600000000", "change_type": "added", "scope": "chat:write" },
+  { "app_id": "A0FAKESURVEY", "app_type": "app", "user_id": "U0FAKEPERSON1", "user_name": "dana", "date": "1650000000", "change_type": "removed", "reason": "user" },
+  { "service_id": "1234", "service_type": "Incoming WebHooks", "user_id": "U0FAKEPERSON1", "user_name": "dana", "date": "1500000000", "change_type": "added", "channel": "alerts" }
+], "paging": { "count": 100, "total": 5, "page": 1, "pages": 1 } }

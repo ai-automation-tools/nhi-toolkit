@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- *Hub Phase 4* Slack connector (file and live): each app from the install log and its bot user, with its latest scopes, installer and whether it was removed. Only `users.list` and `team.integrationLogs` may be called.
 - *Hub Phase 4* Delinea Secret Server connector (file and live): secret summaries become privileged accounts with rotation, template, folder, heartbeat and owner; no path under a single secret is ever called.
 - *Hub Phase 4* Google Workspace connector (file and live): third-party OAuth apps users granted, folded by client with their scopes and last call, and app-specific passwords with their last use.
 - *Hub Phase 4* Okta: API service integrations become third-party apps with their granted scopes; one that is also a listed service app is tagged there instead of listed twice.

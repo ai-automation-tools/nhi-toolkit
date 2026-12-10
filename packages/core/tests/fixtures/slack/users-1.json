@@ -1,0 +1,8 @@
+{ "ok": true, "members": [
+  { "id": "U0FAKEPERSON1", "team_id": "T0FAKE", "name": "dana", "real_name": "Dana Owner", "deleted": false, "is_bot": false, "is_app_user": false, "updated": 1730000000,
+    "profile": { "real_name": "Dana Owner", "email": "dana.owner@contoso.example" } },
+  { "id": "U0FAKEBOT001", "team_id": "T0FAKE", "name": "deploybot", "real_name": "Deploy Bot", "deleted": false, "is_bot": true, "is_app_user": false, "updated": 1730000000,
+    "profile": { "real_name": "Deploy Bot", "bot_id": "B0FAKEBOT001", "api_app_id": "A0FAKEDEPLOY", "always_active": true } },
+  { "id": "U0FAKEBOT002", "team_id": "T0FAKE", "name": "oldsurvey", "real_name": "Old Survey", "deleted": true, "is_bot": true, "is_app_user": false, "updated": 1700000000,
+    "profile": { "real_name": "Old Survey", "bot_id": "B0FAKEBOT002", "api_app_id": "A0FAKESURVEY" } }
+], "response_metadata": { "next_cursor": "" } }
