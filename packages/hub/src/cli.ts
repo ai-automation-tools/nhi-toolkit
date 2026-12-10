@@ -1,4 +1,6 @@
 #!/usr/bin/env node
-import { main } from "./main.ts";
+import { main, serveMcp } from "./main.ts";
 
-process.exitCode = main(process.argv.slice(2));
+const argv = process.argv.slice(2);
+if (argv[0] === "mcp") process.exitCode = await serveMcp(argv.slice(1));
+else process.exitCode = main(argv);

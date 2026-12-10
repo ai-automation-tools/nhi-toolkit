@@ -18,10 +18,14 @@
     "lint": "eslint . && tsc --noEmit"
   },
   "dependencies": {
-    "@nhi-toolkit/core": "*"
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@nhi-toolkit/core": "*",
+    "scope-drift-trimmer": "*",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/client": "^2.5.0",
     "@types/node": "^22.20.7",
     "eslint": "^10.15.0",
     "typescript": "~6.0",

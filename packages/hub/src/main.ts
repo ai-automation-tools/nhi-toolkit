@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { clean, InventoryError, type InputFile } from "@nhi-toolkit/core";
 import { CONNECTORS } from "./connectors.ts";
 import { diffSnapshots, formatDiff } from "./diff.ts";
-import { nhiHome, readSnapshot, snapshots, writeSnapshot } from "./store.ts";
+import { nhiHome, parseInstance, readSnapshot, snapshots, writeSnapshot } from "./store.ts";
 import { buildSnapshot } from "./sync.ts";
 import { VERSION } from "./version.ts";
 import { currentView, filterIdentities, ownerState, type Filter, type OwnerState } from "./view.ts";
@@ -16,6 +16,7 @@ const USAGE = `Usage: nhi sync <connector>:<name> --from <folder>
        nhi show <identity id>
        nhi export [--out <file>]
        nhi diff <connector>:<name> [<from> [<to>]] [--json]
+       nhi mcp [--instance <connector>:<name>]...
        nhi --version
 
   sync    reads a source's exported pages from a folder and stores a snapshot under
@@ -26,6 +27,8 @@ const USAGE = `Usage: nhi sync <connector>:<name> --from <folder>
   export  the same view as one agent inventory (schema v0.2) for the analyzers.
   diff    what changed between two snapshots of one source, the last two by default
           (snapshot names as in $NHI_HOME/snapshots/<connector>/<name>/, without .json).
+  mcp     serves the inventory to AI agents over MCP (stdio), read-only; --instance limits
+          it to the sources named. Calls are logged to $NHI_HOME/mcp-audit.log.
 
 Exit codes: 0 ok, 1 nothing matched, 2 bad usage or an invalid input.`;
 
@@ -141,3 +144,19 @@ export function main(argv: string[], now = new Date(), env = process.env): numbe
   return 2;
 }
 
+/** `nhi mcp`: runs until stdin closes. Nothing but protocol may reach stdout. */
+export async function serveMcp(argv: string[], env = process.env): Promise<number> {
+  let values;
+  try {
+    ({ values } = parseArgs({ args: argv, options: { instance: { type: "string", multiple: true }, help: { type: "boolean", short: "h" } } }));
+    for (const i of values.instance ?? []) parseInstance(i);
+  } catch (e) {
+    console.error(`nhi: ${(e as Error).message}\n\n${USAGE}`);
+    return 2;
+  }
+  if (values.help) return (console.error(USAGE), 0);
+  console.log = console.error;
+  const [{ createServer }, { StdioServerTransport }] = await Promise.all([import("./mcp.ts"), import("@modelcontextprotocol/server/stdio")]);
+  await createServer({ home: nhiHome(env), allow: values.instance }).connect(new StdioServerTransport());
+  return 0;
+}

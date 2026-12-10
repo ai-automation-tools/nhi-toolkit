@@ -36,7 +36,8 @@ every connector is read-only, enforced in code; file mode stays the default.
 [ADR-002](docs/decisions/adr-002-live-inventory-hub.md) records the decision and the
 [roadmap](docs/ROADMAP.md) the build order. **Built so far:** [`packages/hub`](packages/hub/README.md)
 syncs AWS, Entra ID and Okta from exported files into local snapshots and exports one inventory
-for the analyzers. Live pulls, cross-source links and the MCP server are not built yet.
+for the analyzers, shows what changed between syncs (`nhi diff`), and serves it all to AI agents
+over a read-only MCP server (`nhi mcp`). Live pulls and cross-source links are not built yet.
 
 ## 🧰 The analyzers
 

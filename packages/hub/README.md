@@ -1,9 +1,9 @@
 # nhi: the inventory hub
 
 `@nhi-toolkit/hub`, CLI `nhi`. It syncs non-human identities from the systems that know them into
-local snapshots and serves them to people and to the analyzers. File mode only so far: you export
-a source's pages and `nhi sync` reads the folder. Live pulls, links across sources and the MCP
-server come next ([roadmap](../../docs/ROADMAP.md), [ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)).
+local snapshots and serves them to people, to the analyzers and to AI agents over MCP. File mode
+only so far: you export a source's pages and `nhi sync` reads the folder. Live pulls and links
+across sources come next ([roadmap](../../docs/ROADMAP.md), [ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)).
 
 ```sh
 nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors: aws, entra, okta
@@ -12,7 +12,14 @@ nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
 nhi diff entra:contoso                         # what changed since the sync before
 sdt analyze estate.json
+nhi mcp                                        # MCP over stdio, read-only, for AI agents
 ```
+
+To give an agent the inventory, add `nhi mcp` as a stdio MCP server, for example
+`claude mcp add nhi -- nhi mcp --instance entra:contoso`. Its tools: `list_sources`,
+`search_identities`, `get_identity`, `get_linked`, `list_grants`, `list_credentials`,
+`find_orphans`, `list_findings`, `diff_snapshots` and `run_analyzer` (Scope Drift Trimmer), plus
+the resource `schema://agent-inventory`. Nothing can sync, write or reach the network.
 
 - **Snapshots** go to `$NHI_HOME/snapshots/<connector>/<name>/<syncedAt>.json` (default
   `~/.nhi`), append-only, the last 30 per instance. Folders are created `0700` and files `0600`;
@@ -26,8 +33,13 @@ sdt analyze estate.json
 - **`diff`** lists `+` added, `-` removed and `~` changed identities, grants and credentials
   (grants and credentials as `<identity>#<id>`). Use times (`lastUsedAt`) are only counted, and a
   partial sync never reports a removal. Name two snapshots to compare others.
+- **`mcp`** reads snapshots only. `--instance` (repeatable) limits it to the sources named.
+  Lists come in pages of 50 (up to 200 with `limit`, and shorter when a page would pass about
+  50 KB) with `truncated` and `nextOffset`. A string in a response that looks like a secret is
+  replaced with `[redacted: looks like a secret]`. Every call is logged to
+  `$NHI_HOME/mcp-audit.log`, and nothing but protocol reaches stdout.
 - **Exit codes:** 0 ok, 1 nothing matched, 2 bad usage or an invalid input.
 
-Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/diff.ts` (two snapshots compared), `src/store.ts` (the
+Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/diff.ts` (two snapshots compared), `src/mcp.ts` (the MCP server), `src/store.ts` (the
 snapshot folder), `src/view.ts` (the current view), `src/connectors.ts` (connector ids and their
 usage grade). Tests run with outbound connections blocked.
