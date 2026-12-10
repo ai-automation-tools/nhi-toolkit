@@ -1,0 +1,6 @@
+[
+  { "id": 61, "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE", "url": "https://api.github.com/repos/contoso/infra-config/keys/61",
+    "title": "argo-sync", "verified": true, "created_at": "2022-01-01T00:00:00Z", "read_only": false, "added_by": "pat-leaver", "last_used": "2026-11-03T08:00:00Z", "enabled": true },
+  { "id": 62, "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKF", "url": "https://api.github.com/repos/contoso/infra-config/keys/62",
+    "title": "mirror-readonly", "verified": true, "created_at": "2020-03-01T00:00:00Z", "read_only": true, "added_by": null, "last_used": null, "enabled": true }
+]

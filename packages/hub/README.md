@@ -91,6 +91,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   `resourcemanager.projects.getIamPolicy` (Security Reviewer has them), plus Activity Analysis
   Viewer for last use; without the last two the sync goes on with a `Note:`. Signing and
   token-minting calls are refused. Built from Google's public docs; not yet run against a project.
+- **`github`** (GitHub REST API, github.com). Config: `org` and `token`, a reference to a command
+  that prints a token (`cmd:gh auth token`, or a script that mints a GitHub App installation
+  token, which is the only kind that can list fine-grained tokens). Reads the org's app
+  installations, fine-grained tokens with access to it, SSO-authorised credentials and every
+  repository's deploy keys; each part the token can't read is skipped with a `Note:`.
+  `token_last_eight`, public key text and billing details are dropped in the pull; Actions
+  secrets and variables are refused. Built from GitHub's public OpenAPI description; not yet
+  run against an org.
 - **`okta`** (Okta management API). Config: `domain` (e.g. `acme.okta.com`), then `accessToken`
   (a reference to a command that prints an OAuth access token from a service app granted
   `okta.clients.read`, `okta.appGrants.read`, `okta.logs.read` and `okta.apiTokens.read`) or

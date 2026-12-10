@@ -1,0 +1,17 @@
+{
+  "total_count": 2,
+  "installations": [
+    { "id": 501, "app_id": 9001, "app_slug": "ci-deployer", "client_id": "Iv1.fakeclient0001", "target_id": 1001, "target_type": "Organization",
+      "account": { "login": "contoso", "id": 1001, "type": "Organization" }, "repository_selection": "all",
+      "permissions": { "contents": "write", "administration": "write", "metadata": "read" }, "events": ["push"],
+      "access_tokens_url": "https://api.github.com/app/installations/501/access_tokens", "repositories_url": "https://api.github.com/installation/repositories",
+      "html_url": "https://github.com/organizations/contoso/settings/installations/501", "single_file_name": null,
+      "created_at": "2023-04-01T00:00:00Z", "updated_at": "2026-02-01T00:00:00Z", "suspended_by": null, "suspended_at": null },
+    { "id": 502, "app_id": 9002, "app_slug": "old-chatops", "client_id": "Iv1.fakeclient0002", "target_id": 1001, "target_type": "Organization",
+      "account": { "login": "contoso", "id": 1001, "type": "Organization" }, "repository_selection": "selected",
+      "permissions": { "issues": "write", "metadata": "read" }, "events": [],
+      "access_tokens_url": "https://api.github.com/app/installations/502/access_tokens", "repositories_url": "https://api.github.com/installation/repositories",
+      "html_url": "https://github.com/organizations/contoso/settings/installations/502", "single_file_name": null,
+      "created_at": "2021-08-15T00:00:00Z", "updated_at": "2026-06-01T00:00:00Z", "suspended_by": { "login": "dana-owner" }, "suspended_at": "2026-06-01T00:00:00Z" }
+  ]
+}
