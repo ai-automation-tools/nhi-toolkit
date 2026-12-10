@@ -69,7 +69,7 @@ security model. Refactors, tests and changes no user can notice need none.
 | `docs/ghost-grant-manifest.html` | `decommission`, the manifest fields and rejection rules, `$GHOSTGRANT_HOME`, records and `alerts.log` |
 | `docs/ghost-grant-checks.html` | `check --mock`/`--live`, token pairing, each adapter's alive/dead/unknown mapping, re-check windows, flip alerts, exit codes, the Cronsole templates |
 | `docs/ghost-grant-reports.html` | `report`, `--json` and the `Report` type, the verdicts |
-| `docs/ghost-grant-inventory.html` | `import`, `export --format inventory`, fingerprint pairing, ASCC |
+| `docs/ghost-grant-inventory.html` | `import`, `export --format inventory`, fingerprint pairing |
 
 **How:** edit the pages on a branch of `nhi-toolkit-site` named exactly as this PR's branch,
 link the two PRs both ways, and merge the site PR first (the org PR sweep pairs them by
