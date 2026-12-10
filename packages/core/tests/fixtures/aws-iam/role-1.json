@@ -1,0 +1,14 @@
+{
+  "Role": {
+    "Path": "/",
+    "RoleName": "ci-deploy",
+    "RoleId": "AROAFAKE00000000000001",
+    "Arn": "arn:aws:iam::123456789012:role/ci-deploy",
+    "CreateDate": "2025-02-01T10:00:00.000Z",
+    "MaxSessionDuration": 3600,
+    "RoleLastUsed": {
+      "LastUsedDate": "2026-11-01T12:00:00.000Z",
+      "Region": "us-east-1"
+    }
+  }
+}

@@ -77,6 +77,15 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   sync goes on with a `Note:`; without the log no grant is judged. `credentials/secrets` and
   `lifecycle/newSecret` are refused. Built from Okta's public API reference; not yet run against
   an org.
+- **`aws`** (AWS IAM, through `@aws-sdk/client-iam`). Config: `profile` (a profile in `~/.aws`,
+  SSO included), nothing (the SDK's default chain), or `accessKeyId` and `secretAccessKey` (and
+  `sessionToken`) as references; `region` for another partition (default `us-east-1`). The
+  SecurityAudit policy is enough. It reads `GetAccountAuthorizationDetails` (roles, their policies
+  and the documents) and `GetRole` per role (`RoleLastUsed`, a 400-day window); each policy becomes
+  a grant graded from its Allow statements, and service-linked roles are skipped. An SDK middleware
+  refuses any other IAM command before a request is built, and never `GenerateCredentialReport`.
+  IAM users and their access keys are left out: a user can be a person. Built from AWS's public
+  IAM API reference; not yet run against an account.
 - **Linked, not merged:** the current view links records from different sources that share an
   exact key (`vaulted-by` a PAM record, `governed-by` an IGA record, else `same-as`) and gives each
   linked group one owner, by precedence: the IGA's, then the PAM's, then the directory's own.

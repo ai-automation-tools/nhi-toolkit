@@ -1,10 +1,20 @@
 // AWS import: IAM Access Analyzer unused-access findings and IAM last-accessed reports, as the
-// AWS CLI writes them (docs site, "Export your data"). Roles only: IAM users can be people, and
-// human identities are out of scope. Shapes, checked 2026-11-10:
+// AWS CLI writes them (docs site, "Export your data"), and the role inventory: IAM's
+// GetAccountAuthorizationDetails pages (roles, their policies and the policy documents) and
+// GetRole responses (RoleLastUsed). Roles only: IAM users can be people, and human identities are
+// out of scope. Service-linked roles (path /aws-service-role/) belong to AWS and are skipped.
+// Shapes, checked 2026-11-10 (role inventory 2026-12-10):
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetFindingV2.html
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetFindingRecommendation.html
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetAnalyzer.html
 // https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetails.html
+// https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html
+//   ("Policies returned by this operation are URL-encoded compliant with RFC 3986"; its own
+//   sample shows plain JSON and the CLI writes objects, so all three are read)
+// https://docs.aws.amazon.com/IAM/latest/APIReference/API_RoleDetail.html
+// https://docs.aws.amazon.com/IAM/latest/APIReference/API_RoleLastUsed.html
+//   (LastUsedDate "is null if the role has not been used within the IAM tracking period",
+//   the trailing 400 days)
 import { InventoryError, isoTime, readJson } from "../json.ts";
 import type { AwsRecommendation, Mapper, SourceNotes } from "../mapper.ts";
 import type { Access, Grant, Identity, InputFile } from "../types.ts";
@@ -16,12 +26,14 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
 
-type Kind = "analyzer" | "finding" | "recommendation" | "lastAccessed";
+type Kind = "analyzer" | "finding" | "recommendation" | "lastAccessed" | "authDetails" | "role";
 function kindOf(o: Obj): Kind | null {
   if (isObj(o.analyzer)) return "analyzer";
   if (typeof o.findingType === "string" && typeof o.resource === "string") return "finding";
   if (Array.isArray(o.recommendedSteps) && typeof o.resourceArn === "string") return "recommendation";
   if (Array.isArray(o.ServicesLastAccessed) && typeof o.JobStatus === "string") return "lastAccessed";
+  if (["RoleDetailList", "Policies", "UserDetailList", "GroupDetailList"].some((k) => Array.isArray(o[k]))) return "authDetails";
+  if (isObj(o.Role) && typeof o.Role.Arn === "string") return "role";
   return null;
 }
 
@@ -47,6 +59,40 @@ function access(action: string): Access {
 }
 
 const roleArn = (arn: unknown) => typeof arn === "string" && /^arn:aws[\w-]*:iam::\d{12}:role\/.+/.test(arn);
+const serviceLinked = (o: Obj) => String(o.Path ?? "").startsWith("/aws-service-role/");
+
+const ADMIN_SERVICES = new Set(["iam", "organizations", "sts", "kms"]);
+const RANK: Access[] = ["read", "other", "write", "admin"];
+/** A policy action, wildcards included: `*` and `iam:*` are admin, any other `svc:*` write. */
+const actionAccess = (a: string): Access =>
+  a === "*" ? "admin" : a.endsWith(":*") ? (ADMIN_SERVICES.has(a.split(":")[0]) ? "admin" : "write") : access(a);
+
+/** A policy document as IAM (URL-encoded or plain JSON text) or the CLI (an object) gives it. */
+function policyDoc(v: unknown): Obj | null {
+  if (isObj(v)) return v;
+  if (typeof v !== "string") return null;
+  try {
+    const doc: unknown = JSON.parse(v.trimStart().startsWith("{") ? v : decodeURIComponent(v));
+    return isObj(doc) ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The broadest access a policy's Allow statements give. An Allow with NotAction is admin.
+ * ponytail: Resource and Condition are ignored, so a scoped policy reads as broad as its actions.
+ */
+function policyAccess(doc: Obj | null): Access {
+  if (!doc) return "other";
+  let best = -1;
+  for (const s of [doc.Statement].flat().filter(isObj)) {
+    if (s.Effect !== "Allow") continue;
+    if ("NotAction" in s) return "admin";
+    for (const a of [s.Action].flat()) best = Math.max(best, RANK.indexOf(actionAccess(String(a))));
+  }
+  return best < 0 ? "other" : RANK[best];
+}
 
 interface Role {
   identity: Identity;
@@ -100,8 +146,39 @@ function read(files: InputFile[]) {
     });
   };
 
+  // Managed policy documents (default version) by ARN, from every authorization-details page.
+  const policies = new Map<string, Obj | null>();
+  for (const { o } of items.filter((i) => i.kind === "authDetails")) {
+    for (const p of arr(o.Policies)) {
+      const v = arr(p.PolicyVersionList).find((x) => x.IsDefaultVersion === true);
+      policies.set(String(p.Arn), policyDoc(v?.Document));
+    }
+  }
+  const addPolicy = (r: Role, id: string, resource: string, name: string, doc: Obj | null) => {
+    // IAM keeps no use record per policy; the role's own last use is its identity-level use.
+    r.grants.set(id, { id, resource, permission: name, access: policyAccess(doc), usageKnown: false });
+  };
+
   for (const { file, o, kind } of items) {
-    if (kind === "finding") {
+    if (kind === "authDetails") {
+      for (const d of arr(o.RoleDetailList)) {
+        if (!roleArn(d.Arn) || serviceLinked(d)) continue;
+        const arn = d.Arn as string;
+        const r = role(arn, file);
+        r.identity.createdAt = isoTime(d.CreateDate, file);
+        for (const m of arr(d.AttachedManagedPolicies)) {
+          const pArn = String(m.PolicyArn);
+          addPolicy(r, pArn, pArn, String(m.PolicyName), policies.get(pArn) ?? null);
+        }
+        for (const p of arr(d.RolePolicyList)) addPolicy(r, `${arn}#inline/${String(p.PolicyName)}`, arn, String(p.PolicyName), policyDoc(p.PolicyDocument));
+      }
+    } else if (kind === "role") {
+      const d = o.Role as Obj;
+      if (!roleArn(d.Arn) || serviceLinked(d)) continue;
+      const r = role(d.Arn as string, file);
+      r.identity.createdAt ??= isoTime(d.CreateDate, file);
+      r.lastUsed.push(isoTime(isObj(d.RoleLastUsed) ? d.RoleLastUsed.LastUsedDate : null, file));
+    } else if (kind === "finding") {
       if (o.status !== "ACTIVE" || o.resourceType !== "AWS::IAM::Role" || !roleArn(o.resource)) continue;
       const r = role(o.resource as string, file);
       for (const d of arr(o.findingDetails)) {
@@ -147,8 +224,11 @@ function read(files: InputFile[]) {
 
 function toIdentity(r: Role): Identity {
   const used = r.lastUsed.filter((t): t is string => t !== null).sort().pop();
+  const perGrant = [...r.grants.values()].some((g) => g.usageKnown);
   return {
     ...r.identity,
+    // A role read only from its inventory has, at best, GetRole's identity-level last use.
+    ...(perGrant ? {} : { usageLevel: r.lastUsed.length ? "per-identity" : "none" }),
     // Unknown (absent) unless a source records identity-level use; never inferred.
     ...(r.lastUsed.length ? { lastUsedAt: used ?? null } : {}),
     grants: [...r.grants.values()].sort((a, b) => a.id.localeCompare(b.id)),

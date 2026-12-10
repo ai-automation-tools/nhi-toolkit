@@ -1,0 +1,31 @@
+{
+  "Policies": [
+    {
+      "PolicyName": "AdministratorAccess",
+      "PolicyId": "ANPAFAKE00000000000002",
+      "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+      "Path": "/",
+      "DefaultVersionId": "v2",
+      "AttachmentCount": 1,
+      "PermissionsBoundaryUsageCount": 0,
+      "IsAttachable": true,
+      "CreateDate": "2015-02-06T18:39:46.000Z",
+      "UpdateDate": "2015-02-06T18:39:46.000Z",
+      "PolicyVersionList": [
+        {
+          "Document": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"s3:Get*\", \"Resource\": \"*\"}]}",
+          "VersionId": "v1",
+          "IsDefaultVersion": false,
+          "CreateDate": "2015-02-06T18:39:46.000Z"
+        },
+        {
+          "Document": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}",
+          "VersionId": "v2",
+          "IsDefaultVersion": true,
+          "CreateDate": "2015-02-06T18:39:46.000Z"
+        }
+      ]
+    }
+  ],
+  "IsTruncated": false
+}

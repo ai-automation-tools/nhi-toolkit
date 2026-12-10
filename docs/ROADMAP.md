@@ -27,10 +27,10 @@ marks one only the owner can do.
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
 > suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
 > and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, One Identity Safeguard,
-> CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard and Okta live (read-only, credentials by
+> CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta and AWS live (read-only, credentials by
 > reference), links records across sources by exact keys, takes owners by precedence, diffs, and
-> serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta pulls live
-> too (Hub Phase 4). No live connector has yet run against a real tenant. Next: AWS live.
+> serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta and AWS
+> pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: CyberArk.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -104,7 +104,8 @@ File mode first for every connector; each meets ADR-002's definition of done.
 
 - [x] Okta connector, live (mapper exists): service apps, grants, API tokens (no last-used field); `credentials/secrets` on the deny list. *Done 2026-12-10: API tokens become `api-key` identities with use grade `none`; Okta's `x-rate-limit-reset` is honoured; private_key_jwt and DPoP are left to a `cmd:` that prints a token.*
 - [ ] Okta API service integrations (`/integrations/api/v1/api-services`, `okta.oauthIntegrations.read`): add once the reference says whether an instance's `id` is the client's `client_id`, so it joins its service app instead of doubling it
-- [ ] AWS connector, live through `@aws-sdk/client-iam` (no hand-rolled SigV4), SecurityAudit policy; `GetAccountAuthorizationDetails`, `RoleLastUsed` via `GetRole`, `GetAccessKeyLastUsed`; never `GenerateCredentialReport` (it overwrites the account's stored report)
+- [x] AWS connector, live through `@aws-sdk/client-iam` (no hand-rolled SigV4), SecurityAudit policy; `GetAccountAuthorizationDetails`, `RoleLastUsed` via `GetRole`; never `GenerateCredentialReport` (it overwrites the account's stored report). *Done 2026-12-10: roles only, as the mapper has always read AWS; each attached or inline policy is a grant graded from its Allow statements; service-linked roles skipped; an SDK middleware refuses every IAM command but the two reads. `GetAccessKeyLastUsed` moved to the next item, since access keys belong to IAM users.*
+- [ ] AWS IAM users that are NHIs, and their access keys (`ListAccessKeys`, `GetAccessKeyLastUsed`): first a rule for which users count (no console password, a naming or tag convention the owner sets), since a user can be a person
 - [ ] CyberArk Privilege Cloud connector: `Accounts` per Safe and discovered accounts (the free "unvaulted" signal); handle both `lastModifiedTime` and `lastModifiedDateTime`; usage `proxy`
 - [ ] SailPoint ISC connector: `/accounts/v1` with `isMachine`; machine-identity endpoints only when present
 - [ ] GCP connector: service accounts and keys, Policy Analyzer last-authentication (day granularity)

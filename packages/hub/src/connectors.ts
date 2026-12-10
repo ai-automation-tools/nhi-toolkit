@@ -1,6 +1,7 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
 import { awsMapper, csvMapper, entraMapper, oktaMapper, safeguardMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsLive } from "./aws-live.ts";
 import { entraLive } from "./entra-live.ts";
 import { oktaLive } from "./okta-live.ts";
 import { safeguardLive } from "./safeguard-live.ts";
@@ -16,7 +17,7 @@ export interface Connector {
 }
 
 export const CONNECTORS: Record<string, Connector> = {
-  aws: { id: "aws", mapper: awsMapper, usage: "per-grant" },
+  aws: { id: "aws", mapper: awsMapper, usage: "per-grant", live: awsLive },
   // Entra records sign-ins per app, not per permission.
   entra: { id: "entra", mapper: entraMapper, usage: "per-identity", live: entraLive },
   okta: { id: "okta", mapper: oktaMapper, usage: "per-grant", live: oktaLive },
