@@ -17,6 +17,9 @@
       "lastSignInActivity": {
         "lastSignInDateTime": "2026-11-04T00:00:00Z"
       },
+      "delegatedClientSignInActivity": {
+        "lastSignInDateTime": "2026-11-04T00:00:00Z"
+      },
       "applicationAuthenticationClientSignInActivity": {
         "lastSignInDateTime": "2026-11-04T00:00:00Z"
       }

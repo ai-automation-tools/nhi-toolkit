@@ -20,6 +20,9 @@ test("applications' credentials and federated credentials join their service pri
   assert.equal(validateInventory({ schemaVersion: "0.2", generatedAt: AS_OF.toISOString(), producer: { name: "t", version: "0" }, identities: ids }), null);
   assert.deepEqual(ids.map((i) => [i.displayName, i.kind]).sort(), [["build-agent", "ai-agent"], ["reports-reader", "oauth-app"], ["svc-invoice-export", "oauth-app"]]);
   const invoice = ids.find((i) => i.displayName === "svc-invoice-export")!;
+  // A delegated sign-in through an app with application permissions only: a person used it.
+  assert.deepEqual(ids.find((i) => i.displayName === "reports-reader")!.tags, ["interactive-use:2026-11-04"]);
+  assert.equal(invoice.tags, undefined);
   assert.deepEqual(invoice.credentials, [
     {
       id: "application/passwordCredential/c3c3c3c3-0000-4000-8000-000000000001", type: "api-key",

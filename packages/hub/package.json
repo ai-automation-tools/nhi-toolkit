@@ -28,6 +28,8 @@
     "prefer-federated": "*",
     "scope-drift-trimmer": "*",
     "third-party-app": "*",
+    "human-use": "*",
+    "reuse": "*",
     "unvaulted-privileged": "*",
     "zod": "^4.2.0"
   },
