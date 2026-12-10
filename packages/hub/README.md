@@ -67,6 +67,11 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   carry an `ApiKey`; one that does stops the sync. A self-signed appliance certificate needs
   `NODE_EXTRA_CA_CERTS`. Built from One Identity's public `safeguard-ps` source; not yet run
   against an appliance.
+- **Linked, not merged:** the current view links records from different sources that share an
+  exact key (`vaulted-by` a PAM record, `governed-by` an IGA record, else `same-as`) and gives each
+  linked group one owner, by precedence: the IGA's, then the PAM's, then the directory's own.
+  `"ownership": ["directory", "iga"]` in `$NHI_HOME/config.json` changes the order. Where sources
+  name different people, the view keeps an owner conflict for the analyzers.
 - **A sync writes nothing** when a page isn't the connector's, a value looks like a raw secret, or
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.

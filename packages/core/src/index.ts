@@ -3,6 +3,7 @@
 export * from "./json.ts";
 export * from "./correlate.ts";
 export * from "./mapper.ts";
+export * from "./ownership.ts";
 export * from "./sources/aws.ts";
 export * from "./sources/entra.ts";
 export * from "./sources/csv.ts";
