@@ -1,12 +1,14 @@
 # nhi: the inventory hub
 
 `@nhi-toolkit/hub`, CLI `nhi`. It syncs non-human identities from the systems that know them into
-local snapshots and serves them to people, to the analyzers and to AI agents over MCP. File mode
-only so far: you export a source's pages and `nhi sync` reads the folder. Live pulls and links
-across sources come next ([roadmap](../../docs/ROADMAP.md), [ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)).
+local snapshots and serves them to people, to the analyzers and to AI agents over MCP. Every
+connector reads a folder of exported pages; eight also pull live, read-only, with credentials
+passed by reference, and records of the same account in different sources are linked, never merged
+([ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)). User docs: [install](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-install.html)
+and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors: aws, entra, okta, csv, scim
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, sailpoint, scim, github, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -18,7 +20,7 @@ nhi mcp                                        # MCP over stdio, read-only, for 
 To give an agent the inventory, add `nhi mcp` as a stdio MCP server, for example
 `claude mcp add nhi -- nhi mcp --instance entra:contoso`. Its tools: `list_sources`,
 `search_identities`, `get_identity`, `get_linked`, `list_grants`, `list_credentials`,
-`find_orphans`, `list_findings`, `diff_snapshots` and `run_analyzer` (Scope Drift Trimmer), plus
+`find_orphans`, `list_findings`, `diff_snapshots` and `run_analyzer` (every analyzer), plus
 the resource `schema://agent-inventory`. Nothing can sync, write or reach the network.
 An MCP client sends what it reads to its model provider: the inventory holds no secrets, but
 a list of unowned, privileged accounts is sensitive, so serve only the sources you'd paste there.
