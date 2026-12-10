@@ -8,7 +8,7 @@ export const KEY_PREFIXES = ["sid", "dn", "upn", "pam", "appid", "email"] as con
 export type KeyPrefix = (typeof KEY_PREFIXES)[number];
 
 /** Platforms whose records vault a credential, and those that govern an identity. */
-export const PAM_PLATFORMS = new Set(["safeguard", "cyberark"]);
+export const PAM_PLATFORMS = new Set(["safeguard", "cyberark", "beyondtrust"]);
 export const IGA_PLATFORMS = new Set(["identityiq", "sailpoint", "saviynt"]);
 
 /** A key in its one comparable form: SIDs upper-case, everything else lower-case and trimmed. */

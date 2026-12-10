@@ -1,0 +1,3 @@
+{ "TotalCount": 2, "Data": [
+  { "ManagedSystemID": 87, "SystemName": "srv01", "AssetID": 412, "WorkgroupID": 3, "DnsName": "srv01.contoso.example", "PlatformID": 2, "EntityTypeID": 1, "AutoManagementFlag": true, "ChangeFrequencyType": "xdays", "ChangeFrequencyDays": 30, "Description": null },
+  { "ManagedSystemID": 88, "SystemName": "contoso.example", "AssetID": null, "WorkgroupID": 3, "DnsName": "contoso.example", "PlatformID": 25, "EntityTypeID": 3, "AutoManagementFlag": true, "ChangeFrequencyType": "xdays", "ChangeFrequencyDays": 30, "Description": "Active Directory" } ] }
