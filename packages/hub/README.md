@@ -141,8 +141,11 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   and the documents) and `GetRole` per role (`RoleLastUsed`, a 400-day window); each policy becomes
   a grant graded from its Allow statements, and service-linked roles are skipped. An SDK middleware
   refuses any other IAM command before a request is built, and never `GenerateCredentialReport`.
-  IAM users and their access keys are left out: a user can be a person. Built from AWS's public
-  IAM API reference; not yet run against an account.
+  IAM users without a console password (`GetLoginProfile` finds none) count as non-human: their own
+  and their groups' policies become grants, each active access key a credential with its last use
+  (`ListAccessKeys`, `GetAccessKeyLastUsed`). A user with a console password is a person and is left
+  out; `"users": false` reads roles only. Built from AWS's public IAM API reference; not yet run
+  against an account.
 - **Linked, not merged:** the current view links records from different sources that share an
   exact key (`vaulted-by` a PAM record, `governed-by` an IGA record, else `same-as`) and gives each
   linked group one owner, by precedence: the IGA's, then the PAM's, then the directory's own.

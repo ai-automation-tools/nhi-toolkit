@@ -1,0 +1,4 @@
+[
+  { "UserName": "svc-reports", "AccessKeyId": "AKIAFAKEKEY000000001", "AccessKeyLastUsed": { "LastUsedDate": "2026-11-03T10:00:00Z", "ServiceName": "s3", "Region": "us-east-1" } },
+  { "UserName": "legacy-deployer", "AccessKeyId": "AKIAFAKEKEY000000003", "AccessKeyLastUsed": { "ServiceName": "N/A", "Region": "N/A" } }
+]

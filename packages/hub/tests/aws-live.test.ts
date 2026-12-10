@@ -35,7 +35,7 @@ const pull = (factory: AwsSendFactory, config: Record<string, unknown>) =>
 test("the live pull pages authorization details, reads each role's last use, and builds what file mode builds", async () => {
   const f = fake();
   const { doc, calls } = await pull(f.factory, { profile: "audit" });
-  const filter = '"Filter":["Role","LocalManagedPolicy","AWSManagedPolicy"],"MaxItems":1000';
+  const filter = '"Filter":["Role","LocalManagedPolicy","AWSManagedPolicy","User","Group"],"MaxItems":1000';
   assert.deepEqual(f.calls, [
     `GetAccountAuthorizationDetails {${filter}}`,
     `GetAccountAuthorizationDetails {${filter},"Marker":"FAKEMARKER2"}`,
@@ -57,7 +57,7 @@ test("the pages keep no SDK metadata, and key references are resolved for the SD
   const live = makeAwsLive(f.factory);
   const config = { accessKeyId: "env:NHI_AWS_KEY_ID", secretAccessKey: "env:NHI_AWS_SECRET" };
   const pages = await live.pull(new ReadOnlyClient(live.policy(config)), config, async (ref) => ({ "env:NHI_AWS_KEY_ID": "AKIDFAKE", "env:NHI_AWS_SECRET": SECRET })[ref]!, () => {}, NOW);
-  assert.deepEqual(pages.map((p) => p.name), ["authorization-details-1.json", "authorization-details-2.json", "role-1.json", "role-2.json"]);
+  assert.deepEqual(pages.map((p) => p.name), ["authorization-details-1.json", "authorization-details-2.json", "role-1.json", "role-2.json", "console-users.json"]);
   assert.ok(pages.every((p) => !p.content.includes("$metadata")));
   assert.deepEqual(f.got.credentials, { accessKeyId: "AKIDFAKE", secretAccessKey: SECRET });
   const { doc } = await pull(fake().factory, config);
@@ -72,7 +72,7 @@ test("the fetch client may reach no host; config names and key pairs are checked
   assert.throws(() => live.policy({ accessKeyId: "env:X" }), /go together/);
 });
 
-test("the IAM client refuses every command but the two reads, before any request is built", async () => {
+test("the IAM client refuses every command but the listed reads, before any request is built", async () => {
   const { CreateUserCommand, GenerateCredentialReportCommand, GetRoleCommand } = await import("@aws-sdk/client-iam");
   let handled = 0;
   const client = await readOnlyIam({ region: "us-east-1" }, { accessKeyId: "AKIDFAKE", secretAccessKey: SECRET }, {
@@ -84,4 +84,31 @@ test("the IAM client refuses every command but the two reads, before any request
   assert.equal(handled, 0);
   await assert.rejects(client.send(new GetRoleCommand({ RoleName: "r" })), /stub: no network/);
   assert.equal(handled, 1, "a listed read reaches the handler");
+});
+
+const UDIR = new URL("../../core/tests/fixtures/aws-iam-users/", import.meta.url);
+const upage = (name: string) => JSON.parse(readFileSync(new URL(name, UDIR), "utf8"));
+
+test("users: a console password marks a person; the rest get their access keys and each active key's last use", async () => {
+  const calls: string[] = [];
+  const keys = [...upage("access-keys-1.json").AccessKeyMetadata, ...upage("access-keys-2.json").AccessKeyMetadata];
+  const used = upage("access-key-last-used.json") as { AccessKeyId: string; AccessKeyLastUsed: unknown }[];
+  const factory: AwsSendFactory = async () => async (command, input) => {
+    calls.push(`${command} ${JSON.stringify(input)}`);
+    if (command === "GetAccountAuthorizationDetails") return upage("authorization-details-1.json");
+    if (command === "GetLoginProfile") return input.UserName === "dana" ? { LoginProfile: { UserName: "dana", CreateDate: "2021-01-01T00:00:00Z" } } : {};
+    if (command === "ListAccessKeys") return { AccessKeyMetadata: keys.filter((k) => k.UserName === input.UserName), IsTruncated: false };
+    if (command === "GetAccessKeyLastUsed") return { UserName: "x", AccessKeyLastUsed: used.find((u) => u.AccessKeyId === input.AccessKeyId)!.AccessKeyLastUsed };
+    throw new Error(`unexpected ${command}`);
+  };
+  const { doc } = await pull(factory, { profile: "audit" });
+  assert.ok(!calls.some((c) => c.includes("ListAccessKeys") && c.includes("dana")), "a person's keys aren't listed");
+  assert.deepEqual(calls.filter((c) => c.startsWith("GetAccessKeyLastUsed")), ['GetAccessKeyLastUsed {"AccessKeyId":"AKIAFAKEKEY000000001"}', 'GetAccessKeyLastUsed {"AccessKeyId":"AKIAFAKEKEY000000003"}'], "inactive keys aren't looked up");
+  const files: InputFile[] = readdirSync(UDIR).map((name) => ({ name, content: readFileSync(new URL(name, UDIR), "utf8") }));
+  const strip = (ids: { id: string; lastUsedAt?: unknown; credentials?: unknown; grants?: { id: string }[] }[]) => ids.map((i) => [i.id, i.lastUsedAt, i.credentials, i.grants!.map((g) => g.id)]);
+  assert.deepEqual(strip(doc.identities), strip(awsMapper.parse(files)));
+
+  calls.length = 0;
+  await pull(factory, { profile: "audit", users: false });
+  assert.ok(calls.every((c) => !/GetLoginProfile|ListAccessKeys/.test(c)) && !calls[0].includes("User"), "users: false reads roles only");
 });

@@ -1,0 +1,3 @@
+{ "AccessKeyMetadata": [
+  { "UserName": "svc-reports", "AccessKeyId": "AKIAFAKEKEY000000001", "Status": "Active", "CreateDate": "2026-08-01T00:00:00Z" },
+  { "UserName": "svc-reports", "AccessKeyId": "AKIAFAKEKEY000000002", "Status": "Inactive", "CreateDate": "2022-04-01T00:00:00Z" } ], "IsTruncated": false }
