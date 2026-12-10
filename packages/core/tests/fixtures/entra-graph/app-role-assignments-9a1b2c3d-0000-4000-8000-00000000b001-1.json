@@ -1,0 +1,12 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#servicePrincipals('9a1b2c3d-0000-4000-8000-00000000b001')/appRoleAssignments",
+  "value": [
+    {
+      "id": "ara-invoice-1",
+      "appRoleId": "19dbc75e-c2e2-444c-a770-ec69d8559fc7",
+      "principalId": "9a1b2c3d-0000-4000-8000-00000000b001",
+      "resourceId": "9a1b2c3d-0000-4000-8000-00000000a001",
+      "createdDateTime": "2024-03-01T00:00:00Z"
+    }
+  ]
+}

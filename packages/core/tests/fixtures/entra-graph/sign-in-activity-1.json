@@ -1,0 +1,25 @@
+{
+  "@odata.context": "https://graph.microsoft.com/beta/$metadata#reports/servicePrincipalSignInActivities",
+  "value": [
+    {
+      "id": "s-1",
+      "appId": "5e5e0000-0000-4000-8000-0000000000e1",
+      "lastSignInActivity": {
+        "lastSignInDateTime": "2026-06-01T00:00:00Z"
+      },
+      "applicationAuthenticationClientSignInActivity": {
+        "lastSignInDateTime": "2026-06-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "s-2",
+      "appId": "5e5e0000-0000-4000-8000-0000000000e3",
+      "lastSignInActivity": {
+        "lastSignInDateTime": "2026-11-04T00:00:00Z"
+      },
+      "applicationAuthenticationClientSignInActivity": {
+        "lastSignInDateTime": "2026-11-04T00:00:00Z"
+      }
+    }
+  ]
+}

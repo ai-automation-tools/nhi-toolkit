@@ -149,11 +149,12 @@ export function main(argv: string[], now = new Date(), env = process.env, deps: 
 /** `nhi sync <instance>` with no --from: a live pull, written only when the whole snapshot is good. */
 async function syncLive(home: string, instance: string, now: Date, deps: LiveDeps): Promise<number> {
   try {
-    const { doc, calls } = await pullSnapshot(instance, loadInstanceConfig(home, instance), now, deps);
+    const { doc, calls, warnings } = await pullSnapshot(instance, loadInstanceConfig(home, instance), now, deps);
     const path = writeSnapshot(home, instance, doc);
     const c = doc.syncs![0].counts!;
     console.log(`${instance}: ${c.identities} identities, ${c.grants} grants, ${c.credentials} credentials (live, ${calls} reads)`);
     if (!doc.syncs![0].complete) console.log(`Partial: ${clean(doc.syncs![0].error)}`);
+    for (const w of warnings) console.log(`Note: ${clean(w)}`);
     console.log(`Wrote ${path}`);
     return 0;
   } catch (e) {

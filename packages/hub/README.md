@@ -52,6 +52,13 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   read-only client (`src/http.ts`): GET, plus the token POSTs a connector lists; https to the
   instance's hosts only; never a credential-retrieval path; a 30 s deadline; 429 and 503 retried
   (Retry-After, jittered backoff, 5 tries); errors carry no header. `nhi mcp` never loads any of it.
+- **Live connectors:** `entra` (Microsoft Graph). Config: `tenantId`, then `clientId` and
+  `clientSecret` (a reference) for an app registration, or `accessToken` (a reference, e.g.
+  `cmd:az account get-access-token --resource https://graph.microsoft.com --query accessToken -o tsv`).
+  Least privilege: `Application.Read.All` (application permission); `AuditLog.Read.All` adds the
+  sign-in report (needs Entra ID P1 or P2) and `AgentIdentity.Read.All` adds Entra Agent ID. Without
+  either of the last two the sync goes on and prints a `Note:` naming what it skipped. Built from
+  Microsoft's public docs and fictional pages; not yet run against a tenant.
 - **A sync writes nothing** when a page isn't the connector's, a value looks like a raw secret, or
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.

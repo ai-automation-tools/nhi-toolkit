@@ -17,8 +17,8 @@ export type InstanceConfig = Record<string, unknown>;
 export interface LiveSource {
   /** Checks the instance's config, naming a missing field, and returns its HTTP policy. */
   policy(config: InstanceConfig): HttpPolicy;
-  /** Fetches the pages. `secret` resolves an env:/cmd: reference at call time. */
-  pull(client: ReadOnlyClient, config: InstanceConfig, secret: (ref: string) => Promise<string>): Promise<InputFile[]>;
+  /** Fetches the pages. `secret` resolves an env:/cmd: reference at call time; `warn` reports a page skipped. */
+  pull(client: ReadOnlyClient, config: InstanceConfig, secret: (ref: string) => Promise<string>, warn: (message: string) => void): Promise<InputFile[]>;
 }
 
 export const CONFIG_FILE = "config.json";
@@ -38,12 +38,15 @@ export interface LiveDeps extends ClientDeps, SecretDeps {
 }
 
 /** Pulls one instance live and returns its snapshot; nothing is written here. */
-export async function pullSnapshot(instance: string, config: InstanceConfig, now: Date, deps: LiveDeps = {}): Promise<{ doc: Inventory; calls: number }> {
+export async function pullSnapshot(
+  instance: string, config: InstanceConfig, now: Date, deps: LiveDeps = {},
+): Promise<{ doc: Inventory; calls: number; warnings: string[] }> {
   const { connector: id } = parseInstance(instance);
   const connector = (deps.connectors ?? CONNECTORS)[id];
   if (!connector) throw new InventoryError(`no connector "${id}"`);
   if (!connector.live) throw new InventoryError(`the ${id} connector reads files only so far; pass --from <folder>`);
   const client = new ReadOnlyClient(connector.live.policy(config), deps);
-  const pages = await connector.live.pull(client, config, (ref) => resolveSecret(ref, deps));
-  return { doc: buildSnapshot(instance, pages, now, "live", deps.connectors), calls: client.calls.length };
+  const warnings: string[] = [];
+  const pages = await connector.live.pull(client, config, (ref) => resolveSecret(ref, deps), (m) => warnings.push(m));
+  return { doc: buildSnapshot(instance, pages, now, "live", deps.connectors), calls: client.calls.length, warnings };
 }

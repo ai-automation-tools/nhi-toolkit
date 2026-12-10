@@ -1,0 +1,22 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#applications(id,appId,displayName,passwordCredentials,keyCredentials)",
+  "value": [
+    {
+      "id": "a0a0a0a0-0000-4000-8000-0000000000f1",
+      "appId": "5e5e0000-0000-4000-8000-0000000000e1",
+      "displayName": "svc-invoice-export",
+      "passwordCredentials": [
+        {
+          "keyId": "c3c3c3c3-0000-4000-8000-000000000001",
+          "displayName": "export job",
+          "hint": "Xq7",
+          "secretText": null,
+          "customKeyIdentifier": null,
+          "startDateTime": "2024-03-01T00:00:00Z",
+          "endDateTime": "2027-03-01T00:00:00Z"
+        }
+      ],
+      "keyCredentials": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#servicePrincipals('9a1b2c3d-0000-4000-8000-00000000b003')/appRoleAssignments",
+  "value": [
+    {
+      "id": "ara-reports-1",
+      "appRoleId": "df021288-bdef-4463-88db-98f22de89214",
+      "principalId": "9a1b2c3d-0000-4000-8000-00000000b003",
+      "resourceId": "9a1b2c3d-0000-4000-8000-00000000a001",
+      "createdDateTime": "2025-01-10T00:00:00Z"
+    }
+  ]
+}
