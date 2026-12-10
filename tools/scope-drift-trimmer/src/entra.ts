@@ -9,7 +9,7 @@
 // The sign-in report needs Entra ID P1 or P2:
 // https://learn.microsoft.com/entra/identity/monitoring-health/concept-usage-insights-report
 import { isoTime, readJson, type Adapter, type SdtExtensions } from "./inventory.ts";
-import type { Access, Credential, Grant, Identity, InputFile } from "./types.ts";
+import type { Access, Credential, Grant, Identity, InputFile } from "@nhi-toolkit/core";
 
 /** Entra keeps no per-permission use, so this tool judges every grant over a fixed window. */
 export const ENTRA_WINDOW_DAYS = 90;

@@ -12,7 +12,7 @@
 // by actor id, the scopes are read from debugData.grantedScopes, and the evidence says both are
 // inference.
 import { isoTime, readJson, type Adapter, type SdtExtensions } from "./inventory.ts";
-import type { Access, Grant, Identity, InputFile } from "./types.ts";
+import type { Access, Grant, Identity, InputFile } from "@nhi-toolkit/core";
 
 /** Okta keeps 90 days of System Log, so every Okta grant is judged over that window. */
 export const OKTA_WINDOW_DAYS = 90;

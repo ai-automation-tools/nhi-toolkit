@@ -2,7 +2,7 @@
 
 > Copied from the scope-drift-trimmer business plan (`Analysis/scope-drift-trimmer/build/adr-001-typescript-core-file-import.md` in the private pipeline workspace) on 2026-11-05. Links into the private research, analysis and models are kept as plain text. This copy is the one the roadmap works from.
 
-**Status:** proposed · **Reversibility:** one-way for the language, two-way for live mode
+**Status:** accepted; amended by the suite's [ADR-002](../../../../docs/decisions/adr-002-live-inventory-hub.md) (2026-12-10), which keeps this tool offline and moves the schema into `packages/core` · **Reversibility:** one-way for the language, two-way for live mode
 **Serves:** [spec.md](../product/spec.md)
 
 ## Context
@@ -33,7 +33,7 @@ $0 per month at launch and at any plausible scale: Pages hosting, npm publishing
 ## Consequences
 
 - Committed to Node 20+ for the CLI and an ES-module build for the browser.
-- The schema is vendored, not fetched; a schema bump is a dependency update with a test.
+- The schema is vendored, not fetched; a schema bump is a dependency update with a test. Since ADR-002 the one copy is the suite's `packages/core`.
 - Users must export files first. The README carries one copy-paste command block per platform. This is the first-run friction the strongest counterargument names; watch the issue tracker for it.
 - First bottleneck: none at MVP scale. The 5,000 × 50 target is an in-memory join.
 

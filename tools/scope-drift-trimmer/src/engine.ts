@@ -3,8 +3,8 @@
 import { exportAdapterFor, importExports } from "./import.ts";
 import { InventoryError, isoTime, parseInventory, type SdtExtensions } from "./inventory.ts";
 import { runRules, type RuleFinding } from "./rules.ts";
-import { formatSchemaError, validateInventory } from "./schema.ts";
-import type { Finding, InputFile, Inventory, Severity } from "./types.ts";
+import { formatSchemaError, validateInventory } from "@nhi-toolkit/core";
+import type { Finding, InputFile, Inventory, Severity } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
 export const PRODUCER = "scope-drift-trimmer";

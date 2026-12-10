@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-12-10
+
+- *Hub Phase 0* [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the suite on one inventory of every non-human identity: a hub (`packages/hub`, CLI `nhi`) with read-only live connectors, credentials by reference, file mode the default, self-hosted only; the two tools become its first analyzers and stay offline. Scope Drift Trimmer's ADR-001 is marked amended.
+- *Hub Phase 0* The roadmap is now the hub's: Hub Phases 0 to 4 and the triggers that wait for a user. The done Phases 1 to 3 collapse to one line each. The Growth item "one `nhi` command, once a third tool makes two bin names a nuisance" is removed: the hub's `nhi` replaces it.
+- *Hub Phase 0* The README tagline, root `package.json` description, `AGENTS.md` and docs index lead with the inventory, call the tools analyzers, and say the hub isn't built yet.
+- *Hub Phase 1* `packages/core` (`@nhi-toolkit/core`) holds the suite's one inventory schema, its one validator, its types, `readJson`/`isoTime` and `looksLikeSecret`/`strings`/`clean`. Both tools' vendored `schemas/` copies and GhostGrant's own validator are gone; the two validators' email rules disagreed, and the stricter one (a dot in the domain) won. The Scope Drift Trimmer demo loads core through an import map. Root `build` runs with `--if-present`, since core has no build step.
+
 ## 2026-12-09
 
 - Roadmap: Phase 2 marked done (2026-12-07) and the badge moved to after public release.

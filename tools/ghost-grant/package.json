@@ -9,8 +9,7 @@
     "ghostgrant": "dist/cli.js"
   },
   "files": [
-    "dist",
-    "schemas"
+    "dist"
   ],
   "engines": {
     "node": ">=22.18"
@@ -29,6 +28,7 @@
     "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
+    "@nhi-toolkit/core": "*",
     "yaml": "^2.9.1"
   }
 }

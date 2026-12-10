@@ -1,0 +1,27 @@
+{
+  "name": "@nhi-toolkit/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The NHI Toolkit's one agent inventory schema, its validator, its types and the hygiene helpers every tool shares. Browser-safe.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Mike Schecht",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema.json": "./schema/agent-inventory.schema.json"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint . && tsc --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.15.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0"
+  }
+}

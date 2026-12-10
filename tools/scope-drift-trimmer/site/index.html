@@ -264,6 +264,7 @@
   menuBtn.addEventListener('click', () => { const open = sheet.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(open)); });
   sheet.addEventListener('click', e => { if (e.target.closest('a')) { sheet.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
 </script>
+<script type="importmap">{ "imports": { "@nhi-toolkit/core": "./core/src/index.js" } }</script>
 <script type="module" src="site/app.js"></script>
 </body>
 </html>

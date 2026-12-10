@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { analyze, failsAt, SEVERITIES } from "./engine.ts";
 import { InventoryError } from "./inventory.ts";
 import { readInputs, writeJson } from "./io.ts";
-import type { Severity } from "./types.ts";
+import type { Severity } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
 const USAGE = `Usage: sdt analyze <inventory.json> [--out <file>] [--fail-on <severity>]

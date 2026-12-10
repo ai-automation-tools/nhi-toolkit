@@ -15,7 +15,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.site.json && node scripts/build-site.ts",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.site.json && tsc -p ../../packages/core/tsconfig.build.json --outDir _site/core && node scripts/build-site.ts",
     "test": "node --test",
     "lint": "eslint . && tsc --noEmit"
   },
@@ -25,5 +25,8 @@
     "eslint": "^9.39.5",
     "typescript": "~6.0",
     "typescript-eslint": "^8.74.0"
+  },
+  "dependencies": {
+    "@nhi-toolkit/core": "*"
   }
 }

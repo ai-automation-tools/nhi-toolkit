@@ -1,7 +1,7 @@
 // Node-only file access for the CLI. The engine takes contents, never paths.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import type { InputFile } from "./types.ts";
+import type { InputFile } from "@nhi-toolkit/core";
 
 /** The file's base name, never its full path, is what evidence quotes. */
 export const readInputFile = (path: string): InputFile => ({ name: basename(path), content: readFileSync(path, "utf8") });

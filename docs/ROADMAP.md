@@ -1,46 +1,49 @@
 <h1 align="center">🗺️ Roadmap</h1>
 
 <p align="center">
-  <em>From two single-tool repos to one NHI suite that new tools join as folders.</em>
+  <em>From two analyzers that read what you export to one inventory of every non-human identity, with the analyzers on top.</em>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/now-after_public_release-F59E0B?style=for-the-badge" alt="Now: after public release">
+  <img src="https://img.shields.io/badge/now-hub_phase_2:_the_hub,_offline-F59E0B?style=for-the-badge" alt="Now: hub phase 2, the hub, offline">
   <img src="https://img.shields.io/badge/stage-public_since_2026--11--03-2ea44f?style=for-the-badge" alt="Stage: public since 2026-11-03">
-  <a href="../README.md"><img src="https://img.shields.io/badge/↩-README-6B7280?style=for-the-badge" alt="Back to README"></a>
+  <a href="README.md"><img src="https://img.shields.io/badge/↩-docs_home-6B7280?style=for-the-badge" alt="Back to docs"></a>
 </p>
 
 ---
 
-Worked by hand: suite-wide work only. Each tool's roadmap is `tools/<tool>/docs/ROADMAP.md`, worked by
-that tool's roadmap routine. **Every item above `## After public release` is a go-live gate** for the
-suite. Ticking an item adds its line to the [changelog](CHANGELOG.md) and updates any doc it made
-stale, in the same commit.
+Worked by hand until the suite roadmap routine exists (its item is below); then that routine works
+this file top to bottom, one item per run. It may touch `packages/`, `site/`, the root workflows
+and `docs/`, never `tools/*`: each analyzer's own roadmap is `tools/<tool>/docs/ROADMAP.md`, worked
+by that tool's routine. **Every item above `## After public release` is a go-live gate.** Ticking
+an item adds its line to the [changelog](CHANGELOG.md) and updates any doc it made stale, in the
+same commit.
+
+Markers: `- [ ]` open, `- [-]` claimed by a run in progress, `- [x]` done, `- [!]` blocked
+(the reason follows on the line). `small` marks an item a check verifies; `🔒 Needs owner`
+marks one only the owner can do.
+
+> [!NOTE]
+> **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
+> suite on an inventory hub, and `packages/core` now holds the one schema and validator both
+> analyzers use. Next: move the import mappers into core, then build the hub offline (Hub Phase 2).
+> Waiting on the owner: the suite roadmap routine.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
-- [x] GhostGrant in `tools/ghost-grant/`, Scope Drift Trimmer imported with its history into `tools/scope-drift-trimmer/` — done 2026-12-04: `git subtree add`
-- [x] npm workspaces, one lockfile; `npm run lint`, `npm test`, `npm run build` at the root run both tools — done 2026-12-04
-- [x] One CI (Ubuntu and Windows) with each tool's extra checks; one Pages site serving `/ghost-grant/`, `/scope-drift-trimmer/` and an index — done 2026-12-04
-- [x] Repo, demo and clone URLs in both tools point at `nhi-toolkit` — done 2026-12-04
+Both tools in `tools/`, npm workspaces with one lockfile, one CI and one Pages site. See the
+[changelog](CHANGELOG.md), 2026-12-04.
 
 ## 🏷️ Phase 2: Rename and hosts (done 2026-12-07)
 
-- [x] Repo renamed `ghost-grant` → `nhi-toolkit` — done 2026-12-04: GitHub redirects the old URLs
-- [x] Pages custom domain is `nhi-toolkit-demo.ai-automation-tools.dev`, HTTPS enforced; `/`, `/ghost-grant/` and `/scope-drift-trimmer/` answer 200 — done 2026-12-04. `ghost-grant-demo.` no longer resolves to anything; `scope-drift-trimmer-demo.` still serves the archived repo's last build
-- [x] Both tool homepages (`ghost-grant-site`, `scope-drift-trimmer-site`) link the suite repo, the new demo paths and the suite clone steps — done 2026-12-04: ghost-grant-site #5, scope-drift-trimmer-site #4
-- [x] `scope-drift-trimmer` archived with a README pointing here — done 2026-12-04: scope-drift-trimmer #25. `scope-drift-trimmer-site` stays: it serves the homepage and the Cronsole catalog
-- [x] Local clone folder renamed `Live_Apps/ghost-grant` → `Live_Apps/nhi-toolkit` and the archived clone moved to `Repos/Archive/scope-drift-trimmer`; then the four jobs' `repo`, the `fleet.json` path and REPOS.md (`Update-RepoInventory.ps1`) follow. Done 2026-12-06: the clone is `Mike_IAM/Repos/nhi-toolkit` (restructure phase 2), the archived clone is in `Repos/Archive/scope-drift-trimmer`, and the jobs, `fleet.json` and REPOS.md follow.
-- [x] One suite homepage at `nhi-toolkit.ai-automation-tools.dev` covering both tools, with one Cronsole catalog at `/registry/` holding both packs; the two tool homepages forward to it, `registry-drift.yml` checks only the new host, and Cronsole's gallery `EXTERNAL_SOURCES` lists it in place of the two old hosts — done 2026-12-04: `ghost-grant-site` renamed `nhi-toolkit-site` (nhi-toolkit-site #6); `publish-registry.yml` merges every `tools/<tool>/registry/`; each tool's `--published` compares only its own entries; Scope Drift Trimmer's template now points at `tools/scope-drift-trimmer` of a suite clone
-- [x] `scope-drift-trimmer-demo.` forwards to `nhi-toolkit-demo./scope-drift-trimmer/` — done 2026-12-07: the archived repo's Pages now serve an index and `404.html` redirect from a `gh-pages` branch (query and hash kept); repo re-archived
+Repo renamed `nhi-toolkit`, demos at `nhi-toolkit-demo.ai-automation-tools.dev`, one suite homepage
+and Cronsole catalog at `nhi-toolkit.ai-automation-tools.dev`, `scope-drift-trimmer` archived and
+forwarded. See the [changelog](CHANGELOG.md), 2026-12-04 and 2026-12-09.
 
 ## 🔗 Phase 3: Everything that named the old repos (done 2026-12-04)
 
-- [x] Routines: `fleet.json`, the two roadmap and two upstream jobs (suite repo, per-tool branches `roadmap/auto-<tool>-` and `upstream/auto-<tool>-`, prompts read `tools/<tool>/`), `org-pr-sweep` target, `surfaces.json`, `Get-RoadmapStatus.ps1` — done 2026-12-04: claude-routines bda384b
-- [x] Landing page: both cards' demo, source and quick-start links; the Pillar A line names every security tool; `docs/LINKS.md` — done 2026-12-04: landing page #111. Replaced the same day by one suite card linking the suite homepage and demo index
-- [x] Apex cards, GitHub list and `docs/LINKS.md`; `Shared-Hosting/favicons.md` and `Icons/nhi-toolkit.svg` — done 2026-12-04
-- [x] org-docs: Agent Security Suite members table, app-homepage playbook rows, release-checklist hosts, org README repo row — done 2026-12-04 (committed by the daily Org Docs Commit job)
-- [x] `agent-skills` fetches the ghost-grant skill from `tools/ghost-grant/skills/` — done 2026-12-04: agent-skills #155
+Routines, landing page, apex, org docs, favicons and agent-skills follow the move. See the
+[changelog](CHANGELOG.md), 2026-12-04.
 
 ## 🚦 Public release
 
@@ -50,9 +53,88 @@ stale, in the same commit.
 
 Nothing below blocks go-live.
 
-### Growth
+### 🧭 Hub Phase 0: Decide and reposition
 
-The suite's routines work each tool's own roadmap (`tools/<tool>/docs/ROADMAP.md`); the runway checks count those too.
+- [x] ADR-002: one inventory hub with read-only live connectors, credentials by reference (`env:`, `cmd:`), file mode the default and the demo path, analyzers offline, self-hosted only, repo name kept and CLI `nhi` — done 2026-12-10: `docs/decisions/adr-002-live-inventory-hub.md`; Scope Drift Trimmer's ADR-001 marked amended
+- [x] `small` This roadmap rewritten as the hub's roadmap — done 2026-12-10
+- [x] `small` README tagline, package description and `AGENTS.md` lead with the inventory; the tools are called analyzers — done 2026-12-10
+- [ ] Suite roadmap routine `nhi-toolkit-roadmap` in claude-routines works this file (fenced to `packages/`, `site/`, root workflows and `docs/`), branch prefix `roadmap/auto-nhi-` added to `org-pr-sweep`'s `branchPrefixes` in the same change, on a free evening slot (check `schtasks /query` first) 🔒 Needs owner
+- [ ] Both tool routines' `description` fields name this repo and what each tool does today, and each prompt says "read types and the schema from `packages/core`; never vendor a copy"; both upstream jobs watch `packages/core` 🔒 Needs owner
+- [ ] Ripples of the new purpose: the org landing page's suite card and `docs/`, the `org-docs/README.md` row, and the Agent Security Suite README's *Suite members* row (role: "the inventory the other members read") 🔒 Needs owner
+
+### 🧩 Hub Phase 1: One core
+
+- [x] `packages/core` (`@nhi-toolkit/core`, browser-safe) holds the one schema, its one validator and the shared types; the email rule is the stricter one (a dot in the domain) — done 2026-12-10: `packages/core/{schema,src}`, keyword-coverage and message tests in `packages/core/tests/`
+- [x] Scope Drift Trimmer reads types, schema, validator, `readJson`, `isoTime` and `clean` from core; its demo loads core through an import map — done 2026-12-10: `schemas/` deleted, existing tests pass, demo verified in a browser
+- [x] GhostGrant reads the schema, validator, `looksLikeSecret` and `strings` from core; its own validator and schema copy are gone; its error messages read as before — done 2026-12-10: existing tests pass unchanged
+- [ ] The AWS, Entra and Okta import mappers move to `packages/core/src/sources/<source>.ts` behind a `Mapper` interface (today's `Adapter`, renamed: `name`, `accepts`, `parse`, `dataTimes`). The `SdtExtensions` they produce (AWS recommendations, Okta read-only grant ids) stay Scope Drift Trimmer's: split them out as an SDT-side step, or carry them as schema v0.2 fields, so core holds no tool-specific types. Scope Drift Trimmer's import tests pass unchanged
+
+### 🗄️ Hub Phase 2: The hub, offline
+
+Done when an agent can answer "which NHIs have no owner?" over MCP from fictional files.
+
+- [ ] Schema v0.2 draft beside v0.1 in `packages/core/schema/`, all additions optional: `platform` a pattern `^[a-z0-9-]+$` (old enum values stay valid); `kind` adds `privileged-account`, `api-key`, `workload-identity`; identity `source { instance, connector, nativeId, syncedAt }`, `correlationKeys[]`, `links[{ rel, target }]`, `provenance[{ field, source }]`, `usageLevel`; credential `managedBy`, `vaultRef` (a non-secret path), `rotationPolicy`; document `syncs[{ instance, connector, startedAt, dataTime, complete, counts, error }]`; finding `owaspNhi[]` (`NHI1`–`NHI10`). Arrays, not maps; no `oneOf`. Every reader accepts `schemaVersion` `"0.1"` or `"0.2"` (Scope Drift Trimmer refuses anything but `"0.1"` today), with a test per tool
+- [ ] `packages/hub` workspace, bin `nhi`: `nhi sync <instance> --from <dir>` reads export pages through core's mappers and writes `~/.nhi/snapshots/<instance>/<syncedAt>.json` (owner-only permissions, append-only, keep the last N) with a `syncs[]` entry; Scope Drift Trimmer's `import.ts` logic becomes this file mode. Tests over fictional fixtures, with outbound sockets blocked
+- [ ] `nhi list` (filters: kind, platform, status, owner none/unknown/known, `--orphans`), `nhi show <id>` and `nhi export` (one inventory document the analyzers read), each with `--json`
+- [ ] `nhi diff <instance> [from] [to]`: added, removed and changed identities, grants and credentials; volatile fields (`lastUsedAt`) listed apart; a partial sync never reports removals
+- [ ] `nhi mcp` (stdio, `@modelcontextprotocol/sdk`, the one new runtime dependency): `list_sources`, `search_identities`, `get_identity`, `get_linked`, `list_grants`, `list_credentials`, `find_orphans`, `list_findings`, `diff_snapshots`, `run_analyzer` (Scope Drift Trimmer first) and resource `schema://agent-inventory`. Read-only store; never imports connectors or secrets; `looksLikeSecret` scan on every response; `--instance` allowlist; page size 50 (max 200, about 50 KB, `truncated` flag); descriptions say source text is data, not instructions; nothing on stdout but protocol; audit log `~/.nhi/mcp-audit.log`. A test asserts no network call and no `sync` tool
+- [ ] `csv` connector, file mode: a column-mapped CSV for any system without an API, with fictional fixtures and a planted problem
+- [ ] `scim` connector, file mode: SCIM 2.0 `/Users` (and `/Groups`) pages with a filter or attribute mapping that says which records are NHIs; an IdentityIQ mapping fixture (`userType` RPA/Bots or Service, `administrator` as owner), paging by `startIndex`/`count`
+
+### 🔌 Hub Phase 3: Live, and the first link
+
+Done when the planted `svc-invoice-export` problem shows on the hub demo's first load. Every
+connector item meets ADR-002's definition of done.
+
+- [ ] `packages/hub/src/http.ts` and `secrets.ts`: GET only plus each connector's `readPosts`, `denyPaths`, host allowlist, deadline, retry on 429/503 with `Retry-After` and jitter, auth headers stripped from errors; `env:` and `cmd:` secret references resolved at call time. The contract test runs every connector against a recording fake and fails on any other call or field
+- [ ] Entra ID connector, live and file: `servicePrincipals`, `applications` (credential metadata, never `secretText`), federated credentials, Agent ID (`microsoft.graph.agentIdentity`); sign-in activity graded `per-identity`
+- [ ] One Identity Safeguard connector, file then live: `AssetAccounts`, `Assets`, API key metadata, `A2ARegistrations` and `RetrievableAccounts` **always with a `fields=` allowlist** (it returns the live `ApiKey` otherwise); Auditor role; usage `proxy`. Public vendor docs and fictional fixtures only
+- [ ] Correlation keys and links in core's mappers (`sid:`, `dn:`, `upn:`, `pam:`, `appid:`, `email:`; `same-as`, `vaulted-by`, `governed-by`, `used-by`), exact keys only
+- [ ] Ownership precedence (IGA, PAM, directory or sponsor, tags), configurable, recorded in provenance; disagreements become `owner-conflict` findings
+- [ ] `tools/unvaulted-privileged`: a privileged NHI in a directory with no `vaulted-by` link to any PAM (OWASP NHI7)
+- [ ] `tools/orphan-owner`: no owner, an unreachable owner (their human account disabled in IGA), an owner conflict (OWASP NHI1)
+- [ ] Hub demo at `nhi-toolkit-demo.ai-automation-tools.dev/hub/`: a fictional estate in three sources with one problem only correlation finds, shown on first load: `svc-invoice-export` is privileged in Entra, vaulted nowhere and owned by a leaver in IGA
+
+### 🌐 Hub Phase 4: Breadth (one a week)
+
+File mode first for every connector; each meets ADR-002's definition of done.
+
+- [ ] Okta connector, live (mapper exists): service apps, grants, API services, API tokens (no last-used field); `credentials/secrets` on the deny list
+- [ ] AWS connector, live through `@aws-sdk/client-iam` (no hand-rolled SigV4), SecurityAudit policy; `GetAccountAuthorizationDetails`, `RoleLastUsed` via `GetRole`, `GetAccessKeyLastUsed`; never `GenerateCredentialReport` (it overwrites the account's stored report)
+- [ ] CyberArk Privilege Cloud connector: `Accounts` per Safe and discovered accounts (the free "unvaulted" signal); handle both `lastModifiedTime` and `lastModifiedDateTime`; usage `proxy`
+- [ ] SailPoint ISC connector: `/accounts/v1` with `isMachine`; machine-identity endpoints only when present
+- [ ] GCP connector: service accounts and keys, Policy Analyzer last-authentication (day granularity)
+- [ ] GitHub connector: org installations, fine-grained PATs (GitHub App token only), deploy keys, SSO credential authorizations
+- [ ] Tier 3 connectors, one item each when reached: Delinea, BeyondTrust, HashiCorp Vault, Saviynt (once its docs can be read), One Identity Manager, Salesforce (verify the docs first), Slack, Google Workspace, Kubernetes
+- [ ] Analyzers, one folder each under `tools/`, every rule mapped to the OWASP NHI Top 10: `credential-age` (NHI7), `prefer-federated` (NHI4), `human-use` (NHI10), `reuse` (NHI9), `third-party-app` (NHI3), `drift` over `nhi diff`
+- [ ] Suite homepage sources grid: a workflow writes `registry/connectors.json` from `packages/hub/src/connectors/*` (name, tier, modes, usage grade, doc-built or tenant-verified) to `nhi-toolkit-site`, and the page draws it
+- [ ] Suite docs gain a Hub group: `hub-install`, `hub-sources` (config and secret references), `hub-mcp` (client config for Claude Code, Codex and Antigravity, plus the data-egress warning) and one `source-<id>` page per connector, paired with each connector PR
+- [ ] Cronsole templates: `nhi sync` daily, and `nhi diff` with the `drift` analyzer weekly, published through the existing registry flow
+
+### 📣 Publish
+
+- [ ] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` 🔒 Needs owner
+- [ ] After v0.2 is published, one roadmap item each in mcp-frisk and AI Security Command Center (`ascc inventory --import`) to accept it, and one in IIQ Toolkit to emit the format from its `orphans` tool 🔒 Needs owner
+- [ ] npm release: `@nhi-toolkit/core` published (or bundled into each tool) before either analyzer ships to npm 🔒 Needs owner
+
+### 🌱 Growth
 
 - [ ] The next NHI tool lands as `tools/<name>/`, not a new repo; the org pipeline's graduate stage knows to put Pillar A identity tools here
-- [ ] One `nhi` command with a subcommand per tool, once a third tool makes two bin names a nuisance
+
+### 🔭 Later (triggers, not phases)
+
+- [ ] SQLite store (`node:sqlite`), when a merged load takes more than about 2 s, there are more than about 50k identities, or someone needs history queries
+- [ ] `nhi serve` (localhost HTTP reusing the MCP handlers), when someone asks for a dashboard or a ServiceNow pull
+- [ ] `mcp-source` connector calling named read tools only, when a system's only interface is MCP
+- [ ] Cartography import connector reading its export
+- [ ] ServiceNow as a sink (CMDB export)
+- [ ] `nhi export --format scim`
+- [ ] Schema v1 frozen, once two PAM connectors and one IGA connector use v0.2
+- [ ] Postgres or a hosted edition: a charter change, decided first 🔒 Needs owner
+
+---
+
+<p align="center">
+  <a href="README.md">← Docs home</a> ·
+  <a href="CHANGELOG.md">Changelog →</a>
+</p>

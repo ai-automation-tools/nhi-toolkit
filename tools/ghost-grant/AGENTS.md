@@ -40,8 +40,8 @@ Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Wo
   page to `_site/site/`; `site/demo-report.json` is `buildReport` run on
   `site/demo-record.json`, and `tests/site.test.ts` fails if the two drift. The same goes
   for `site/demo-inventory.json`, which is `exportInventory` run on that record.
-- `schemas/agent-inventory.schema.json` is the suite's inventory schema, vendored. Never edit
-  it; a new schema version is a new vendored copy and a roadmap item.
+- The suite's inventory schema, its validator and `looksLikeSecret` come from `packages/core`
+  (`@nhi-toolkit/core`). Never vendor a copy; a schema change is suite work on the root roadmap.
 - `registry/` is the Cronsole template catalog (Registry v1), written by
   `node scripts/build-registry.ts`. Edit the templates in that script, never the output, and
   bump a template's `version` when its command changes. `tests/registry.test.ts` and a CI step

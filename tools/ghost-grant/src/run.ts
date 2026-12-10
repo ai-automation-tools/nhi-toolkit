@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { text } from "node:stream/consumers";
 import { ADAPTERS, type Status } from "./adapters.ts";
 import { exportInventory, InventoryError, parseInventory, recordsFromInventory, validateInventory } from "./inventory.ts";
-import { type Credential, looksLikeSecret, ManifestError, parseManifest } from "./manifest.ts";
+import { looksLikeSecret } from "@nhi-toolkit/core";
+import { type Credential, ManifestError, parseManifest } from "./manifest.ts";
 import {
   appendAlert,
   type CheckResult,

@@ -6,7 +6,7 @@
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetAnalyzer.html
 // https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetails.html
 import { InventoryError, isoTime, readJson, type Adapter, type AwsRecommendation, type SdtExtensions } from "./inventory.ts";
-import type { Access, Grant, Identity, InputFile } from "./types.ts";
+import type { Access, Grant, Identity, InputFile } from "@nhi-toolkit/core";
 
 /** The window for last-accessed data when no analyzer configuration is given. */
 export const DEFAULT_WINDOW_DAYS = 90;

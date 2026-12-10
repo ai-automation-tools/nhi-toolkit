@@ -1,7 +1,7 @@
 // The demo page. Every value from an inventory reaches the page through textContent, never
 // innerHTML: a loaded file is hostile input. Nothing here makes a network request.
 import { buildView, downloadText, SAMPLE, type DemoView } from "./demo.ts";
-import type { InputFile } from "../src/types.ts";
+import type { InputFile } from "@nhi-toolkit/core";
 
 type Child = Node | string | null | false;
 

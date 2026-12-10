@@ -1,5 +1,5 @@
 // The Agent Security Suite's agent inventory format, schema v0.1
-// (schemas/agent-inventory.schema.json). Only what the engine reads is typed closely.
+// (schema/agent-inventory.schema.json). Only what the analyzers read is typed closely.
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
 export type Access = "read" | "write" | "admin" | "execute" | "other";
@@ -74,7 +74,7 @@ export interface Inventory {
   x?: Record<string, unknown>;
 }
 
-/** A file's name and contents. The engine never touches the file system (ADR-001). */
+/** A file's name and contents. Core and the analyzers' engines never touch the file system (ADR-001). */
 export interface InputFile {
   name: string;
   content: string;
