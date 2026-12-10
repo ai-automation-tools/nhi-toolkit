@@ -1,0 +1,35 @@
+# Upstreams: the hub and its connectors
+
+Every external API, export format and library `packages/core` and `packages/hub` depend on, what the
+code assumes about each, and where to check it. The biweekly **Scope-Drift-Trimmer Upstream Check**
+(`upstream/auto-*` PRs) works this file as well as its own, so a change to a shared connector is
+caught once. The AWS, Entra ID and Okta *file* shapes stay in
+[`tools/scope-drift-trimmer/docs/UPSTREAMS.md`](../tools/scope-drift-trimmer/docs/UPSTREAMS.md);
+this file covers the live pulls and every other source.
+
+Every connector is read-only and was built from public vendor docs and fictional fixtures; none has
+run against a real tenant (see `verified` in `packages/hub/registry/connectors.json`). **Last checked**
+is a date someone actually read the source; `—` means never.
+
+## Live pulls and source formats
+
+| Upstream | What the code assumes | Code | Check at | Last checked |
+|:---|:---|:---|:---|:---|
+| **Microsoft Graph, live** | Client-credentials token from `login.microsoftonline.com/{tenant}/oauth2/v2.0/token` (`.default` scope; secret or certificate by reference). v1.0 `servicePrincipals`, `applications` (`$select` without `secretText`), `federatedIdentityCredentials`, `appRoleAssignments`, `oauth2PermissionGrants`; beta `reports/servicePrincipalSignInActivities` (P1/P2) and `servicePrincipals/microsoft.graph.agentIdentity`, each skipped with a note on 403. `@odata.nextLink` paging; `Retry-After` honoured | `packages/hub/src/entra-live.ts`, `packages/core/src/sources/entra.ts` | learn.microsoft.com/graph/api/agentidentity-list ; .../reportroot-list-serviceprincipalsigninactivities?view=graph-rest-beta ; .../application-list-federatedidentitycredentials | 2026-12-10 |
+| **Okta, live** | OAuth access token (`Bearer`) or API token (`SSWS`), by reference. `GET /oauth2/v1/clients`, `/api/v1/apps/{id}/grants`, `/api/v1/logs` (90 days), `/api/v1/api-tokens`; `Link: rel="next"` paging; waits on 429 until `X-Rate-Limit-Reset`. Refuses `credentials/secrets` and `lifecycle/newSecret` | `packages/hub/src/okta-live.ts` | developer.okta.com/docs/api/openapi/okta-management/ ; developer.okta.com/docs/reference/rl-best-practices/ | 2026-12-10 |
+| **AWS SDK for JavaScript v3, `@aws-sdk/client-iam`** | `GetAccountAuthorizationDetails` (paginated, `Filter: Role, LocalManagedPolicy, AWSManagedPolicy`) and `GetRole` per role for `RoleLastUsed`. A build-step middleware refuses every other command. Credentials from a profile (SSO included), the default chain or references | `packages/hub/src/aws-live.ts` | github.com/aws/aws-sdk-js-v3/tree/main/clients/client-iam ; docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html | 2026-12-10 |
+| **One Identity Safeguard for Privileged Passwords, API v4** | rSTS `POST /RSTS/oauth2/token` then `POST /service/core/v4/Token/LoginResponse`. `GET /service/core/v4/AssetAccounts`, `/Assets`, `/A2ARegistrations`, `/A2ARegistrations/{id}/RetrievableAccounts` with an explicit `fields=` allowlist (never `ApiKey`); `page`/`limit` paging | `packages/hub/src/safeguard-live.ts`, `packages/core/src/sources/safeguard.ts` | github.com/OneIdentity/safeguard-ps ; github.com/OneIdentity/safeguard-mcp/blob/main/scripts/Core.json | 2026-12-10 |
+| **CyberArk Privilege Cloud (Shared Services)** | Identity tenant `POST /oauth2/platformtoken` (client credentials for a service user). `GET /PasswordVault/API/Accounts` with `limit`/`offset` and a relative `nextLink`. Discovered accounts are not read (new Discovery service, reference not readable) | `packages/hub/src/cyberark-live.ts`, `packages/core/src/sources/cyberark.ts` | api-docs.cyberark.com/create-api-token ; github.com/cyberark/ark-sdk-python | 2026-12-10 |
+| **SailPoint Identity Security Cloud, API v2025** | `POST /oauth/token` (client credentials). `GET /v2025/accounts` filtered on `isMachine`, `/v2025/identities` for owner lifecycle (optional), entitlements per account; `limit`/`offset` paging. The audit expected per-resource versions (`/accounts/v1`); none were published when this was built. Recheck whether v2025 is frozen or succeeded | `packages/hub/src/sailpoint-live.ts`, `packages/core/src/sources/sailpoint.ts` | github.com/sailpoint-oss/api-specs (idn/v2025) ; developer.sailpoint.com/docs/api/authentication | 2026-12-10 |
+| **Google Cloud IAM and Policy Analyzer** | `iam v1 projects.serviceAccounts.list` and `keys.list`; Resource Manager v1 `projects.getIamPolicy` (`requestedPolicyVersion: 3`); Policy Analyzer v1 `activities:query` for `serviceAccountLastAuthentication` and `serviceAccountKeyLastAuthentication` (pre-GA, day granularity). Project-level roles only | `packages/hub/src/gcp-live.ts`, `packages/core/src/sources/gcp.ts` | docs.cloud.google.com/iam/docs/keys-list-get ; docs.cloud.google.com/policy-intelligence/docs/activity-analyzer-service-account-authentication | 2026-12-10 |
+| **GitHub REST (Enterprise Cloud description)** | `X-GitHub-Api-Version: 2022-11-28`. `/orgs/{org}/installations`, `/orgs/{org}/personal-access-tokens` (GitHub App token only), `/orgs/{org}/credential-authorizations` (SAML SSO orgs), `/repos/{o}/{r}/keys`; `per_page`/`page` paging; each part skipped with a note on 403/404 | `packages/hub/src/github-live.ts`, `packages/core/src/sources/github.ts` | github.com/github/rest-api-description (descriptions/ghec) ; docs.github.com/en/rest/about-the-rest-api/api-versions | 2026-12-10 |
+| **SCIM 2.0** | RFC 7643/7644 `ListResponse` pages of `/Users` and `/Groups` (`startIndex`, `itemsPerPage`, `totalResults`); a missing page marks the sync partial. The IdentityIQ extension URN in the fixtures is unverified | `packages/core/src/sources/scim.ts` | datatracker.ietf.org/doc/html/rfc7644 ; github.com/sailpoint-oss/api-specs (iiq) | 2026-12-10 |
+
+## Libraries and formats
+
+| Upstream | What the code assumes | Code | Check at | Last checked |
+|:---|:---|:---|:---|:---|
+| **MCP TypeScript SDK v2** | `@modelcontextprotocol/server` (`McpServer`, stdio transport) and, in tests, `@modelcontextprotocol/client`; tool input schemas in `zod` 4 | `packages/hub/src/mcp.ts`, `packages/hub/src/serve.ts` | github.com/modelcontextprotocol/typescript-sdk ; modelcontextprotocol.io/specification | 2026-12-10 |
+| **Agent inventory schema** | v0.1 is published; v0.2 is a draft beside it in `packages/core/schema/`, every new field optional. Analyzers read both | `packages/core/schema/`, `packages/core/src/schema.ts` | ai-automation-tools.dev/schemas/agent-inventory/v0.1.json | 2026-12-10 |
+| **OWASP NHI Top 10 (2025)** | Every finding cites one category URL (`owasp.org/www-project-non-human-identities-top-10/2025/…`) | `tools/*/src/engine.ts` | owasp.org/www-project-non-human-identities-top-10/ | 2026-12-10 |
+| **Cronsole Registry v1** | Same shape as GhostGrant's row; the hub's builder writes `nhi-hub-*` templates and `connectors.json` | `packages/hub/scripts/build-registry.ts` | github.com/ai-automation-tools/cronsole (backend/src/catalog/schema.ts) | 2026-12-10 |
