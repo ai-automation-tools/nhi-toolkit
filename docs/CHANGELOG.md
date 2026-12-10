@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- *Hub Phase 3* Hub demo at `/hub/` on the demo site: three fictional sources (Entra ID, a Safeguard vault, an IGA over SCIM) linked by the hub's own code, with `svc-invoice-export` shown on first load as privileged, vaulted nowhere and owned by a leaver. The page is built at deploy time; the browser runs no inventory code.
 - *Hub Phase 3* Two analyzers: `tools/unvaulted-privileged` (privileged identities holding a secret no PAM vault holds, OWASP NHI7) and `tools/orphan-owner` (no owner, an owner who has left, owner conflicts, OWASP NHI1). Both read an `nhi export`, and `nhi mcp`'s `list_findings` and `run_analyzer` include them. Schema v0.2 draft: optional `owner.active`, false for a leaver; the SCIM mapper fills it, and the owner's email, from the owner's own record.
 - *Hub Phase 3* Ownership precedence: when linked records name owners, the hub's view takes the IGA's, then the PAM's, then the directory's (order set by `ownership` in `$NHI_HOME/config.json`), records which source it used, and keeps disagreements as owner conflicts.
 - *Hub Phase 3* Cross-source links: identities from different sources that share an exact correlation key (`appid:`, `dn:`, `sid:`, `pam:`, `email:`, `upn:`) are linked in the hub's view, as `vaulted-by` a PAM record, `governed-by` an IGA record or `same-as`; records are never merged. `nhi mcp`'s `get_linked` shows them. A SCIM map can name extra key attributes under `keys`.

@@ -1,0 +1,15 @@
+{
+  "scimMap": 1,
+  "platform": "identityiq",
+  "nhi": {
+    "attribute": "userType",
+    "kinds": {
+      "Service": "service-account"
+    }
+  },
+  "owner": "urn:example:scim:schemas:nhi:1.0:User:owner",
+  "keys": {
+    "appid": "urn:example:scim:schemas:nhi:1.0:User:applicationId",
+    "sid": "urn:example:scim:schemas:nhi:1.0:User:objectSid"
+  }
+}

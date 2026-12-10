@@ -15,7 +15,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "node --import ./tests/block-network.mjs --test",
-    "lint": "eslint . && tsc --noEmit"
+    "lint": "eslint . && tsc --noEmit",
+    "build:demo": "node demo/build.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",
