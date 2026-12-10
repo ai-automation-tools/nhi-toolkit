@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- *Hub Phase 4* SailPoint ISC: accounts ISC recommends as machine or agent but hasn't classified become identities tagged `unclassified` and `recommended:<type>/<method>`.
 - *Hub Phase 4* Google Cloud: with `scope` set, roles bound to service accounts on the organisation, folders and single resources are read through Cloud Asset `searchAllIamPolicies`.
 - *Hub Phase 4* AWS: IAM users without a console password are read as non-human, with their own and their groups' policies, their active access keys and each key's last use. File mode reads users only with `console-users.json`.
 - *Hub Phase 4* Kubernetes connector, file and live: service accounts, the role bindings that reach them (directly or through the service-account groups) graded from their roles, and legacy token Secrets read as metadata only with their last-used day.

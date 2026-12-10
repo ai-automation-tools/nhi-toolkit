@@ -1,10 +1,45 @@
 [
   {
-    "id": "2c9180858a1b00000000000000000004", "name": "svc-report", "created": "2024-11-20T08:30:00Z",
-    "sourceId": "2c9180858a1b0000000000000000a001", "sourceName": "Active Directory", "isMachine": true,
+    "id": "2c9180858a1b00000000000000000004",
+    "name": "svc-report",
+    "created": "2024-11-20T08:30:00Z",
+    "sourceId": "2c9180858a1b0000000000000000a001",
+    "sourceName": "Active Directory",
+    "isMachine": true,
     "nativeIdentity": "CN=svc-report,OU=Service Accounts,DC=contoso,DC=example",
-    "authoritative": false, "disabled": true, "locked": false, "systemAccount": false, "uncorrelated": false, "manuallyCorrelated": false,
+    "authoritative": false,
+    "disabled": true,
+    "locked": false,
+    "systemAccount": false,
+    "uncorrelated": false,
+    "manuallyCorrelated": false,
     "hasEntitlements": true,
-    "ownerIdentity": { "type": "IDENTITY", "id": "2c9180858a1b0000000000000000b002", "name": "Pat Leaver" }
+    "ownerIdentity": {
+      "type": "IDENTITY",
+      "id": "2c9180858a1b0000000000000000b002",
+      "name": "Pat Leaver"
+    }
+  },
+  {
+    "id": "2c9180835d2e5168015d32f890ca1599",
+    "name": "svc-backup-old",
+    "created": "2024-11-20T08:30:00Z",
+    "sourceId": "2c9180858a1b0000000000000000a001",
+    "sourceName": "Active Directory",
+    "isMachine": false,
+    "nativeIdentity": "CN=svc-backup-old,OU=Service,DC=contoso,DC=example",
+    "authoritative": false,
+    "disabled": true,
+    "locked": false,
+    "systemAccount": false,
+    "uncorrelated": false,
+    "manuallyCorrelated": false,
+    "hasEntitlements": false,
+    "ownerIdentity": null,
+    "recommendation": {
+      "type": "MACHINE",
+      "method": "DISCOVERY"
+    },
+    "attributes": {}
   }
 ]

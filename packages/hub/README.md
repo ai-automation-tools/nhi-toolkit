@@ -99,7 +99,8 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   token needs `idn:accounts:read`, and `idn:identity:read` for owner status (without it the sync
   goes on with a `Note:`); its user needs ORG_ADMIN, SOURCE_ADMIN, SOURCE_SUBADMIN or HELPDESK.
   Reads every account (the list can't be filtered on `isMachine`) and keeps only machine
-  accounts, then their entitlements and owners. Password, token and OAuth-client paths are
+  accounts and those ISC recommends as machine or agent (tagged `unclassified`), then their
+  entitlements and owners. Password, token and OAuth-client paths are
   refused. Built from SailPoint's public OpenAPI specs; not yet run against a tenant.
 - **`vault`** (HashiCorp Vault). Config: `address` (`https://<host>[:port]`) and `token` by
   reference; optional `namespace` and `approleMounts` (else read from `sys/auth`). Reads identity

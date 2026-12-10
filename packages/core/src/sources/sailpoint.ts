@@ -6,8 +6,9 @@
 // Shapes from SailPoint's public OpenAPI specs (github.com/sailpoint-oss/api-specs, idn/v2025:
 // schemas/Account.yaml, Entitlement.yaml, Identity.yaml; read 2026-12-10).
 //
-// Only accounts ISC has classified as machine (`isMachine: true`) become identities; the rest are
-// people and are dropped unread. The owner is `ownerIdentity`, which ISC keeps for machine
+// Only accounts ISC has classified as machine (`isMachine: true`), or that it recommends as machine
+// or agent (`recommendation.type`, tagged `unclassified` and `recommended:<type>/<method>`), become
+// identities; the rest are people and are dropped unread. The owner is `ownerIdentity`, which ISC keeps for machine
 // accounts; an owner whose identity is TERMINATED, DEACTIVATED or DISABLED is a leaver. Each
 // entitlement is a grant, `admin` when ISC marks it privileged. ISC's list keeps no record of use.
 // Keys: the native identity when it is a DN or SID, and the directory's own objectSid,
@@ -18,6 +19,13 @@ import type { Mapper } from "../mapper.ts";
 import type { Grant, Identity, InputFile } from "../types.ts";
 
 type Obj = Record<string, unknown>;
+/** `MACHINE/DISCOVERY` when ISC recommends the account as machine or agent, else null. */
+const recommended = (a: Obj): string | null => {
+  const r = a.recommendation;
+  return r && typeof r === "object" && ["MACHINE", "AGENT"].includes(String((r as Obj).type)) ? `${String((r as Obj).type)}/${String((r as Obj).method)}` : null;
+};
+/** A machine account, or one ISC recommends as machine or agent. */
+const nonHuman = (a: Obj) => a.isMachine === true || recommended(a) !== null;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -67,7 +75,8 @@ function read(files: InputFile[]): Identity[] {
       }))]);
     }
   }
-  return accounts.filter(({ a }) => a.isMachine === true).map(({ a, file }): Identity => {
+  return accounts.filter(({ a }) => nonHuman(a)).map(({ a, file }): Identity => {
+    const rec = recommended(a);
     const ref = isObj(a.ownerIdentity) ? a.ownerIdentity : null;
     const o = ref ? owners.get(str(ref.id)) : undefined;
     const email = str(o?.emailAddress);
@@ -88,7 +97,8 @@ function read(files: InputFile[]): Identity[] {
       owner,
       ...(a.created ? { createdAt: isoTime(a.created, file) } : {}),
       grants: grants.get(str(a.id)) ?? [],
-      tags: [`source:${str(a.sourceName) || str(a.sourceId)}`, ...(a.locked === true ? ["locked"] : []), ...(a.uncorrelated === true ? ["uncorrelated"] : [])],
+      tags: [`source:${str(a.sourceName) || str(a.sourceId)}`, ...(a.locked === true ? ["locked"] : []), ...(a.uncorrelated === true ? ["uncorrelated"] : []),
+        ...(a.isMachine !== true && rec ? ["unclassified", `recommended:${rec}`] : [])],
       ...(keys.length && { correlationKeys: keys }),
       usageLevel: "none",
     };
