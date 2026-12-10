@@ -1,9 +1,10 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, vaultMapper, workspaceMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, delineaMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, vaultMapper, workspaceMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
 import { beyondtrustLive } from "./beyondtrust-live.ts";
 import { cyberarkLive } from "./cyberark-live.ts";
+import { delineaLive } from "./delinea-live.ts";
 import { entraLive } from "./entra-live.ts";
 import { gcpLive } from "./gcp-live.ts";
 import { githubLive } from "./github-live.ts";
@@ -45,6 +46,8 @@ export const CONNECTORS: Record<string, Connector> = {
   cyberark: { id: "cyberark", mapper: cyberarkMapper, usage: "none", live: cyberarkLive },
   // Managed-account lists record no request or release.
   beyondtrust: { id: "beyondtrust", mapper: beyondtrustMapper, usage: "none", live: beyondtrustLive },
+  // Secret summaries record no check-out by anyone else; per-secret audits would, and aren't read.
+  delinea: { id: "delinea", mapper: delineaMapper, usage: "none", live: delineaLive },
   // ISC's account list keeps no record of use; account usage insights need a manage scope.
   sailpoint: { id: "sailpoint", mapper: sailpointMapper, usage: "none", live: sailpointLive },
   // Entities and AppRole secret IDs carry no record of use.

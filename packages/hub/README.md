@@ -8,7 +8,7 @@ passed by reference, and records of the same account in different sources are li
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, sailpoint, vault, kubernetes, scim, github, google-workspace, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, delinea, sailpoint, vault, kubernetes, scim, github, google-workspace, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -93,6 +93,15 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   never-expiring credentials with their last-used day; an answer holding secret data stops the
   sync. A single Secret, configmaps and token minting are refused. The ClusterRole it needs is in
   `src/kubernetes-live.ts`. Built from the Kubernetes API reference; not yet run against a cluster.
+- **`delinea`** (Delinea Secret Server, cloud or on-prem). Config: `url` (`https://<tenant>.secretservercloud.com`
+  or `https://<host>/SecretServer`), then `username` and `password` by reference (an application
+  account, OAuth password grant) or `accessToken`. Reads the secret search (`/api/v2/secrets`) and,
+  for secrets with their own permissions, the Owner on each. Each secret is a privileged account with
+  whether Secret Server rotates it, its template, folder, a failing heartbeat and out-of-sync state.
+  The summary carries no username or machine, so a secret links to nothing. Secret Server has no
+  permission that shows metadata without the password, so every path under one secret, exports,
+  reports and one-time passwords are refused. Built from Delinea's published OpenAPI spec; not yet
+  run against an instance.
 - **`google-workspace`** (Admin SDK). Config: `accessToken` by reference (an admin's, or a service
   account's with domain-wide delegation) and `customer` (default `my_customer`). Reads user ids only,
   then each user's OAuth grants (`tokens`) and app-specific passwords (`asps`), and six months of
