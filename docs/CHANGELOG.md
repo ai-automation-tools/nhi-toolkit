@@ -8,6 +8,9 @@
 
 ## 2026-12-10
 
+- *Hub Phase 4* First live sync against a real tenant: the GitHub connector on a real org (app installations, deploy keys and SSO credentials matched the API). GitHub is marked verified in the catalog and on its docs page.
+- GitHub deploy keys on archived repositories are tagged `target-archived` (from a new `repositories.json` page); Credential Age gains `credential-age/target-archived`, reporting a secret whose target is archived for removal.
+- Docs brought up to date: `packages/core/README.md` added; the root README's badges, hub section, quick start and package table; the hub README's live count; `AGENTS.md`; analyzer READMEs; the roadmap status.
 - *Hub Phase 4* One Identity Manager connector (file mode): Service and Machine identities and Service AD accounts with their manager as owner, AD groups in effect and last logon, linking to directory and vault records by dn, sid and upn.
 - *Hub Phase 4* Salesforce connector (file and live): API Only and integration-license users with their profile and permission sets, last login and manager; connected apps with OAuth token holders and last use. Only fixed SOQL queries run.
 - *Hub Phase 4* Slack connector (file and live): each app from the install log and its bot user, with its latest scopes, installer and whether it was removed. Only `users.list` and `team.integrationLogs` may be called.

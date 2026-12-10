@@ -19,29 +19,31 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/analyzers-2-2ea44f?style=for-the-badge" alt="Analyzers: 2">
+  <img src="https://img.shields.io/badge/analyzers-10-2ea44f?style=for-the-badge" alt="Analyzers: 10">
+  <img src="https://img.shields.io/badge/sources-18-2ea44f?style=for-the-badge" alt="Sources: 18">
   <a href="https://nhi-toolkit-demo.ai-automation-tools.dev/"><img src="https://img.shields.io/badge/demos-live-2ea44f?style=for-the-badge" alt="Live demos"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
 ---
 
-## 🧭 Where it's going
+## 🧭 The inventory hub
 
-The core function is becoming an **inventory hub** (CLI `nhi`): connectors pull from PAM, IGA,
+The core function is an **inventory hub** (CLI `nhi`): connectors pull from PAM, IGA,
 cloud directories and SaaS over their own read APIs, or read the same pages from exported files,
 link the same account across systems, and serve the result to people, to the analyzers below and
 to AI agents over a read-only MCP server. Credentials are passed by reference, never stored;
 every connector is read-only, enforced in code; file mode stays the default.
 [ADR-002](docs/decisions/adr-002-live-inventory-hub.md) records the decision and the
-[roadmap](docs/ROADMAP.md) the build order. **Built so far:** [`packages/hub`](packages/hub/README.md)
+[roadmap](docs/ROADMAP.md) the build order. [`packages/hub`](packages/hub/README.md)
 syncs AWS, Entra ID, Okta, One Identity Safeguard, CyberArk Privilege Cloud, BeyondTrust Password Safe, Delinea Secret Server, SailPoint ISC, HashiCorp Vault, Kubernetes, Google Cloud, Google Workspace, GitHub, Slack, Salesforce, One Identity Manager, SCIM 2.0 servers
 (IdentityIQ among them) and any system that can write a CSV from exported files into local
 snapshots, and pulls Entra ID, Okta, AWS, Safeguard, CyberArk, BeyondTrust, Delinea, SailPoint ISC, Vault, Kubernetes, Google Cloud, Google Workspace, GitHub, Slack and Salesforce live, read-only. It links the same account across sources by exact keys (a vaulted
 account, its IGA record), takes each one's owner by source precedence, exports one inventory for
 the analyzers, shows what changed between syncs (`nhi diff`), and serves it all to AI agents over
-a read-only MCP server (`nhi mcp`). The live connectors are built from public vendor docs and
-fictional data, and haven't yet been run against a real tenant or appliance.
+a read-only MCP server (`nhi mcp`). GitHub has been run against a real org (2026-12-10); the other
+connectors are built from public vendor docs and fictional data, and haven't yet been run against a
+real tenant or appliance.
 
 ## 🧰 The analyzers
 
@@ -51,7 +53,7 @@ fictional data, and haven't yet been run against a real tenant or appliance.
 | 👻 [**GhostGrant**](tools/ghost-grant/) | We retired this agent. Are its credentials really dead, and do they stay dead? | `ghostgrant check` | [README](tools/ghost-grant/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) |
 | 🔐 [**Unvaulted Privileged**](tools/unvaulted-privileged/) | Which privileged identities hold a secret that no PAM vault holds? | `nhi-unvaulted` | [README](tools/unvaulted-privileged/README.md) |
 | 🧭 [**Orphan Owner**](tools/orphan-owner/) | Which identities have no owner, an owner who left, or sources that disagree on the owner? | `nhi-orphans` | [README](tools/orphan-owner/README.md) |
-| ⏳ [**Credential Age**](tools/credential-age/) | Which secrets are too old, never expire, or were never used? | `nhi-credential-age` | [README](tools/credential-age/README.md) |
+| ⏳ [**Credential Age**](tools/credential-age/) | Which secrets are too old, never expire, were never used, or outlived what they opened? | `nhi-credential-age` | [README](tools/credential-age/README.md) |
 | 🪪 [**Prefer Federated**](tools/prefer-federated/) | Which identities sign in with a static secret where federation would do? | `nhi-prefer-federated` | [README](tools/prefer-federated/README.md) |
 | 🧩 [**Third-Party App**](tools/third-party-app/) | Which vendor apps can administer or write to your tenant or org, and which are unused? | `nhi-third-party` | [README](tools/third-party-app/README.md) |
 | 🧑‍💻 [**Human Use**](tools/human-use/) | Which non-human identities do people sign in through? | `nhi-human-use` | [README](tools/human-use/README.md) |
@@ -67,25 +69,26 @@ you own or are authorized to review.
 
 ## 🚀 Quick start
 
-Neither analyzer is on npm yet. Build both from a clone, with Node 22.18 or newer:
+Nothing is on npm yet. Build from a clone, with Node 22.18 or newer:
 
 ```bash
 git clone https://github.com/ai-automation-tools/nhi-toolkit.git
 cd nhi-toolkit
 npm install        # one install for every workspace (npm workspaces)
-npm run build      # builds every analyzer
-npm test           # tests core and every analyzer
+npm run build      # builds the hub and every analyzer
+npm test           # tests core, the hub and every analyzer
 ```
 
-Then run a tool from its folder, as its README shows: `cd tools/scope-drift-trimmer` or
-`cd tools/ghost-grant`.
+Then sync a source with the hub (`nhi sync <connector>:<name> --from <folder>`, or live from
+`$NHI_HOME/config.json`; see the [hub README](packages/hub/README.md)), export it with `nhi export`, and run
+an analyzer over the export, or run a tool from its folder as its README shows.
 
 ## 🗂️ What's in here
 
 | Path | What it is |
 |:---|:---|
-| [`packages/core/`](packages/core/) | `@nhi-toolkit/core`: the inventory schema (v0.1, and the v0.2 draft), its validator, its types, the source mappers and the shared hygiene helpers. Browser-safe; every analyzer and demo imports it |
-| [`packages/hub/`](packages/hub/README.md) | `@nhi-toolkit/hub`, CLI `nhi`: sync sources into local snapshots, then list, show and export them. File mode only so far |
+| [`packages/core/`](packages/core/README.md) | `@nhi-toolkit/core`: the inventory schema (v0.1, and the v0.2 draft), its validator, its types, the source mappers and the shared hygiene helpers. Browser-safe; every analyzer and demo imports it |
+| [`packages/hub/`](packages/hub/README.md) | `@nhi-toolkit/hub`, CLI `nhi`: sync sources into local snapshots, list, show, export and diff them, pull fifteen sources live, and serve it all over a read-only MCP server (`nhi mcp`) |
 | [`tools/<tool>/`](tools/) | One folder per analyzer: its own `package.json`, source, tests, demo page, docs, Cronsole catalog and `SECURITY.md` |
 | [`site/`](site/) | The demo index that links each tool's demo |
 | [`docs/`](docs/README.md) | The suite [roadmap](docs/ROADMAP.md) (the hub's), [changelog](docs/CHANGELOG.md) and [decisions](docs/decisions/adr-002-live-inventory-hub.md). Each analyzer keeps its own under `tools/<tool>/docs/` |

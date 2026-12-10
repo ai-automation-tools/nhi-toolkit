@@ -22,7 +22,7 @@ const routes = (): Record<string, unknown> => ({
   [`GET ${O}/personal-access-tokens?${P}`]: page("personal-access-tokens-1.json"),
   [`GET ${O}/personal-access-tokens/7001/repositories?${P}`]: page("pat-repositories-7001.json"),
   [`GET ${O}/credential-authorizations?${P}`]: page("credential-authorizations-1.json"),
-  [`GET ${O}/repos?type=all&${P}`]: [{ name: "infra-config" }, { name: "website" }],
+  [`GET ${O}/repos?type=all&${P}`]: [{ name: "infra-config", full_name: "contoso/infra-config" }, { name: "website", full_name: "contoso/website", archived: true }],
   [`GET https://api.github.com/repos/contoso/infra-config/keys?${P}`]: page("deploy-keys-infra-config.json"),
   [`GET https://api.github.com/repos/contoso/website/keys?${P}`]: [],
 });

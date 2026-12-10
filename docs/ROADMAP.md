@@ -26,11 +26,13 @@ marks one only the owner can do.
 > [!NOTE]
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
 > suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
-> and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, One Identity Safeguard,
-> CyberArk Privilege Cloud, SailPoint ISC, Google Cloud, GitHub, CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta, AWS, CyberArk, SailPoint ISC, Google Cloud and GitHub live (read-only, credentials by
-> reference), links records across sources by exact keys, takes owners by precedence, diffs, and
-> serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta, AWS,
-> CyberArk, SailPoint ISC, Google Cloud and GitHub pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: Tier 3 connectors and the analyzers.
+> and eighteen source mappers; `packages/hub` (`nhi`) syncs them into snapshots, pulls fifteen of
+> them live (read-only, credentials by reference), links records across sources by exact keys,
+> takes owners by precedence, diffs, and serves it all over a read-only MCP server. Ten analyzers
+> run on top. Hub Phases 1 to 3 are done, demo at `/hub/`; Hub Phase 4 has every named connector
+> and analyzer. GitHub is the first connector run against a real org (2026-12-10); the others are
+> built from vendor docs and tested on fictional pages. Open: items blocked on vendor docs or a
+> real system, and the owner's publish decisions.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -123,6 +125,7 @@ File mode first for every connector; each meets ADR-002's definition of done.
 - [x] Tier 3: Slack (apps from the install log and bot users, latest scopes, installer, removed; file and live). *Done 2026-12-10; doc-built, not yet run against a workspace. Enterprise org apps and the audit log (`admin.apps.*`, `auditlogs:read`) aren't read; no last use exists.*
 - [x] Tier 3: Salesforce (API Only and integration users graded from profile and permission sets, last login, manager; connected apps with token use; file and live). *Done 2026-12-10; doc-built, not yet run against an org. Object permissions aren't read; the integration license is matched by its label.*
 - [x] Tier 3: One Identity Manager, file mode (Service and Machine identities and Service AD accounts, manager as owner, AD groups in effect, last logon, dn/sid/upn keys). *Done 2026-12-10; built from the archived 9.2 REST guide and 10.0 AD guide, not yet run against a server.*
+- [x] First live sync against a real tenant: GitHub, on a real org (2026-12-10). Installations, deploy keys and SSO credentials matched the API; it surfaced two write deploy keys left on archived repositories, now tagged `target-archived` and reported by Credential Age. *Done 2026-12-10.*
 - [ ] One Identity Manager live pull: the Application Server keeps its session in a cookie the guide doesn't name; needs a server to confirm it, and the hub client to carry a cookie.
 - [ ] Tier 3 connectors, one item each when reached: Saviynt (once its docs can be read)
 - [x] `tools/credential-age` (NHI7): secrets past an age limit (90 days, `--max-age`), long-lived keys with no expiry, secrets never used. *Done 2026-12-10: engine, CLI `nhi-credential-age`, tests over core's GitHub pages; age counts from rotatedAt, else createdAt; an undated secret isn't judged and a note counts them; a vault-rotated secret is left to the vault; `nhi mcp` runs it.*

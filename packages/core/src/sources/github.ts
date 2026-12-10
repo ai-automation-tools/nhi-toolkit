@@ -4,6 +4,7 @@
 //   [ { token_id, token_name, ... } ]   GET /orgs/{org}/personal-access-tokens (GitHub App tokens only)
 //   [ { credential_id, ... } ]          GET /orgs/{org}/credential-authorizations (SAML SSO orgs)
 //   deploy-keys-<repo>.json             GET /repos/{org}/{repo}/keys (the page names its repository)
+//   repositories.json                   GET /orgs/{org}/repos (name, full_name, archived: which repos are archived)
 //   pat-repositories-<id>.json          GET /orgs/{org}/personal-access-tokens/{id}/repositories (a token
 //                                       with selected repositories; the page names the token's id)
 // Shapes from GitHub's public OpenAPI description (github.com/github/rest-api-description,
@@ -13,7 +14,8 @@
 // access to the org is an api-key owned by its member, with its last use. An SSO-authorised
 // credential (classic token, SSH key, app or OAuth token) is owned by the member who authorised
 // it, with one grant per scope and its last access. A deploy key is a credential on one
-// repository, read or write, with its last use. `token_last_eight` is never read.
+// repository, read or write, with its last use, tagged target-archived when its repository is
+// archived (the key outlived its use). `token_last_eight` is never read.
 import { InventoryError, isoTime, readJson } from "../json.ts";
 import type { Mapper } from "../mapper.ts";
 import type { Access, Credential, Grant, Identity, InputFile } from "../types.ts";
@@ -25,6 +27,7 @@ const arr = (doc: unknown, test: (o: Obj) => boolean) => Array.isArray(doc) && d
 
 const DEPLOY_KEYS = /^deploy-keys-([A-Za-z0-9._-]+)\.json$/i;
 const PAT_REPOS = /^pat-repositories-(\d+)\.json$/i;
+const ORG_REPOS = /^repositories(-\d+)?\.json$/i;
 type Kind = "org" | "installations" | "pats" | "sso" | "deploy-keys" | "repos" | "empty";
 
 function kindOf(doc: unknown): Kind | null {
@@ -130,7 +133,7 @@ function sso(c: Obj, org: string, file: string): Identity {
   };
 }
 
-function deployKey(k: Obj, org: string, repo: string, file: string): Identity {
+function deployKey(k: Obj, org: string, repo: string, file: string, archived: boolean): Identity {
   const lastUsedAt = time(k.last_used, file);
   return {
     id: `github:deploy-key/${repo}/${str(k.id)}`,
@@ -147,7 +150,7 @@ function deployKey(k: Obj, org: string, repo: string, file: string): Identity {
       id: `repo/${repo}`, resource: `github:repos/${org}/${repo}`, permission: k.read_only === false ? "contents:write" : "contents:read",
       access: k.read_only === false ? "write" : "read", ...(lastUsedAt ? { lastUsedAt, usageKnown: true } : { usageKnown: false }),
     }],
-    tags: ["deploy-key", ...(k.verified === false ? ["unverified"] : [])],
+    tags: ["deploy-key", ...(k.verified === false ? ["unverified"] : []), ...(archived ? ["target-archived"] : [])],
     usageLevel: "per-grant",
   };
 }
@@ -160,8 +163,13 @@ function read(files: InputFile[]): Identity[] {
   const needOrg = pages.some((p) => p.kind === "pats" || p.kind === "sso" || p.kind === "deploy-keys");
   if (needOrg && !org) throw new InventoryError("a github folder with tokens, SSO credentials or deploy keys needs org.json (GET /orgs/{org}), so it says which organisation");
   const reach = new Map<string, string[]>();
+  const archived = new Set<string>();
   for (const { f, doc, kind } of pages) {
     if (kind !== "repos") continue;
+    if (ORG_REPOS.test(f.name)) {
+      for (const r of doc as Obj[]) if (r.archived === true) archived.add(str(r.name));
+      continue;
+    }
     const id = PAT_REPOS.exec(f.name)?.[1];
     if (!id) throw new InventoryError(`${f.name}: a token's repositories page is named pat-repositories-<token id>.json, so it says whose they are`);
     reach.set(id, (doc as Obj[]).map((r) => str(r.name)).filter((n) => /^[A-Za-z0-9._-]+$/.test(n)));
@@ -173,7 +181,7 @@ function read(files: InputFile[]): Identity[] {
     if (kind === "deploy-keys") {
       const repo = DEPLOY_KEYS.exec(f.name)?.[1];
       if (!repo) throw new InventoryError(`${f.name}: a deploy-keys page is named deploy-keys-<repo>.json, so it says whose they are`);
-      return (doc as Obj[]).map((k) => deployKey(k, org, repo, f.name));
+      return (doc as Obj[]).map((k) => deployKey(k, org, repo, f.name, archived.has(repo)));
     }
     return [];
   });

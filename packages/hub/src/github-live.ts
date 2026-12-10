@@ -1,6 +1,7 @@
 // GitHub, live: the pages core's github mapper reads, pulled read-only for one organisation on
 // github.com. Built from GitHub's public OpenAPI description (github.com/github/rest-api-description,
-// read 2026-12-10) with fictional fixtures; doc-built until run against an org its user owns.
+// read 2026-12-10) with fictional fixtures. Run against a real org on github.com on 2026-12-10 with
+// an owner's classic token (`cmd:gh auth token`): installations, deploy keys and SSO matched the API.
 //
 // Config: { "org": "contoso", "token": "cmd:gh auth token" }
 // GitHub Enterprise Server: add "apiUrl": "https://ghe.example.com/api/v3". Parts the server
@@ -87,7 +88,10 @@ export const githubLive: LiveSource = {
       file("credential-authorizations-1.json", (await all(client, `${base}/credential-authorizations`, h)).map((c) => without(c, "token_last_eight")))));
     out.push(...await optional(warn, "GitHub", "deploy keys", "repo Administration: read", async () => {
       const keys: InputFile[] = [];
-      for (const r of await all(client, `${base}/repos?type=all`, h)) {
+      const repos = await all(client, `${base}/repos?type=all`, h);
+      // Which repositories are archived, so a key that outlived its repository says so.
+      keys.push(...file("repositories.json", repos.map((r) => ({ name: r.name, full_name: r.full_name, archived: r.archived === true }))));
+      for (const r of repos) {
         const repo = String(r.name);
         if (!REPO.test(repo)) throw new InventoryError("github: a repository name that isn't one");
         // The public key text isn't needed, so it isn't kept.

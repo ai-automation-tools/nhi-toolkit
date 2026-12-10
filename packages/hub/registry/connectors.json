@@ -64,7 +64,7 @@
         "live"
       ],
       "usage": "per-grant",
-      "verified": false
+      "verified": true
     },
     {
       "id": "gcp",
