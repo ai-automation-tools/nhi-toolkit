@@ -31,7 +31,7 @@ Each analyzer keeps its own roadmap, changelog, and upstream notes under `tools/
 | [**ghost-grant**](../tools/ghost-grant/docs/README.md) | Roadmap, changelog, open questions, upstreams, the product spec and build plan, the inventory and the manifest format. |
 | [**scope-drift-trimmer**](../tools/scope-drift-trimmer/docs/README.md) | Roadmap, changelog, upstreams, the product spec and build plan, the rules, ADR-001 and the prior-art check. |
 
-`tools/unvaulted-privileged/`, `tools/orphan-owner/`, `tools/credential-age/`, `tools/prefer-federated/`, `tools/third-party-app/` and `tools/drift/` keep no docs folder: each has a README, and
+`tools/unvaulted-privileged/`, `tools/orphan-owner/`, `tools/credential-age/`, `tools/prefer-federated/`, `tools/third-party-app/`, `tools/human-use/`, `tools/reuse/` and `tools/drift/` keep no docs folder: each has a README, and
 their roadmap and changelog are this folder's.
 
 <p align="right">(<a href="#docs-top">back to top</a>)</p>

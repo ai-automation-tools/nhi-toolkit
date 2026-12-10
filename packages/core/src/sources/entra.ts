@@ -166,6 +166,17 @@ function read(files: InputFile[], asOf: Date) {
         }
       }
 
+      // A person signed in through an app built for unattended use: the report's delegated-client
+      // sign-in, inside the window, on an app holding application permissions and no delegated ones.
+      const delegatedAt = signIn && isObj(signIn.o.delegatedClientSignInActivity)
+        ? isoTime((signIn.o.delegatedClientSignInActivity as Obj).lastSignInDateTime, signIn.file) : null;
+      const interactive = delegatedAt && Date.parse(delegatedAt) >= since && grants.length > 0
+        && grants.every((g) => g.id.startsWith("appRoleAssignment/")) ? [`interactive-use:${delegatedAt.slice(0, 10)}`] : [];
+      const thirdParty = home.size && str(sp.appOwnerOrganizationId) && !home.has(str(sp.appOwnerOrganizationId))
+        ? ["third-party", `publisher:${str(sp.appOwnerOrganizationId)}`, ...(isObj(sp.verifiedPublisher) && str(sp.verifiedPublisher.verifiedPublisherId) ? ["verified-publisher"] : [])]
+        : [];
+      const tags = [...thirdParty, ...interactive];
+
       const own = owner(sp);
       const app = apps.get(str(sp.appId));
       if (app) sources.add(app.file);
@@ -187,9 +198,7 @@ function read(files: InputFile[], asOf: Date) {
         ...(creds.length ? { credentials: creds } : {}),
         grants,
         ...(str(sp.appId) && { correlationKeys: [correlationKey("appid", str(sp.appId))!] }),
-        ...(home.size && str(sp.appOwnerOrganizationId) && !home.has(str(sp.appOwnerOrganizationId)) && {
-          tags: ["third-party", `publisher:${str(sp.appOwnerOrganizationId)}`, ...(isObj(sp.verifiedPublisher) && str(sp.verifiedPublisher.verifiedPublisherId) ? ["verified-publisher"] : [])],
-        }),
+        ...(tags.length && { tags }),
       };
       return { identity, sources: [...sources].sort() };
     });
