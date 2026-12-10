@@ -5,7 +5,8 @@ import { linkIdentities, sailpointMapper, validateInventory, type Identity, type
 
 // Fictional ISC v2025 pages. Planted: `svc-report` is owned by Pat Leaver, whose identity is
 // TERMINATED; `svc-sql` holds the privileged Domain Admins entitlement; SVC_ETL has no owner;
-// `jdoe` is a person (isMachine false) and must not appear.
+// `jdoe` is a person (isMachine false) and must not appear; `svc-backup-old` isn't classified but
+// ISC recommends it as machine, so it appears tagged unclassified.
 const DIR = new URL("./fixtures/sailpoint/", import.meta.url);
 const files = (): InputFile[] => readdirSync(DIR).map((name) => ({ name, content: readFileSync(new URL(name, DIR), "utf8") }));
 const A = (n: number) => `sailpoint:2c9180858a1b0000000000000000000${n}`;
@@ -16,11 +17,13 @@ test("machine accounts only, with owner, leaver, entitlements as grants and dire
     [A(1), "svc-sql", "active", ["source:Active Directory"]],
     [A(3), "SVC_ETL", "active", ["source:Snowflake", "locked", "uncorrelated"]],
     [A(4), "svc-report", "disabled", ["source:Active Directory"]],
+    ["sailpoint:2c9180835d2e5168015d32f890ca1599", "svc-backup-old", "disabled", ["source:Active Directory", "unclassified", "recommended:MACHINE/DISCOVERY"]],
   ]);
   assert.deepEqual(ids.map((i) => i.owner), [
     { name: "Dana Owner", email: "dana.owner@contoso.example" },
     null,
     { name: "Pat Leaver", email: "pat.leaver@contoso.example", active: false },
+    null,
   ]);
   assert.deepEqual(ids[0].grants!.map((g) => [g.resource, g.permission, g.access]), [
     ["sailpoint:Active Directory/Domain Admins", "memberOf", "admin"],

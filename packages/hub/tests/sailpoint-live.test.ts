@@ -38,7 +38,7 @@ test("a PAT pull lists every account, keeps the machines, and reads their entitl
   assert.equal(rec.seen[0].body, "grant_type=client_credentials&client_id=fake-pat-client-id&client_secret=fake-pat-secret");
   for (const s of rec.seen.slice(1)) assert.equal(s.headers.authorization, `Bearer ${TOKEN}`);
   assert.deepEqual(warnings, []);
-  assert.deepEqual(doc.identities.map((i) => i.id), [1, 3, 4].map((n) => `sailpoint:${ID(n)}`));
+  assert.deepEqual(doc.identities.map((i) => i.id), [...[1, 3, 4].map((n) => `sailpoint:${ID(n)}`), "sailpoint:2c9180835d2e5168015d32f890ca1599"], "the recommended-machine account is kept too");
   assert.equal(doc.identities.find((i) => i.displayName === "svc-report")?.owner?.active, false);
   const text = JSON.stringify(doc);
   assert.ok(!text.includes(TOKEN) && !text.includes("fake-pat-secret") && !text.includes("Person 0") && !text.includes("jdoe"));

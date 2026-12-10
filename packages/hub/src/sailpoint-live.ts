@@ -10,7 +10,8 @@
 // level that may list accounts (ORG_ADMIN, SOURCE_ADMIN, SOURCE_SUBADMIN or HELPDESK).
 //
 // The accounts list can't be filtered on isMachine (the spec's filter list doesn't offer it), so
-// every account is read and the people are dropped here, before a page is kept.
+// every account is read and the people are dropped here, before a page is kept. Accounts ISC
+// recommends as machine or agent (`recommendation.type`) are kept too, as unclassified NHIs.
 import { InventoryError, type InputFile } from "@nhi-toolkit/core";
 import { optional, type HttpPolicy, type ReadOnlyClient } from "./http.ts";
 import type { InstanceConfig, LiveSource } from "./live.ts";
@@ -66,7 +67,7 @@ export const sailpointLive: LiveSource = {
     const api = apiUrl(config);
     const out: InputFile[] = [];
 
-    const machines = (await list(client, `${api}/accounts?sorters=id`, h, "accounts")).map((p) => p.filter((a) => a.isMachine === true));
+    const machines = (await list(client, `${api}/accounts?sorters=id`, h, "accounts")).map((p) => p.filter((a) => a.isMachine === true || ["MACHINE", "AGENT"].includes(String((a.recommendation as Row | undefined)?.type))));
     machines.forEach((p, i) => p.length && out.push(file(`accounts-${i + 1}.json`, p)));
     const accounts = machines.flat();
 
