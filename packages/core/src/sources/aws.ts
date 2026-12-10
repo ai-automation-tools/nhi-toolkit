@@ -1,8 +1,14 @@
 // AWS import: IAM Access Analyzer unused-access findings and IAM last-accessed reports, as the
 // AWS CLI writes them (docs site, "Export your data"), and the role inventory: IAM's
 // GetAccountAuthorizationDetails pages (roles, their policies and the policy documents) and
-// GetRole responses (RoleLastUsed). Roles only: IAM users can be people, and human identities are
-// out of scope. Service-linked roles (path /aws-service-role/) belong to AWS and are skipped.
+// GetRole responses (RoleLastUsed). Service-linked roles (path /aws-service-role/) belong to AWS and
+// are skipped. IAM users are read only when the folder says which have a console password
+// ({ ConsoleUsers: [...] }, from GetLoginProfile): a user without one is taken as non-human, with
+// its own and its groups' policies, its active access keys (ListAccessKeys) and each key's last
+// use (GetAccessKeyLastUsed, with AccessKeyId added, since the response doesn't carry it).
+// https://docs.aws.amazon.com/IAM/latest/APIReference/API_UserDetail.html
+// https://docs.aws.amazon.com/IAM/latest/APIReference/API_AccessKeyMetadata.html
+// https://docs.aws.amazon.com/IAM/latest/APIReference/API_AccessKeyLastUsed.html
 // Shapes, checked 2026-11-10 (role inventory 2026-12-10):
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetFindingV2.html
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetFindingRecommendation.html
@@ -26,7 +32,7 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObj) : []);
 
-type Kind = "analyzer" | "finding" | "recommendation" | "lastAccessed" | "authDetails" | "role";
+type Kind = "analyzer" | "finding" | "recommendation" | "lastAccessed" | "authDetails" | "role" | "accessKeys" | "keyLastUsed" | "consoleUsers";
 function kindOf(o: Obj): Kind | null {
   if (isObj(o.analyzer)) return "analyzer";
   if (typeof o.findingType === "string" && typeof o.resource === "string") return "finding";
@@ -34,6 +40,9 @@ function kindOf(o: Obj): Kind | null {
   if (Array.isArray(o.ServicesLastAccessed) && typeof o.JobStatus === "string") return "lastAccessed";
   if (["RoleDetailList", "Policies", "UserDetailList", "GroupDetailList"].some((k) => Array.isArray(o[k]))) return "authDetails";
   if (isObj(o.Role) && typeof o.Role.Arn === "string") return "role";
+  if (Array.isArray(o.AccessKeyMetadata)) return "accessKeys";
+  if (isObj(o.AccessKeyLastUsed) && typeof o.AccessKeyId === "string") return "keyLastUsed";
+  if (Array.isArray(o.ConsoleUsers)) return "consoleUsers";
   return null;
 }
 
@@ -59,6 +68,7 @@ function access(action: string): Access {
 }
 
 const roleArn = (arn: unknown) => typeof arn === "string" && /^arn:aws[\w-]*:iam::\d{12}:role\/.+/.test(arn);
+const userArn = (arn: unknown) => typeof arn === "string" && /^arn:aws[\w-]*:iam::\d{12}:user\/.+/.test(arn);
 const serviceLinked = (o: Obj) => String(o.Path ?? "").startsWith("/aws-service-role/");
 
 const ADMIN_SERVICES = new Set(["iam", "organizations", "sts", "kms"]);
@@ -219,7 +229,46 @@ function read(files: InputFile[]) {
       });
     }
   }
+  readUsers(items, policies, role, addPolicy);
   return [...roles.values()];
+}
+
+/** IAM users without a console password, when the folder says which users have one. */
+function readUsers(items: { file: string; o: Obj; kind: Kind }[], policies: Map<string, Obj | null>, role: (arn: string, file: string) => Role,
+  addPolicy: (r: Role, id: string, resource: string, name: string, doc: Obj | null) => void) {
+  const consoleDocs = items.filter((i) => i.kind === "consoleUsers");
+  if (!consoleDocs.length) return;
+  const people = new Set(consoleDocs.flatMap((i) => (i.o.ConsoleUsers as unknown[]).map(String)));
+  const groups = new Map(items.filter((i) => i.kind === "authDetails").flatMap((i) => arr(i.o.GroupDetailList)).map((g) => [String(g.GroupName), g]));
+  const keys = new Map<string, Obj[]>();
+  for (const k of items.filter((i) => i.kind === "accessKeys").flatMap((i) => arr(i.o.AccessKeyMetadata))) keys.set(String(k.UserName), [...(keys.get(String(k.UserName)) ?? []), k]);
+  const used = new Map(items.filter((i) => i.kind === "keyLastUsed").map((i) => [String(i.o.AccessKeyId), { u: i.o.AccessKeyLastUsed as Obj, file: i.file }]));
+  for (const { file, o } of items.filter((i) => i.kind === "authDetails")) {
+    for (const d of arr(o.UserDetailList)) {
+      if (!userArn(d.Arn) || people.has(String(d.UserName))) continue;
+      const arn = d.Arn as string;
+      const r = role(arn, file);
+      r.identity.createdAt = isoTime(d.CreateDate, file);
+      r.identity.tags = ["iam-user"];
+      for (const m of arr(d.AttachedManagedPolicies)) addPolicy(r, String(m.PolicyArn), String(m.PolicyArn), String(m.PolicyName), policies.get(String(m.PolicyArn)) ?? null);
+      for (const p of arr(d.UserPolicyList)) addPolicy(r, `${arn}#inline/${String(p.PolicyName)}`, arn, String(p.PolicyName), policyDoc(p.PolicyDocument));
+      for (const gName of (Array.isArray(d.GroupList) ? d.GroupList : []).map(String)) {
+        const g = groups.get(gName);
+        if (!g) continue;
+        for (const m of arr(g.AttachedManagedPolicies)) addPolicy(r, `group/${gName}/${String(m.PolicyArn)}`, String(m.PolicyArn), String(m.PolicyName), policies.get(String(m.PolicyArn)) ?? null);
+        for (const p of arr(g.GroupPolicyList)) addPolicy(r, `group/${gName}#inline/${String(p.PolicyName)}`, String(g.Arn), String(p.PolicyName), policyDoc(p.PolicyDocument));
+      }
+      // Inactive keys can't sign a request; only active ones are credentials.
+      const active = (keys.get(String(d.UserName)) ?? []).filter((k) => k.Status === "Active");
+      r.identity.credentials = active.map((k) => {
+        const u = used.get(String(k.AccessKeyId));
+        const lastUsedAt = u ? isoTime(u.u.LastUsedDate, u.file) : undefined;
+        if (u) r.lastUsed.push(lastUsedAt ?? null);
+        return { id: `access-key/${String(k.AccessKeyId)}`, type: "access-key" as const, fingerprint: String(k.AccessKeyId), location: "unknown" as const,
+          createdAt: isoTime(k.CreateDate, file), expiresAt: null, ...(u && { lastUsedAt: lastUsedAt ?? null }) };
+      });
+    }
+  }
 }
 
 function toIdentity(r: Role): Identity {
