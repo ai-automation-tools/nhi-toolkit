@@ -1,0 +1,6 @@
+[
+  { "values": { "UID_Person": "p-0001", "InternalName": "Dana Owner", "CentralAccount": "dana", "DefaultEMailAddress": "dana.owner@contoso.example", "IdentityType": "Primary", "IsInActive": false, "UID_PersonHead": "" } },
+  { "values": { "UID_Person": "p-0002", "InternalName": "Pat Leaver", "CentralAccount": "pat", "DefaultEMailAddress": "pat.leaver@contoso.example", "IdentityType": "Primary", "IsInActive": true, "UID_PersonHead": "" } },
+  { "values": { "UID_Person": "p-0101", "InternalName": "svc-backup", "CentralAccount": "svc-backup", "IdentityType": "Service", "IsDummyPerson": true, "IsInActive": false, "UID_PersonHead": "p-0001" } },
+  { "values": { "UID_Person": "p-0102", "InternalName": "build-agent-07", "CentralAccount": "build-agent-07", "IdentityType": "Machine", "IsDummyPerson": true, "IsInActive": false, "UID_PersonHead": "p-0002" } }
+]

@@ -133,6 +133,16 @@
       "verified": false
     },
     {
+      "id": "one-identity-manager",
+      "name": "One Identity Manager",
+      "category": "iga",
+      "modes": [
+        "file"
+      ],
+      "usage": "per-identity",
+      "verified": false
+    },
+    {
       "id": "safeguard",
       "name": "One Identity Safeguard",
       "category": "pam",
