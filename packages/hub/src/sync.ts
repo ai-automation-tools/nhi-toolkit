@@ -41,6 +41,7 @@ export function buildSnapshot(instance: string, files: InputFile[], now: Date): 
     usageLevel: i.usageLevel ?? connector.usage,
   }));
   const notes = connector.mapper.notes?.(pages, asOf);
+  const missing = connector.mapper.missing?.(pages) ?? null;
   const doc: Inventory = {
     schemaVersion: "0.2",
     generatedAt: syncedAt,
@@ -52,7 +53,9 @@ export function buildSnapshot(instance: string, files: InputFile[], now: Date): 
       mode: "file",
       startedAt: syncedAt,
       dataTime: recorded ? asOf.toISOString() : null,
-      complete: true,
+      // A partial sync is still stored, but never reports a removal (nhi diff).
+      complete: missing === null,
+      ...(missing !== null && { error: missing }),
       counts: {
         identities: identities.length,
         grants: identities.reduce((n, i) => n + (i.grants?.length ?? 0), 0),

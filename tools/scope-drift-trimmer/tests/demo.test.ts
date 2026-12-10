@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { validateInventory } from "@nhi-toolkit/core";
 import { fixture } from "./helpers.ts";
 
@@ -86,7 +86,10 @@ test("the page loads only its own scripts and no module can open a connection", 
   assert.deepEqual(scripts, ["site/app.js"]);
   assert.doesNotMatch(html, /\bCNAME\b|\bhref="\/(?!\/)/);
   const modules = ["site/app.ts", "site/demo.ts", "src/engine.ts", "src/inventory.ts", "src/rules.ts", "src/remediation.ts",
-    ...["index", "json", "mapper", "schema", "secrets", "sources/aws", "sources/entra", "sources/okta"].map((f) => `../../packages/core/src/${f}.ts`)];
+    // Every core module, so a new one is checked without editing this list.
+    ...readdirSync(new URL("../../../packages/core/src/", import.meta.url), { recursive: true })
+      .map(String).filter((f) => f.endsWith(".ts")).map((f) => `../../packages/core/src/${f.replaceAll("\\", "/")}`)];
+  assert.ok(modules.some((m) => m.endsWith("sources/scim.ts")));
   for (const m of modules) {
     const src = readFileSync(new URL(`../${m}`, import.meta.url), "utf8");
     assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import\(\s*["'`]http/, m);

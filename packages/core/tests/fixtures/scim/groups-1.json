@@ -1,0 +1,40 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+  ],
+  "totalResults": 2,
+  "startIndex": 1,
+  "itemsPerPage": 2,
+  "Resources": [
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "id": "g-100",
+      "displayName": "Finance Admins",
+      "members": [
+        {
+          "value": "8a00f2"
+        },
+        {
+          "value": "8a00f3"
+        },
+        {
+          "value": "8a00f1"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "id": "g-200",
+      "displayName": "Directory Readers",
+      "members": [
+        {
+          "value": "8a00f4"
+        }
+      ]
+    }
+  ]
+}

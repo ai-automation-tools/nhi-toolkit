@@ -1,0 +1,12 @@
+{
+  "scimMap": 1,
+  "platform": "identityiq",
+  "nhi": {
+    "attribute": "userType",
+    "kinds": {
+      "RPA/Bots": "bot",
+      "Service": "service-account"
+    }
+  },
+  "owner": "urn:ietf:params:scim:schemas:sailpoint:1.0:User:administrator"
+}

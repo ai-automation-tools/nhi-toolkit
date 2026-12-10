@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -163,4 +163,21 @@ test("a csv source syncs through its map, and the planted problem reaches the an
   assert.deepEqual(critical.map((f) => [f.identityId, f.ruleId]), [["legacy-erp:svc-invoice-export", "scope-drift-trimmer/dormant-privileged-identity"]]);
   assert.ok(findings.some((f) => f.identityId === "legacy-erp:bot-ticket-sync" && f.severity === "high"));
   assert.deepEqual(JSON.parse(s.run(["list", "--orphans", "--json"]).out).map((i: Identity) => i.id), ["legacy-erp:svc-invoice-export"]);
+});
+
+test("a scim source syncs, finds the ownerless bot, and a missing page makes a partial sync that reports no removals", () => {
+  const s = sandbox();
+  const scim = fileURLToPath(new URL("../../core/tests/fixtures/scim/", import.meta.url));
+  const r = s.run(["sync", "scim:iiq", "--from", scim], new Date("2026-12-01T00:00:00Z"));
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /^scim:iiq: 3 identities, 3 grants, 0 credentials/);
+  assert.deepEqual(JSON.parse(s.run(["list", "--owner", "none", "--json"]).out).map((i: Identity) => i.id), ["identityiq:8a00f3"]);
+
+  const partial = join(s.dir, "partial");
+  cpSync(scim, partial, { recursive: true });
+  rmSync(join(partial, "users-2.json"));
+  const p = s.run(["sync", "scim:iiq", "--from", partial], new Date("2026-12-02T00:00:00Z"));
+  assert.match(p.out, /Partial: users: 3 of 5 read \(a page is missing\)/);
+  const d = JSON.parse(s.run(["diff", "scim:iiq", "--json"]).out);
+  assert.deepEqual([d.partial, d.identities.removed], [true, []]);
 });

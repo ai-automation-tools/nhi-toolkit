@@ -1,0 +1,62 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+  ],
+  "totalResults": 5,
+  "startIndex": 4,
+  "itemsPerPage": 2,
+  "Resources": [
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:sailpoint:1.0:User"
+      ],
+      "id": "8a00f4",
+      "userName": "asmith",
+      "displayName": "Alex Smith",
+      "userType": "Contractor",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2024-01-15T09:00:00Z",
+        "location": "https://iiq.example.com/identityiq/scim/v2/Users/8a00f4"
+      },
+      "emails": [
+        {
+          "value": "alex.smith@example.com",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "urn:ietf:params:scim:schemas:sailpoint:1.0:User": {}
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:sailpoint:1.0:User"
+      ],
+      "id": "8a00f5",
+      "userName": "svc-legacy-ldap",
+      "displayName": "Legacy LDAP bind",
+      "userType": "Service",
+      "active": false,
+      "meta": {
+        "resourceType": "User",
+        "created": "2019-06-30T00:00:00Z",
+        "location": "https://iiq.example.com/identityiq/scim/v2/Users/8a00f5"
+      },
+      "groups": [
+        {
+          "value": "g-200",
+          "display": "Directory Readers"
+        }
+      ],
+      "urn:ietf:params:scim:schemas:sailpoint:1.0:User": {
+        "administrator": {
+          "value": "8a00f4",
+          "displayName": "Alex Smith"
+        }
+      }
+    }
+  ]
+}

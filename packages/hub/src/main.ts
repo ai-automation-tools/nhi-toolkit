@@ -81,6 +81,7 @@ export function main(argv: string[], now = new Date(), env = process.env): numbe
         const path = writeSnapshot(home, rest[0], doc);
         const c = doc.syncs![0].counts!;
         console.log(`${rest[0]}: ${c.identities} identities, ${c.grants} grants, ${c.credentials} credentials`);
+        if (!doc.syncs![0].complete) console.log(`Partial: ${clean(doc.syncs![0].error)}`);
         console.log(`Wrote ${path}`);
         return 0;
       }

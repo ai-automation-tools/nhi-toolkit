@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- *Hub Phase 2 (done)* `scim` connector: SCIM 2.0 `/Users` and `/Groups` list-response pages, with a `scim-map.json` that says which records are NHIs, their kind and their owner attribute; group membership becomes grants and emails become correlation keys. A fictional IdentityIQ-style fixture. Core's `Mapper` gains optional `missing()`: a sync missing a page is stored as partial and never reports removals.
 - *Hub Phase 2* `csv` connector: `nhi sync csv:<name> --from <folder>` reads CSV files through a `csv-map.json` that maps columns to identity, owner, grant and use fields (unmapped columns never read). Fictional fixture with a planted ownerless, dormant admin account.
 - *Hub Phase 2* `nhi mcp`: the inventory over MCP (stdio), read-only, on `@modelcontextprotocol/server` v2. Ten tools (`list_sources`, `search_identities`, `get_identity`, `get_linked`, `list_grants`, `list_credentials`, `find_orphans`, `list_findings`, `diff_snapshots`, `run_analyzer`) and the resource `schema://agent-inventory`; `--instance` allowlist, pages of 50 (max 200, about 50 KB), secret-shaped strings redacted, every call in `~/.nhi/mcp-audit.log`, no sync tool and no network (tested). Hub Phase 2's done-when ("which NHIs have no owner?" over MCP from fictional files) is met.
 - *Hub Phase 2* `nhi diff <connector>:<name> [from [to]]`: added, removed and changed identities, grants and credentials between two snapshots (the last two by default), use times counted apart, no removals after a partial sync; `--json` for the full result.

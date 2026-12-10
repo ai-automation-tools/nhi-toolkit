@@ -6,7 +6,7 @@ only so far: you export a source's pages and `nhi sync` reads the folder. Live p
 across sources come next ([roadmap](../../docs/ROADMAP.md), [ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors: aws, entra, okta, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors: aws, entra, okta, csv, scim
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -34,6 +34,13 @@ the resource `schema://agent-inventory`. Nothing can sync, write or reach the ne
   Unmapped columns are never read. Grant use is judged only with `grantLastUsedAt` and
   `observationDays`; a mapped owner left empty means none on record. Example:
   [`packages/core/tests/fixtures/csv/`](../core/tests/fixtures/csv/).
+- **A `scim` source** is SCIM 2.0 `/Users` (and `/Groups`) list-response pages, saved one file
+  per page, plus a `scim-map.json` that says which users are NHIs and who owns them, e.g.
+  `{"scimMap": 1, "platform": "identityiq", "nhi": {"attribute": "userType", "kinds": {"RPA/Bots": "bot", "Service": "service-account"}}, "owner": "urn:ietf:params:scim:schemas:sailpoint:1.0:User:administrator"}`.
+  An extension attribute is `<schema URN>:<attribute>`; check yours at `/scim/v2/Schemas`. Group
+  membership becomes grants (SCIM keeps no use record). If the pages hold fewer users or groups
+  than `totalResults`, the sync is stored as partial (`Partial: …`), and `nhi diff` won't report
+  removals from it. Example: [`packages/core/tests/fixtures/scim/`](../core/tests/fixtures/scim/).
 - **A sync writes nothing** when a page isn't the connector's, a value looks like a raw secret, or
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.
