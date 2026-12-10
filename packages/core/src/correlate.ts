@@ -9,7 +9,7 @@ export type KeyPrefix = (typeof KEY_PREFIXES)[number];
 
 /** Platforms whose records vault a credential, and those that govern an identity. */
 export const PAM_PLATFORMS = new Set(["safeguard", "cyberark", "beyondtrust"]);
-export const IGA_PLATFORMS = new Set(["identityiq", "sailpoint", "saviynt"]);
+export const IGA_PLATFORMS = new Set(["identityiq", "sailpoint", "saviynt", "one-identity-manager"]);
 
 /** A key in its one comparable form: SIDs upper-case, everything else lower-case and trimmed. */
 export function correlationKey(prefix: KeyPrefix, value: string): string | null {

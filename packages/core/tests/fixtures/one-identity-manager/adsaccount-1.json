@@ -1,0 +1,9 @@
+[
+  { "values": { "UID_ADSAccount": "a-0101", "UID_Person": "p-0101", "SAMAccountName": "svc-backup", "IdentityType": "Service", "IsPrivilegedAccount": false, "AccountDisabled": false,
+      "DistinguishedName": "CN=svc-backup,OU=Service,DC=contoso,DC=example", "ObjectSID": "S-1-5-21-1000-2000-3000-1101", "UserPrincipalName": "svc-backup@contoso.example",
+      "LastLogon": "2026-11-01T03:00:00Z", "XDateInserted": "2021-02-01T00:00:00Z" } },
+  { "values": { "UID_ADSAccount": "a-0201", "UID_Person": "", "SAMAccountName": "svc-legacy-sql", "IdentityType": "Service", "IsPrivilegedAccount": true, "AccountDisabled": false,
+      "DistinguishedName": "CN=svc-legacy-sql,OU=Service,DC=contoso,DC=example", "LastLogon": "0001-01-01T00:00:00Z", "XDateInserted": "2015-06-01T00:00:00Z" } },
+  { "values": { "UID_ADSAccount": "a-0001", "UID_Person": "p-0001", "SAMAccountName": "dana", "IdentityType": "Primary", "IsPrivilegedAccount": false, "AccountDisabled": false,
+      "DistinguishedName": "CN=Dana Owner,OU=Staff,DC=contoso,DC=example", "LastLogon": "2026-11-04T08:00:00Z", "XDateInserted": "2019-01-01T00:00:00Z" } }
+]

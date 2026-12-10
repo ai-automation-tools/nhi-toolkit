@@ -8,7 +8,7 @@ passed by reference, and records of the same account in different sources are li
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, delinea, sailpoint, vault, kubernetes, scim, github, google-workspace, slack, salesforce, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, delinea, sailpoint, vault, kubernetes, scim, github, google-workspace, slack, salesforce, one-identity-manager, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -120,6 +120,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   accounts and those ISC recommends as machine or agent (tagged `unclassified`), then their
   entitlements and owners. Password, token and OAuth-client paths are
   refused. Built from SailPoint's public OpenAPI specs; not yet run against a tenant.
+- **`one-identity-manager`** (file mode). Pages from the Application Server's
+  `GET /AppServer/api/entities/{table}?loadType=Slim&noUrls=true&displayColumns=...`: Person, ADSAccount,
+  ADSGroup and ADSAccountInADSGroup, told apart by their key columns. Service and Machine identities
+  and Service AD accounts become service accounts governed here: the identity's manager is the owner
+  (marked as having left when inactive), AD groups in effect are grants, the last logon is the last
+  use, and dn/sid/upn keys link the account to its directory or vault record. A page with a password
+  column is refused. No live pull yet: the Application Server keeps its session in a cookie its
+  docs don't name. Built from the REST API Reference Guide 9.2 and the AD guide 10.0.
 - **`salesforce`** (one org). Config: `instance` (the My Domain, `https://<domain>.my.salesforce.com`),
   then `clientId` and `clientSecret` by reference (client credentials; the run-as user is API Only)
   or `accessToken`. Runs fixed SOQL queries only: users whose profile or a permission set is API Only,

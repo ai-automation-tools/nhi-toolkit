@@ -1,6 +1,6 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, delineaMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, safeguardMapper, sailpointMapper, salesforceMapper, scimMapper, slackMapper, vaultMapper, workspaceMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, delineaMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, oneIdentityManagerMapper, safeguardMapper, sailpointMapper, salesforceMapper, scimMapper, slackMapper, vaultMapper, workspaceMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
 import { beyondtrustLive } from "./beyondtrust-live.ts";
 import { cyberarkLive } from "./cyberark-live.ts";
@@ -41,6 +41,8 @@ export const CONNECTORS: Record<string, Connector> = {
   kubernetes: { id: "kubernetes", mapper: kubernetesMapper, usage: "none", live: kubernetesLive },
   okta: { id: "okta", mapper: oktaMapper, usage: "per-grant", live: oktaLive },
   // Slack keeps no last use for an app or a bot token.
+  // File mode only: the Application Server keeps its session in a cookie the docs don't name.
+  "one-identity-manager": { id: "one-identity-manager", mapper: oneIdentityManagerMapper, usage: "per-identity" },
   // Last login per user, last token use per app.
   salesforce: { id: "salesforce", mapper: salesforceMapper, usage: "per-identity", live: salesforceLive },
   slack: { id: "slack", mapper: slackMapper, usage: "none", live: slackLive },

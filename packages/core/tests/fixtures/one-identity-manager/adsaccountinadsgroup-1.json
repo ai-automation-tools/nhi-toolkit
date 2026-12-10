@@ -1,0 +1,5 @@
+[
+  { "values": { "UID_ADSAccount": "a-0101", "UID_ADSGroup": "g-01", "XOrigin": 1, "XIsInEffect": true } },
+  { "values": { "UID_ADSAccount": "a-0201", "UID_ADSGroup": "g-02", "XOrigin": 1, "XIsInEffect": true } },
+  { "values": { "UID_ADSAccount": "a-0201", "UID_ADSGroup": "g-01", "XOrigin": 4, "XIsInEffect": false } }
+]

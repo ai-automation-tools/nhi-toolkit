@@ -14,6 +14,7 @@ export * from "./sources/kubernetes.ts";
 export * from "./sources/workspace.ts";
 export * from "./sources/csv.ts";
 export * from "./sources/okta.ts";
+export * from "./sources/oneidentity.ts";
 export * from "./sources/cyberark.ts";
 export * from "./sources/sailpoint.ts";
 export * from "./sources/salesforce.ts";
