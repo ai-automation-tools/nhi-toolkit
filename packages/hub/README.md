@@ -10,6 +10,7 @@ nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors:
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
+nhi diff entra:contoso                         # what changed since the sync before
 sdt analyze estate.json
 ```
 
@@ -22,8 +23,11 @@ sdt analyze estate.json
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.
   Records from different sources are never merged.
+- **`diff`** lists `+` added, `-` removed and `~` changed identities, grants and credentials
+  (grants and credentials as `<identity>#<id>`). Use times (`lastUsedAt`) are only counted, and a
+  partial sync never reports a removal. Name two snapshots to compare others.
 - **Exit codes:** 0 ok, 1 nothing matched, 2 bad usage or an invalid input.
 
-Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/store.ts` (the
+Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/diff.ts` (two snapshots compared), `src/store.ts` (the
 snapshot folder), `src/view.ts` (the current view), `src/connectors.ts` (connector ids and their
 usage grade). Tests run with outbound connections blocked.

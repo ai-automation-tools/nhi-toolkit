@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { clean, InventoryError, type InputFile } from "@nhi-toolkit/core";
 import { CONNECTORS } from "./connectors.ts";
-import { nhiHome, writeSnapshot } from "./store.ts";
+import { diffSnapshots, formatDiff } from "./diff.ts";
+import { nhiHome, readSnapshot, snapshots, writeSnapshot } from "./store.ts";
 import { buildSnapshot } from "./sync.ts";
 import { VERSION } from "./version.ts";
 import { currentView, filterIdentities, ownerState, type Filter, type OwnerState } from "./view.ts";
@@ -14,6 +15,7 @@ const USAGE = `Usage: nhi sync <connector>:<name> --from <folder>
        nhi list [--orphans] [--kind <k>] [--platform <p>] [--status <s>] [--owner none|unknown|known] [--json]
        nhi show <identity id>
        nhi export [--out <file>]
+       nhi diff <connector>:<name> [<from> [<to>]] [--json]
        nhi --version
 
   sync    reads a source's exported pages from a folder and stores a snapshot under
@@ -22,6 +24,8 @@ const USAGE = `Usage: nhi sync <connector>:<name> --from <folder>
           recorded, or none on record.
   show    one identity with its grants, credentials, links and source, as JSON.
   export  the same view as one agent inventory (schema v0.2) for the analyzers.
+  diff    what changed between two snapshots of one source, the last two by default
+          (snapshot names as in $NHI_HOME/snapshots/<connector>/<name>/, without .json).
 
 Exit codes: 0 ok, 1 nothing matched, 2 bad usage or an invalid input.`;
 
@@ -101,6 +105,20 @@ export function main(argv: string[], now = new Date(), env = process.env): numbe
         }
         // JSON escapes every control character, so hostile source text can't drive the terminal.
         console.log(JSON.stringify(identity, null, 2));
+        return 0;
+      }
+      case "diff": {
+        if (rest.length < 1 || rest.length > 3) break;
+        const [instance, ...picked] = rest;
+        const names = snapshots(home, instance);
+        const [from, to] = picked.length === 2 ? picked : picked.length === 1 ? [picked[0], names.at(-1)] : names.slice(-2);
+        if (!from || !to) {
+          console.error(`nhi: diff needs two snapshots of ${clean(instance)}; it has ${names.length}`);
+          return 2;
+        }
+        const d = diffSnapshots(readSnapshot(home, instance, from), readSnapshot(home, instance, to));
+        if (o.json) console.log(JSON.stringify({ instance, from, to, ...d }, null, 2));
+        else console.log([`${instance}: ${from} -> ${to}`, ...formatDiff(d).map(clean)].join("\n"));
         return 0;
       }
       case "export": {

@@ -135,3 +135,16 @@ test("list with no snapshots exits 1, and usage errors exit 2", () => {
 test("tests run with outbound connections blocked", async () => {
   await assert.rejects(async () => fetch("https://example.com"), /network blocked by test/);
 });
+
+test("diff compares the last two snapshots, or the ones named, and needs two", () => {
+  const s = sandbox();
+  assert.match(s.run(["diff", "aws:demo"]).err, /diff needs two snapshots of aws:demo; it has 0/);
+  s.run(["sync", "aws:demo", "--from", s.fixture("aws")], new Date("2026-12-01T00:00:00Z"));
+  s.run(["sync", "aws:demo", "--from", s.fixture("aws")], new Date("2026-12-02T00:00:00Z"));
+  const r = s.run(["diff", "aws:demo"]);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.out, "aws:demo: 2026-12-01T00-00-00-000Z -> 2026-12-02T00-00-00-000Z");
+  const j = JSON.parse(s.run(["diff", "aws:demo", "2026-12-01T00-00-00-000Z", "2026-12-02T00-00-00-000Z", "--json"]).out);
+  assert.deepEqual([j.identities.added, j.partial], [[], false]);
+  assert.match(s.run(["diff", "aws:demo", "nope"]).err, /no snapshot nope for aws:demo/);
+});
