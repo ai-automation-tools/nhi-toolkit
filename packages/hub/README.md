@@ -20,6 +20,8 @@ To give an agent the inventory, add `nhi mcp` as a stdio MCP server, for example
 `search_identities`, `get_identity`, `get_linked`, `list_grants`, `list_credentials`,
 `find_orphans`, `list_findings`, `diff_snapshots` and `run_analyzer` (Scope Drift Trimmer), plus
 the resource `schema://agent-inventory`. Nothing can sync, write or reach the network.
+An MCP client sends what it reads to its model provider: the inventory holds no secrets, but
+a list of unowned, privileged accounts is sensitive, so serve only the sources you'd paste there.
 
 - **Snapshots** go to `$NHI_HOME/snapshots/<connector>/<name>/<syncedAt>.json` (default
   `~/.nhi`), append-only, the last 30 per instance. Folders are created `0700` and files `0600`;
