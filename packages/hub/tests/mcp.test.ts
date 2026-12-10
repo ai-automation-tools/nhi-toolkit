@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import type { InputFile, Inventory } from "@nhi-toolkit/core";
 import { createServer, MAX_BYTES, page, REDACTED, type McpOptions } from "../src/mcp.ts";
-import { writeSnapshot } from "../src/store.ts";
+import { writeSnapshot } from "../src/write.ts";
 import { buildSnapshot } from "../src/sync.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../../tools/scope-drift-trimmer/tests/fixtures/", import.meta.url));
@@ -130,9 +130,19 @@ test("a page stays under the byte cap", () => {
   assert.deepEqual(page([1, 2, 3]), { total: 3, offset: 0, count: 3, truncated: false, items: [1, 2, 3] });
 });
 
-test("the MCP module imports no connector, no sync and no snapshot writer", () => {
-  const src = readFileSync(new URL("../src/mcp.ts", import.meta.url), "utf8");
-  const imports = [...src.matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1]);
-  for (const banned of ["./connectors.ts", "./sync.ts"]) assert.ok(!imports.includes(banned), banned);
-  assert.doesNotMatch(src, /writeSnapshot|writeFileSync/);
+test("the MCP process loads no connector, HTTP client, secret resolver, sync or snapshot writer", () => {
+  // Every local module reachable from serve.ts, the `nhi mcp` entry.
+  const seen = new Set<string>();
+  const walk = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const src = readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+    for (const m of src.matchAll(/^import [^;]* from "\.\/([^"]+)";$/gm)) walk(m[1]);
+  };
+  walk("serve.ts");
+  assert.deepEqual([...seen].sort(), ["diff.ts", "mcp.ts", "serve.ts", "store.ts", "version.ts", "view.ts"]);
+  for (const f of seen) {
+    const src = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /writeSnapshot\(|writeFileSync|child_process/, f);
+  }
 });

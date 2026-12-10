@@ -43,6 +43,15 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   membership becomes grants (SCIM keeps no use record). If the pages hold fewer users or groups
   than `totalResults`, the sync is stored as partial (`Partial: …`), and `nhi diff` won't report
   removals from it. Example: [`packages/core/tests/fixtures/scim/`](../core/tests/fixtures/scim/).
+- **Live pulls** (connectors that have one) take the instance's settings from
+  `$NHI_HOME/config.json`, e.g.
+  `{"instances": {"entra:contoso": {"tenantId": "…", "clientId": "…", "clientSecret": "env:NHI_ENTRA_SECRET"}}}`,
+  and run as `nhi sync entra:contoso` with no `--from`. A credential is always a reference:
+  `env:NAME` or `cmd:<command>` (a vault CLI; it runs in your shell), resolved at call time and
+  never written anywhere; a config holding a value is refused. Every call goes through one
+  read-only client (`src/http.ts`): GET, plus the token POSTs a connector lists; https to the
+  instance's hosts only; never a credential-retrieval path; a 30 s deadline; 429 and 503 retried
+  (Retry-After, jittered backoff, 5 tries); errors carry no header. `nhi mcp` never loads any of it.
 - **A sync writes nothing** when a page isn't the connector's, a value looks like a raw secret, or
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.
@@ -59,4 +68,5 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
 
 Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/diff.ts` (two snapshots compared), `src/mcp.ts` (the MCP server), `src/store.ts` (the
 snapshot folder), `src/view.ts` (the current view), `src/connectors.ts` (connector ids and their
-usage grade). Tests run with outbound connections blocked.
+usage grade), `src/live.ts`, `src/http.ts` and `src/secrets.ts` (live pulls), `src/write.ts` (the
+snapshot writer) and `src/serve.ts` (the `nhi mcp` entry, kept apart from all of those). Tests run with outbound connections blocked.

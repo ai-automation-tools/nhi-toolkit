@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { validateInventory, type Identity, type Inventory } from "@nhi-toolkit/core";
 import { analyze } from "scope-drift-trimmer/engine";
 import { main } from "../src/main.ts";
-import { KEEP, snapshots } from "../src/store.ts";
+import { snapshots } from "../src/store.ts";
+import { KEEP } from "../src/write.ts";
 
 // The mappers' fictional export fixtures, shared with Scope Drift Trimmer's tests.
 const FIXTURES = fileURLToPath(new URL("../../../tools/scope-drift-trimmer/tests/fixtures/", import.meta.url));
@@ -110,7 +111,6 @@ test("sync refuses a bad instance, an unknown connector, a foreign page and a se
   assert.match(s.run(["sync", "../x:y", "--from", s.fixture("entra")]).err, /instance must be/);
   assert.match(s.run(["sync", "gcp:demo", "--from", s.fixture("entra")]).err, /no connector "gcp"; the hub has: aws, entra, okta/);
   assert.match(s.run(["sync", "aws:demo", "--from", s.fixture("entra")]).err, /not a aws page this hub reads/);
-  assert.match(s.run(["sync", "aws:demo"]).err, /live sync isn't built yet/);
 
   const dir = join(s.dir, "leaky");
   cpSync(s.fixture("entra"), dir, { recursive: true });

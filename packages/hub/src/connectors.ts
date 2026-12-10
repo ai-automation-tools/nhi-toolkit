@@ -1,13 +1,15 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
-// best usage grade the source can give (ADR-002). File mode only so far; a live `pull` joins
-// each connector with packages/hub's HTTP client.
+// best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
 import { awsMapper, csvMapper, entraMapper, oktaMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import type { LiveSource } from "./live.ts";
 
 export interface Connector {
   id: string;
   mapper: Mapper;
   /** The ceiling; a record the mapper grades lower keeps its own. */
   usage: UsageLevel;
+  /** Absent: file mode only. */
+  live?: LiveSource;
 }
 
 export const CONNECTORS: Record<string, Connector> = {
