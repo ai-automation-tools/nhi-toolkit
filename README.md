@@ -51,6 +51,7 @@ fictional data, and haven't yet been run against a real tenant or appliance.
 | 👻 [**GhostGrant**](tools/ghost-grant/) | We retired this agent. Are its credentials really dead, and do they stay dead? | `ghostgrant check` | [README](tools/ghost-grant/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) |
 | 🔐 [**Unvaulted Privileged**](tools/unvaulted-privileged/) | Which privileged identities hold a secret that no PAM vault holds? | `nhi-unvaulted` | [README](tools/unvaulted-privileged/README.md) |
 | 🧭 [**Orphan Owner**](tools/orphan-owner/) | Which identities have no owner, an owner who left, or sources that disagree on the owner? | `nhi-orphans` | [README](tools/orphan-owner/README.md) |
+| ⏳ [**Credential Age**](tools/credential-age/) | Which secrets are too old, never expire, or were never used? | `nhi-credential-age` | [README](tools/credential-age/README.md) |
 
 They share the Agent Security Suite's [inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
 one copy of it in [`packages/core`](packages/core/), so one tool's output is the next one's input: Scope Drift Trimmer flags a dormant identity, you

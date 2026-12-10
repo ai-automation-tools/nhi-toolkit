@@ -16,7 +16,7 @@ Trimmer was folded in with its history.
 | Hub: CLI `nhi`, snapshots, the current view | `packages/hub/` | This file; [`README.md`](packages/hub/README.md) |
 | Scope Drift Trimmer | `tools/scope-drift-trimmer/` | [`AGENTS.md`](tools/scope-drift-trimmer/AGENTS.md) |
 | GhostGrant | `tools/ghost-grant/` | [`AGENTS.md`](tools/ghost-grant/AGENTS.md) |
-| Unvaulted Privileged, Orphan Owner | `tools/unvaulted-privileged/`, `tools/orphan-owner/` | This file; each tool's `README.md`. Small analyzers over the hub's linked view: an engine, a CLI, tests. Their roadmap items live in the suite roadmap |
+| Unvaulted Privileged, Orphan Owner, Credential Age | `tools/unvaulted-privileged/`, `tools/orphan-owner/`, `tools/credential-age/` | This file; each tool's `README.md`. Small analyzers over the hub's linked view: an engine, a CLI, tests. Their roadmap items live in the suite roadmap |
 
 ## Rules
 
