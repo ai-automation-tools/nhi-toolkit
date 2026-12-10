@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { INVENTORY_SCHEMA } from "@nhi-toolkit/core";
 import { type Inventory, RULE_STILL_LIVE, validateInventory } from "../src/inventory.ts";
 import { type Context, run } from "../src/run.ts";
 
@@ -84,8 +85,7 @@ function sandbox() {
 }
 
 test("the vendored schema is v0.1 and the fixture is valid against it", () => {
-  const schema = JSON.parse(readFileSync(new URL("../schemas/agent-inventory.schema.json", import.meta.url), "utf8"));
-  assert.equal(schema.$id, "https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json");
+  assert.equal(INVENTORY_SCHEMA.$id, "https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json");
   assert.equal(validateInventory(INVENTORY), undefined);
 });
 

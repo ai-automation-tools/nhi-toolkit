@@ -143,9 +143,8 @@ To run it unattended, import the Cronsole templates
 | Folder | What's inside |
 |:---|:---|
 | [**📚 docs/**](docs/README.md) | The roadmap, the changelog, and the product spec and build plan. How to use the tool is on the [docs site](https://nhi-toolkit.ai-automation-tools.dev/docs/). |
-| [**🧰 src/**](src/README.md) | The CLI source. |
+| [**🧰 src/**](src/README.md) | The CLI source. The inventory schema and its validator come from the suite's [`packages/core`](../../packages/core/). |
 | [**📝 examples/**](examples/manifest.yaml) | A sample manifest for a fictional agent, used in the quick start. |
-| [**🧩 schemas/**](schemas/agent-inventory.schema.json) | The Agent Security Suite inventory schema v0.1, vendored unedited. Import and export validate against it. |
 | [**🖥️ site/**](site/app.ts) | The static demo page: a bundled report for a fictional agent, rendered with the `Report` type from `src/`. |
 | [**⏱️ registry/**](registry/index.json) | The Cronsole template catalog, written by `node scripts/build-registry.ts` (`--check` fails when it's stale). Don't edit it by hand. |
 | [**🤖 skills/**](skills/ghost-grant/SKILL.md) | An agent skill that teaches Claude Code, Codex and other coding agents to install and run GhostGrant and read its output. Copy `skills/ghost-grant/` into your agent's skills folder. |

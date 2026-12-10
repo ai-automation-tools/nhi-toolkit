@@ -30,7 +30,7 @@ source. `—` means never checked.
 
 | Upstream | What the code assumes | Code | Check at | Last checked |
 |:---|:---|:---|:---|:---|
-| **Agent inventory schema v0.1** | The vendored `schemas/agent-inventory.schema.json` equals the published document; every read and write validates against it; ids are `<platform>:<native id>`; extras go in `x`. CI fails when the copy differs | `schemas/agent-inventory.schema.json`, `scripts/check-inventory.ts` | ai-automation-tools.dev/schemas/agent-inventory/v0.1.json | 2026-11-25 |
+| **Agent inventory schema v0.1** | The suite's `packages/core/schema/agent-inventory.schema.json` equals the published document; every read and write validates against it; ids are `<platform>:<native id>`; extras go in `x`. CI fails when the copy differs | `packages/core/schema/agent-inventory.schema.json`, `scripts/check-inventory.ts` | ai-automation-tools.dev/schemas/agent-inventory/v0.1.json | 2026-11-25 |
 
 ## Demo page and hosting
 

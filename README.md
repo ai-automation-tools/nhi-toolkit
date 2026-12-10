@@ -3,7 +3,7 @@
 <h1 align="center">🪪 NHI Toolkit</h1>
 
 <p align="center">
-  <em>Tools for the access that AI agents, bots and service accounts hold, from the first grant<br>to the day they're retired. Each one reads what you export and drafts; none of them changes a thing.</em>
+  <em>One inventory of every non-human identity (service accounts, app registrations, bots, API keys,<br>AI agents, vaulted privileged accounts), pulled read-only from the systems that already know them.<br>It says who owns each one, what it can do, when it was last used and how sure we are,<br>then runs analyzers that draft the fix for a human to apply. Nothing here changes a thing.</em>
 </p>
 
 <p align="center">
@@ -19,22 +19,33 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/tools-2-2ea44f?style=for-the-badge" alt="Tools: 2">
+  <img src="https://img.shields.io/badge/analyzers-2-2ea44f?style=for-the-badge" alt="Analyzers: 2">
   <a href="https://nhi-toolkit-demo.ai-automation-tools.dev/"><img src="https://img.shields.io/badge/demos-live-2ea44f?style=for-the-badge" alt="Live demos"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
 ---
 
-## 🧰 The tools
+## 🧭 Where it's going
 
-| Tool | Question it answers | Run it as | Docs |
+The core function is becoming an **inventory hub** (CLI `nhi`): connectors pull from PAM, IGA,
+cloud directories and SaaS over their own read APIs, or read the same pages from exported files,
+link the same account across systems, and serve the result to people, to the analyzers below and
+to AI agents over a read-only MCP server. Credentials are passed by reference, never stored;
+every connector is read-only, enforced in code; file mode stays the default.
+[ADR-002](docs/decisions/adr-002-live-inventory-hub.md) records the decision and the
+[roadmap](docs/ROADMAP.md) the build order. **Not built yet:** today the analyzers read what you
+export.
+
+## 🧰 The analyzers
+
+| Analyzer | Question it answers | Run it as | Docs |
 |:---|:---|:---|:---|
 | ✂️ [**Scope Drift Trimmer**](tools/scope-drift-trimmer/) | What was this identity granted, what did it use, how sure are we, and what's the trim? | `sdt analyze` | [README](tools/scope-drift-trimmer/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/scope-drift-trimmer/) |
 | 👻 [**GhostGrant**](tools/ghost-grant/) | We retired this agent. Are its credentials really dead, and do they stay dead? | `ghostgrant check` | [README](tools/ghost-grant/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) |
 
 They share the Agent Security Suite's [inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
-so one tool's output is the next one's input: Scope Drift Trimmer flags a dormant identity, you
+one copy of it in [`packages/core`](packages/core/), so one tool's output is the next one's input: Scope Drift Trimmer flags a dormant identity, you
 retire it, and GhostGrant proves the retirement held.
 
 Each tool's README has its own **Responsible use** section. Run them only on tenants and exports
@@ -42,14 +53,14 @@ you own or are authorized to review.
 
 ## 🚀 Quick start
 
-Neither tool is on npm yet. Build both from a clone, with Node 22.18 or newer:
+Neither analyzer is on npm yet. Build both from a clone, with Node 22.18 or newer:
 
 ```bash
 git clone https://github.com/ai-automation-tools/nhi-toolkit.git
 cd nhi-toolkit
-npm install        # one install for every tool (npm workspaces)
-npm run build      # builds every tool
-npm test           # tests every tool
+npm install        # one install for every workspace (npm workspaces)
+npm run build      # builds every analyzer
+npm test           # tests core and every analyzer
 ```
 
 Then run a tool from its folder, as its README shows: `cd tools/scope-drift-trimmer` or
@@ -59,16 +70,18 @@ Then run a tool from its folder, as its README shows: `cd tools/scope-drift-trim
 
 | Path | What it is |
 |:---|:---|
-| [`tools/<tool>/`](tools/) | One folder per tool: its own `package.json`, source, tests, demo page, docs, Cronsole catalog and `SECURITY.md` |
+| [`packages/core/`](packages/core/) | `@nhi-toolkit/core`: the one inventory schema, its validator, its types and the shared hygiene helpers. Browser-safe; every analyzer and demo imports it |
+| [`tools/<tool>/`](tools/) | One folder per analyzer: its own `package.json`, source, tests, demo page, docs, Cronsole catalog and `SECURITY.md` |
 | [`site/`](site/) | The demo index that links each tool's demo |
-| [`docs/`](docs/README.md) | The suite [roadmap](docs/ROADMAP.md) and [changelog](docs/CHANGELOG.md). Each tool keeps its own under `tools/<tool>/docs/` |
+| [`docs/`](docs/README.md) | The suite [roadmap](docs/ROADMAP.md) (the hub's), [changelog](docs/CHANGELOG.md) and [decisions](docs/decisions/adr-002-live-inventory-hub.md). Each analyzer keeps its own under `tools/<tool>/docs/` |
 | [`.github/workflows/`](.github/workflows/) | CI over every tool (Ubuntu and Windows), the demo site, and the Cronsole catalog publish and drift checks |
 
-## ➕ Adding a tool
+## ➕ Adding an analyzer
 
-A new non-human-identity tool comes here as `tools/<name>/`, not as a new repo. It needs a
-`package.json` with `build`, `test` and `lint` scripts (the root runs them across every
-workspace), a demo that uses relative paths only, a row in the table above, a link in
+A new non-human-identity analyzer comes here as `tools/<name>/`, not as a new repo. It reads
+inventory JSON, takes the schema and types from `@nhi-toolkit/core` (never a copy), and maps each
+rule to the OWASP NHI Top 10. It needs a `package.json` with `test` and `lint` scripts (and
+`build` if it has one; the root runs them across every workspace), a demo that uses relative paths only, a row in the table above, a link in
 [`site/index.html`](site/index.html), and a copy step in [`pages.yml`](.github/workflows/pages.yml).
 
 ## 📄 License

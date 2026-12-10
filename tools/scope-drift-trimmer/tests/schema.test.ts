@@ -1,22 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INVENTORY_SCHEMA, SUPPORTED_KEYWORDS, validateInventory } from "../src/schema.ts";
+import { validateInventory } from "@nhi-toolkit/core";
 import { fixture } from "./helpers.ts";
 
-test("the validator supports every keyword the vendored schema uses", () => {
-  const unsupported = new Set<string>();
-  const walk = (node: unknown, inPropertyMap: boolean) => {
-    if (Array.isArray(node)) return node.forEach((n) => walk(n, false));
-    if (typeof node !== "object" || node === null) return;
-    for (const [key, value] of Object.entries(node)) {
-      if (!inPropertyMap && !SUPPORTED_KEYWORDS.has(key)) unsupported.add(key);
-      if (key === "enum" || key === "const" || key === "examples" || key === "required") continue;
-      walk(value, key === "properties" || key === "$defs");
-    }
-  };
-  walk(INVENTORY_SCHEMA, false);
-  assert.deepEqual([...unsupported], []);
-});
+// The validator's keyword coverage is tested with it, in packages/core.
 
 test("a valid inventory passes", () => {
   assert.equal(validateInventory(JSON.parse(fixture("estate.inventory.json").content)), null);

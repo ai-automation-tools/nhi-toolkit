@@ -1,7 +1,7 @@
 // The demo's view model: the CLI's engine and rules, imported as-is (ADR-001), turned into
 // what the page draws. No DOM here, so tests/demo.test.ts can run it under Node.
 import { analyze, type Analysis } from "../src/engine.ts";
-import type { Finding, Grant, Identity, InputFile } from "../src/types.ts";
+import type { Finding, Grant, Identity, InputFile } from "@nhi-toolkit/core";
 import sample from "./sample.inventory.json" with { type: "json" };
 
 export const SAMPLE: InputFile = { name: "sample.inventory.json", content: JSON.stringify(sample) };

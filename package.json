@@ -1,13 +1,14 @@
 {
   "name": "nhi-toolkit",
   "private": true,
-  "description": "Non-human identity tools for AI agents, bots and service accounts: trim what they were granted to what they use, and prove a retired one's credentials are dead.",
+  "description": "One inventory of every non-human identity, pulled read-only from the systems that already know them, with analyzers that draft the fix for a human to apply.",
   "license": "MIT",
   "workspaces": [
+    "packages/*",
     "tools/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces",
+    "build": "npm run build --workspaces --if-present",
     "test": "npm test --workspaces",
     "lint": "npm run lint --workspaces"
   },

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { analyze } from "../src/engine.ts";
 import { InventoryError } from "../src/inventory.ts";
-import { validateInventory } from "../src/schema.ts";
-import type { Grant, InputFile } from "../src/types.ts";
+import { validateInventory } from "@nhi-toolkit/core";
+import type { Grant, InputFile } from "@nhi-toolkit/core";
 import { fixture, fixturePath } from "./helpers.ts";
 
 const NOW = new Date("2026-11-05T00:00:00Z");

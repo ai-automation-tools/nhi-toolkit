@@ -1,12 +1,11 @@
 // Platform-shaped draft changes. Strings only: nothing here sends or runs a draft.
 import type { AwsRecommendation } from "./inventory.ts";
-import type { Grant, Identity } from "./types.ts";
+import { clean } from "@nhi-toolkit/core";
+import type { Grant, Identity } from "@nhi-toolkit/core";
 
 export const DRAFT_PREFIX = "DRAFT. A human reviews and runs this. Validate against the target environment first.";
 
-/** Input is hostile: strip control characters so a value can't forge extra draft lines. */
-export const clean = (v: unknown) => String(v).replace(/\p{Cc}/gu, " ");
-
+// Input is hostile: every value goes through clean() so it can't forge extra draft lines.
 const nativeId = (identity: Identity) => clean(identity.id.slice(identity.id.indexOf(":") + 1));
 
 type Template = (identity: Identity, grants: Grant[], recommendations?: AwsRecommendation[]) => string[];

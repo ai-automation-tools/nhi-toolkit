@@ -4,8 +4,8 @@ import { awsAdapter } from "./aws.ts";
 import { entraAdapter } from "./entra.ts";
 import { inventoryAdapter, InventoryError, isoTime, readJson, type Adapter, type SdtExtensions } from "./inventory.ts";
 import { oktaAdapter } from "./okta.ts";
-import { formatSchemaError, validateInventory } from "./schema.ts";
-import type { InputFile, Inventory } from "./types.ts";
+import { formatSchemaError, validateInventory } from "@nhi-toolkit/core";
+import type { InputFile, Inventory } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
 export const EXPORT_ADAPTERS: Adapter[] = [awsAdapter, entraAdapter, oktaAdapter];

@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- The inventory schema, its validator, `looksLikeSecret` and `strings` come from the suite's `packages/core` (`@nhi-toolkit/core`); `schemas/` and the tool's own validator are gone. Messages read as before, except that an email now needs a dot in its domain (Scope Drift Trimmer's rule), so both tools accept the same documents.
 - The README no longer links CloakScan under Related repositories: the repo was archived 2026-12-09.
 - The GitHub adapter asks on REST API version `2026-03-10` instead of `2022-11-28` (supported until March 10, 2028). None of that version's breaking changes touches `GET /user`, so 200 is still alive and 401 dead; a test pins the header, and another that a `410 Gone` (what a retired version answers) is `unknown`. `docs/UPSTREAMS.md`'s GitHub row matches. *Charter and scheduling*
 - The suite homepage's Resources link README › Responsible use, closing that item. *Charter and scheduling*

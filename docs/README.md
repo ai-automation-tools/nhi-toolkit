@@ -3,7 +3,7 @@
 <h1 align="center">📚 NHI Toolkit Docs</h1>
 
 <p align="center">
-  <em>The suite's roadmap and changelog, and where each tool keeps its own docs.</em>
+  <em>The suite's roadmap, changelog and decisions, and where each analyzer keeps its own docs.</em>
 </p>
 
 <p align="center">
@@ -17,14 +17,15 @@
 
 | Document | What's inside |
 |:---|:---|
-| [**🗺️ ROADMAP.md**](ROADMAP.md) | From two single-tool repos to one NHI suite that new tools join as folders. |
+| [**🗺️ ROADMAP.md**](ROADMAP.md) | The hub's roadmap: one core, then the inventory offline, then live connectors and the analyzers that need them. |
 | [**📝 CHANGELOG.md**](CHANGELOG.md) | Suite-wide changes, newest first. |
+| [**⚖️ ADR-002**](decisions/adr-002-live-inventory-hub.md) | One inventory hub with read-only live connectors; the tools become analyzers. The connector rules and definition of done. |
 
-## 🔑 Per-tool docs
+## 🔑 Per-analyzer docs
 
-Each tool keeps its own roadmap, changelog, and upstream notes under `tools/<tool>/docs/`.
+Each analyzer keeps its own roadmap, changelog, and upstream notes under `tools/<tool>/docs/`.
 
-| Tool | What's inside |
+| Analyzer | What's inside |
 |:---|:---|
 | [**ghost-grant**](../tools/ghost-grant/docs/README.md) | Roadmap, changelog, open questions, upstreams, the product spec and build plan, the inventory and the manifest format. |
 | [**scope-drift-trimmer**](../tools/scope-drift-trimmer/docs/README.md) | Roadmap, changelog, upstreams, the product spec and build plan, the rules, ADR-001 and the prior-art check. |

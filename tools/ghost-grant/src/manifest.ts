@@ -1,3 +1,4 @@
+import { looksLikeSecret, strings } from "@nhi-toolkit/core";
 import { parse, YAMLParseError } from "yaml";
 
 export const PROVIDERS = ["github", "slack", "aws", "okta", "google-workspace"] as const;
@@ -23,34 +24,6 @@ export class ManifestError extends Error {}
 export const MAX_PREFIX = 12;
 const AGENT_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const HASH = /^sha256:[0-9a-f]{64}$/;
-
-// Shapes of real provider secrets. Matching any of them means someone pasted the secret
-// instead of its identifier.
-const SECRET_SHAPES = [
-  /gh[pousr]_[A-Za-z0-9]{30,}/, // GitHub classic and app tokens
-  /github_pat_[A-Za-z0-9_]{30,}/, // GitHub fine-grained tokens
-  /xox[abposre]-[A-Za-z0-9-]{10,}/, // Slack tokens
-  /^[A-Za-z0-9/+]{40}$/, // AWS secret access key
-  /^00[A-Za-z0-9_-]{40}$/, // Okta API token
-  /AIza[0-9A-Za-z_-]{35}/, // Google API key
-  /ya29\.[0-9A-Za-z_-]{20,}/, // Google OAuth access token
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-];
-
-export function looksLikeSecret(s: string): boolean {
-  return SECRET_SHAPES.some((re) => re.test(s));
-}
-
-// Every string in the document, keys included, with a path for error messages.
-export function* strings(v: unknown, path: string): Generator<[string, string]> {
-  if (typeof v === "string") yield [path, v];
-  else if (Array.isArray(v)) for (const [i, x] of v.entries()) yield* strings(x, `${path}[${i}]`);
-  else if (v && typeof v === "object")
-    for (const [k, x] of Object.entries(v)) {
-      yield [`${path}.${k} (key)`, k];
-      yield* strings(x, `${path}.${k}`);
-    }
-}
 
 function str(v: unknown, path: string): string {
   if (typeof v !== "string" || v.trim() === "") throw new ManifestError(`${path} must be a non-empty string.`);

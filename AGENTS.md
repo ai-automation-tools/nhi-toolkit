@@ -5,11 +5,14 @@ routine, or the org PR sweep.
 
 ## What this repo is
 
-The NHI Toolkit: the org's non-human-identity tools in one repo, one folder each under
-`tools/`. It was `ghost-grant` until 2026-12; Scope Drift Trimmer was folded in with its history.
+The NHI Toolkit: one inventory of every non-human identity, with analyzers on top
+([ADR-002](docs/decisions/adr-002-live-inventory-hub.md)). The analyzers live one folder each under
+`tools/`; shared code lives under `packages/`. It was `ghost-grant` until 2026-12; Scope Drift
+Trimmer was folded in with its history.
 
-| Tool | Folder | Its own orders |
+| Part | Folder | Its own orders |
 |:---|:---|:---|
+| Core: the one schema, validator, types, hygiene helpers | `packages/core/` | This file |
 | Scope Drift Trimmer | `tools/scope-drift-trimmer/` | [`AGENTS.md`](tools/scope-drift-trimmer/AGENTS.md) |
 | GhostGrant | `tools/ghost-grant/` | [`AGENTS.md`](tools/ghost-grant/AGENTS.md) |
 
@@ -17,13 +20,22 @@ The NHI Toolkit: the org's non-human-identity tools in one repo, one folder each
 
 - **Work inside one tool at a time**, and follow that tool's `AGENTS.md`. Its "repo root" means its
   folder, except for the commands below. Its `docs/ROADMAP.md` and `docs/CHANGELOG.md` are that
-  tool's; the root [`docs/ROADMAP.md`](docs/ROADMAP.md) holds only suite-wide work.
+  tool's; the root [`docs/ROADMAP.md`](docs/ROADMAP.md) is the hub's: `packages/`, `site/`, root
+  workflows and `docs/`. A tool's roadmap run never edits `packages/`; a change core needs is an
+  item on the root roadmap.
+- **One schema, in `packages/core`.** Read the inventory schema, its types and its validator from
+  `@nhi-toolkit/core`; never vendor a copy. Core stays browser-safe (no Node built-ins in `src/`),
+  because the demos load it as-is.
+- **Read-only, always.** Analyzers stay offline: they read inventory JSON and draft. Only
+  `packages/hub` (once it exists) pulls inventory over the network, by ADR-002's connector rules:
+  GET only plus listed read POSTs, credentials by reference, never a secret value. GhostGrant's
+  liveness probes are the one other network use.
 - **Install and verify from the root.** `npm install`, `npm run lint`, `npm test` and
-  `npm run build` run every tool (npm workspaces, one root `package-lock.json`). All three pass
+  `npm run build` run every workspace (npm workspaces, one root `package-lock.json`). All three pass
   before a PR opens. To run one tool: `npm test -w tools/<tool>`.
-- **No dependency or code shared between tools** until a second tool needs the same thing. Then
-  it goes in a workspace of its own, not a copy.
+- **No code shared between tools** except through `packages/`. When a second tool needs the same
+  thing, it moves to `packages/core` (or a new package), not a copy.
 - **Workflows live only at the root** (`.github/workflows/`). A tool's step names start with the
   tool's folder name.
-- **A new tool is a folder here, not a new repo.** The root README's *Adding a tool* says what it needs.
+- **A new analyzer is a folder here, not a new repo.** The root README's *Adding a tool* says what it needs.
 - **Never push to `main`.** Branch, open a PR, let CI pass.

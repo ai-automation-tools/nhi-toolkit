@@ -133,8 +133,7 @@ The catalog is built by `node scripts/build-registry.ts` into [`registry/`](regi
 | Folder | What's inside |
 |:---|:---|
 | [**📚 docs/**](docs/README.md) | The roadmap, the changelog, the spec and build plan, and ADR-001. How to use the tool is on the [docs site](https://nhi-toolkit.ai-automation-tools.dev/docs/). |
-| [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules, the draft templates and the AWS, Entra and Okta importers. One TypeScript core that the browser demo imports too. |
-| [**📐 schemas/**](schemas/) | The Agent Security Suite's agent inventory schema v0.1, vendored. Every read and write is validated against it. |
+| [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules, the draft templates and the AWS, Entra and Okta importers. One TypeScript core that the browser demo imports too. The inventory schema, its types and its validator come from the suite's [`packages/core`](../../packages/core/). |
 | [**🧪 tests/**](tests/) | `node:test` suites, run with `npm test`, over fictional fixtures, including AWS, Entra and Okta exports built from the documented response shapes. |
 | [**⏱️ registry/**](registry/) | The Cronsole template catalog, written by `node scripts/build-registry.ts`. Don't edit it by hand. |
 | [**🖥️ site/**](site/) | The demo page: `index.html`, the fictional `sample.inventory.json`, and `demo.ts`/`app.ts`, which import the engine from `src/`. `npm run build` writes it to `_site/`. |
@@ -148,7 +147,7 @@ npm run build   # tsc to dist/, and the demo to _site/
 ```
 
 CI also runs `sdt analyze` on the demo's planted estate and `scripts/check-inventory.ts` on the
-result: the vendored schema has to match the [published one](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
+result: the suite's schema in `packages/core` has to match the [published one](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
 the output has to validate, and `legacy-invoice-sync` has to be flagged `critical`.
 
 CI runs `node scripts/build-registry.ts --check` too, which fails when `registry/` is stale or a

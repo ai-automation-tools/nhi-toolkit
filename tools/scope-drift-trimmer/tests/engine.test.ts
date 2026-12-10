@@ -7,7 +7,7 @@ import { entraAdapter } from "../src/entra.ts";
 import { EXPORT_TIME_FILE } from "../src/import.ts";
 import { oktaAdapter } from "../src/okta.ts";
 import { inventoryAdapter, InventoryError, type Adapter } from "../src/inventory.ts";
-import { validateInventory } from "../src/schema.ts";
+import { validateInventory } from "@nhi-toolkit/core";
 import { VERSION } from "../src/version.ts";
 import { fixture } from "./helpers.ts";
 

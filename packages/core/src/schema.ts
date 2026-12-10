@@ -1,7 +1,8 @@
-// A validator for the vendored inventory schema. It covers exactly the JSON Schema keywords
-// that schema uses (tests/schema.test.ts fails if a new one appears), so the engine needs no
-// runtime dependency and runs unbundled in the browser demo.
-import schema from "../schemas/agent-inventory.schema.json" with { type: "json" };
+// The suite's one validator for its one copy of the inventory schema (schema/). It covers
+// exactly the JSON Schema keywords that schema uses (tests/schema.test.ts fails if a new one
+// appears), so no tool needs a runtime dependency and the demos run it unbundled in the browser.
+// Messages name paths and what the schema wants, never the value, so a pasted secret can't leak.
+import schema from "../schema/agent-inventory.schema.json" with { type: "json" };
 
 type Node = Record<string, unknown>;
 
@@ -11,6 +12,8 @@ export interface SchemaError {
   /** JSON pointer into the schema, e.g. "#/$defs/grant/properties/access/enum". */
   schemaPath: string;
   message: string;
+  /** For a `required` error, the missing property; instancePath is its parent. */
+  property?: string;
 }
 
 export const INVENTORY_SCHEMA: Node = schema;
@@ -72,7 +75,7 @@ function check(node: Node, v: unknown, ip: string, sp: string): SchemaError | nu
   }
   if ("const" in node && v !== node.const) return fail("const", `must be ${JSON.stringify(node.const)}`);
   if (Array.isArray(node.enum) && !node.enum.includes(v)) {
-    return fail("enum", `must be one of ${node.enum.map((e) => JSON.stringify(e)).join(", ")}`);
+    return fail("enum", `must be one of: ${node.enum.join(", ")}`);
   }
   if (typeof v === "string") {
     if (typeof node.pattern === "string" && !new RegExp(node.pattern, "u").test(v)) {
@@ -83,11 +86,11 @@ function check(node: Node, v: unknown, ip: string, sp: string): SchemaError | nu
     }
   }
   if (typeof v === "number" && typeof node.minimum === "number" && v < node.minimum) {
-    return fail("minimum", `must be >= ${node.minimum}`);
+    return fail("minimum", `must be at least ${node.minimum}`);
   }
   if (isObject(v)) {
     for (const key of (node.required as string[] | undefined) ?? []) {
-      if (!Object.hasOwn(v, key)) return fail("required", `missing required property "${key}"`);
+      if (!Object.hasOwn(v, key)) return { ...fail("required", `missing required property "${key}"`), property: key };
     }
     const props = (node.properties as Node | undefined) ?? {};
     for (const key of Object.keys(v)) {
@@ -114,6 +117,17 @@ export function validateInventory(doc: unknown): SchemaError | null {
   return check(schema, doc, "", "#");
 }
 
+/** "<pointer> <problem> (schema <schema path>)", as Scope Drift Trimmer reports it. */
 export function formatSchemaError(e: SchemaError): string {
   return `${e.instancePath || "/"} ${e.message} (schema ${e.schemaPath})`;
+}
+
+/** "inventory.identities[0].id must match …", as GhostGrant reports it. */
+export function describeSchemaError(e: SchemaError, root = "inventory"): string {
+  const path = root + e.instancePath.split("/").slice(1)
+    .map((p) => p.replace(/~1/g, "/").replace(/~0/g, "~"))
+    .map((p) => (/^\d+$/.test(p) ? `[${p}]` : `.${p}`)).join("");
+  if (e.property !== undefined) return `${path}.${e.property} is required`;
+  if (e.schemaPath.endsWith("/additionalProperties")) return `${path} is not allowed`;
+  return `${path} ${e.message}`;
 }

@@ -1,8 +1,9 @@
-// The Agent Security Suite's shared inventory format, schema v0.1, vendored unedited in
-// schemas/agent-inventory.schema.json. `ghostgrant import` reads one, `ghostgrant export
-// --format inventory` writes one, and both validate against the vendored schema.
-import { readFileSync } from "node:fs";
-import { looksLikeSecret, PROVIDERS, type Credential, type Provider, strings } from "./manifest.ts";
+// The Agent Security Suite's shared inventory format, schema v0.1, from packages/core.
+// `ghostgrant import` reads one, `ghostgrant export --format inventory` writes one, and both
+// validate with core's validator. The types below stay loose: this tool only passes most
+// fields through.
+import { describeSchemaError, INVENTORY_SCHEMA, looksLikeSecret, strings, validateInventory as validate } from "@nhi-toolkit/core";
+import { PROVIDERS, type Credential, type Provider } from "./manifest.ts";
 import type { CheckResult, DecommissionRecord } from "./records.ts";
 
 type Json = Record<string, unknown>;
@@ -56,85 +57,15 @@ export const PRODUCER = "ghost-grant";
 export const RULE_STILL_LIVE = `${PRODUCER}/credential-still-live`;
 const REPO = "https://github.com/ai-automation-tools/nhi-toolkit";
 
-const SCHEMA = JSON.parse(
-  readFileSync(new URL("../schemas/agent-inventory.schema.json", import.meta.url), "utf8"),
-) as Json & { $defs: Record<string, Json & { properties: Record<string, { enum?: string[] }> }> };
-const CREDENTIAL_TYPES = SCHEMA.$defs.credential.properties.type.enum!;
-const PLATFORMS = SCHEMA.$defs.identity.properties.platform.enum!;
+const DEFS = (INVENTORY_SCHEMA as { $defs: Record<string, { properties: Record<string, { enum?: string[] }> }> }).$defs;
+const CREDENTIAL_TYPES = DEFS.credential.properties.type.enum!;
+const PLATFORMS = DEFS.identity.properties.platform.enum!;
 
-// A validator for the JSON Schema keywords the vendored schema uses. A keyword it doesn't
-// know throws, so a schema update that needs more can't be validated by half.
-const IGNORED = new Set(["$schema", "$id", "$defs", "title", "description", "default", "examples"]);
-const FORMATS: Record<string, (s: string) => boolean> = {
-  "date-time": (s) =>
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/i.test(s) && !Number.isNaN(Date.parse(s)),
-  email: (s) => /^[^\s@]+@[^\s@]+$/.test(s),
-  uri: (s) => /^[a-z][a-z0-9+.-]*:/i.test(s) && URL.canParse(s),
-};
-const typeOf = (v: unknown) =>
-  v === null ? "null" : Array.isArray(v) ? "array" : Number.isInteger(v) ? "integer" : typeof v;
-
-// The first way `v` breaks `s`, as "<path> <problem>", or undefined. Messages name paths and
-// what the schema wants, never the value, so a pasted secret can't reach the terminal.
-function check(v: unknown, s: Json, path: string): string | undefined {
-  for (const k of Object.keys(s))
-    if (!IGNORED.has(k) && !(k in KEYWORDS)) throw new Error(`The schema uses ${k}, which this validator doesn't support.`);
-  for (const [k, kw] of Object.entries(KEYWORDS)) {
-    if (!(k in s)) continue;
-    const e = kw(v, s[k], path, s);
-    if (e) return e;
-  }
-}
-
-const KEYWORDS: Record<string, (v: unknown, arg: unknown, path: string, s: Json) => string | undefined> = {
-  $ref: (v, ref, path) => {
-    const m = /^#\/\$defs\/([^/]+)$/.exec(ref as string);
-    if (!m) throw new Error(`The schema uses $ref ${ref}, which this validator doesn't support.`);
-    return check(v, SCHEMA.$defs[m[1]], path);
-  },
-  type: (v, t, path) => {
-    const want = [t].flat() as string[];
-    const got = typeOf(v);
-    return want.includes(got) || (got === "integer" && want.includes("number")) ? undefined : `${path} must be ${want.join(" or ")}`;
-  },
-  const: (v, c, path) => (v === c ? undefined : `${path} must be ${JSON.stringify(c)}`),
-  enum: (v, e, path) => ((e as unknown[]).includes(v) ? undefined : `${path} must be one of: ${(e as unknown[]).join(", ")}`),
-  pattern: (v, p, path) => (typeof v !== "string" || new RegExp(p as string, "u").test(v) ? undefined : `${path} must match ${p}`),
-  format: (v, f, path) => {
-    if (!FORMATS[f as string]) throw new Error(`The schema uses format ${f}, which this validator doesn't support.`);
-    return typeof v !== "string" || FORMATS[f as string](v) ? undefined : `${path} must be a valid ${f}`;
-  },
-  minimum: (v, m, path) => (typeof v !== "number" || v >= (m as number) ? undefined : `${path} must be at least ${m}`),
-  items: (v, items, path) => {
-    if (!Array.isArray(v)) return;
-    for (const [i, x] of v.entries()) {
-      const e = check(x, items as Json, `${path}[${i}]`);
-      if (e) return e;
-    }
-  },
-  required: (v, req, path) => {
-    if (typeOf(v) !== "object") return;
-    const missing = (req as string[]).find((k) => !Object.hasOwn(v as Json, k));
-    return missing && `${path}.${missing} is required`;
-  },
-  properties: (v, props, path) => {
-    if (typeOf(v) !== "object") return;
-    for (const [k, sub] of Object.entries(props as Record<string, Json>)) {
-      if (!Object.hasOwn(v as Json, k)) continue;
-      const e = check((v as Json)[k], sub, `${path}.${k}`);
-      if (e) return e;
-    }
-  },
-  additionalProperties: (v, allowed, path, s) => {
-    if (allowed !== false) throw new Error("The schema uses an additionalProperties schema, which this validator doesn't support.");
-    if (typeOf(v) !== "object") return;
-    const extra = Object.keys(v as Json).find((k) => !Object.hasOwn((s.properties ?? {}) as Json, k));
-    return extra && `${path}.${extra} is not allowed`;
-  },
-};
-
+// The first way `doc` breaks the schema, as "<path> <problem>", or undefined. Messages name
+// paths and what the schema wants, never the value, so a pasted secret can't reach the terminal.
 export function validateInventory(doc: unknown): string | undefined {
-  return check(doc, SCHEMA, "inventory");
+  const e = validate(doc);
+  return e ? describeSchemaError(e) : undefined;
 }
 
 export function parseInventory(text: string): Inventory {
