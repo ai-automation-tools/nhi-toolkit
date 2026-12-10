@@ -1,5 +1,6 @@
 # Publish the suite's Cronsole catalog, every tools/<tool>/registry/ merged into one, to the suite
 # homepage host, https://nhi-toolkit.ai-automation-tools.dev/registry/, on the merge that changes any of them.
+# The hub's source catalog, packages/hub/registry/connectors.json, goes beside it for the sources grid.
 #
 # The homepage is the private ai-automation-tools/nhi-toolkit-site repo, served by GitHub Pages (which sends
 # Access-Control-Allow-Origin: *, as the Cronsole gallery needs). Each tool builds its own catalog next to
@@ -14,6 +15,7 @@ on:
     branches: [main]
     paths:
       - 'tools/*/registry/**'
+      - 'packages/hub/registry/**'
       - '.github/workflows/publish-registry.yml'
   workflow_dispatch:
 
@@ -121,6 +123,13 @@ jobs:
           writeFileSync("target/registry/index.json", `${JSON.stringify(out, null, 2)}\n`);
           EOF
 
+      # The sources grid. Its test in packages/hub fails CI when it's stale, so main's copy is current.
+      - name: Add the hub's source catalog
+        run: |
+          set -euo pipefail
+          node -e 'const c = JSON.parse(require("fs").readFileSync("source/packages/hub/registry/connectors.json", "utf8")); if (!c.connectors?.length) throw new Error("empty source catalog")'
+          cp source/packages/hub/registry/connectors.json target/registry/connectors.json
+
       - name: Commit and push if changed
         working-directory: target
         run: |
@@ -132,6 +141,6 @@ jobs:
             echo 'The site already serves this catalog: nothing to publish.'
             exit 0
           fi
-          git commit -q -m "Publish the Cronsole catalog (nhi-toolkit@${GITHUB_SHA:0:7})"
+          git commit -q -m "Publish the Cronsole and source catalogs (nhi-toolkit@${GITHUB_SHA:0:7})"
           git push -q origin HEAD:main
           echo "Published. GitHub Pages rebuilds shortly: https://$(cat CNAME)/registry/index.json"
