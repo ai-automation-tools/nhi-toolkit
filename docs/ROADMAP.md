@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/now-hub_phase_3:_live,_and_the_first_link-F59E0B?style=for-the-badge" alt="Now: hub phase 3, live, and the first link">
+  <img src="https://img.shields.io/badge/now-hub_phase_4:_breadth-F59E0B?style=for-the-badge" alt="Now: hub phase 4, breadth">
   <img src="https://img.shields.io/badge/stage-public_since_2026--11--03-2ea44f?style=for-the-badge" alt="Stage: public since 2026-11-03">
   <a href="README.md"><img src="https://img.shields.io/badge/↩-docs_home-6B7280?style=for-the-badge" alt="Back to docs"></a>
 </p>
@@ -26,9 +26,11 @@ marks one only the owner can do.
 > [!NOTE]
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
 > suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
-> and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, CSV and SCIM exports into
-> snapshots, diffs them, and serves them over a read-only MCP server. Next: live pulls and the
-> first cross-source link (Hub Phase 3).
+> and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, One Identity Safeguard,
+> CSV and SCIM exports into snapshots, pulls Entra ID and Safeguard live (read-only, credentials by
+> reference), links records across sources by exact keys, takes owners by precedence, diffs, and
+> serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; neither live
+> connector has yet run against a real tenant. Next: breadth (Hub Phase 4).
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -82,19 +84,19 @@ Done when an agent can answer "which NHIs have no owner?" over MCP from fictiona
 - [x] `csv` connector, file mode: a column-mapped CSV for any system without an API, with fictional fixtures and a planted problem — done 2026-12-10: `packages/core/src/sources/csv.ts` (mapper and an RFC 4180 parser, no dependency), `csv-map.json` names the columns; fixture `packages/core/tests/fixtures/csv/` plants `svc-invoice-export` (no owner, unused admin right), which Scope Drift Trimmer flags critical after `nhi sync csv:…` (tested)
 - [x] `scim` connector, file mode: SCIM 2.0 `/Users` (and `/Groups`) pages with a filter or attribute mapping that says which records are NHIs; an IdentityIQ mapping fixture (`userType` RPA/Bots or Service, `administrator` as owner), paging by `startIndex`/`count` — done 2026-12-10: `packages/core/src/sources/scim.ts`, `scim-map.json` picks NHIs by an attribute and maps each value to a kind, and names the owner attribute (schema-URN qualified, case-insensitive); group membership becomes grants; fictional IdentityIQ-style fixture in `packages/core/tests/fixtures/scim/` (`userType` RPA/Bots or Service, `administrator` as owner; the extension URN is to be checked against a real server's `/Schemas`). A page missing (fewer read than `totalResults`) makes the sync partial through the new optional `Mapper.missing`, so `nhi diff` reports no removals (tested)
 
-### 🔌 Hub Phase 3: Live, and the first link
+### 🔌 Hub Phase 3: Live, and the first link (done 2026-12-10)
 
 Done when the planted `svc-invoice-export` problem shows on the hub demo's first load. Every
 connector item meets ADR-002's definition of done.
 
-- [ ] `packages/hub/src/http.ts` and `secrets.ts`: GET only plus each connector's `readPosts`, `denyPaths`, host allowlist, deadline, retry on 429/503 with `Retry-After` and jitter, auth headers stripped from errors; `env:` and `cmd:` secret references resolved at call time. The contract test runs every connector against a recording fake and fails on any other call or field
-- [ ] Entra ID connector, live and file: `servicePrincipals`, `applications` (credential metadata, never `secretText`), federated credentials, Agent ID (`microsoft.graph.agentIdentity`); sign-in activity graded `per-identity`
-- [ ] One Identity Safeguard connector, file then live: `AssetAccounts`, `Assets`, API key metadata, `A2ARegistrations` and `RetrievableAccounts` **always with a `fields=` allowlist** (it returns the live `ApiKey` otherwise); Auditor role; usage `proxy`. Public vendor docs and fictional fixtures only
-- [ ] Correlation keys and links in core's mappers (`sid:`, `dn:`, `upn:`, `pam:`, `appid:`, `email:`; `same-as`, `vaulted-by`, `governed-by`, `used-by`), exact keys only
-- [ ] Ownership precedence (IGA, PAM, directory or sponsor, tags), configurable, recorded in provenance; disagreements become `owner-conflict` findings
-- [ ] `tools/unvaulted-privileged`: a privileged NHI in a directory with no `vaulted-by` link to any PAM (OWASP NHI7)
-- [ ] `tools/orphan-owner`: no owner, an unreachable owner (their human account disabled in IGA), an owner conflict (OWASP NHI1)
-- [ ] Hub demo at `nhi-toolkit-demo.ai-automation-tools.dev/hub/`: a fictional estate in three sources with one problem only correlation finds, shown on first load: `svc-invoice-export` is privileged in Entra, vaulted nowhere and owned by a leaver in IGA
+- [x] `packages/hub/src/http.ts` and `secrets.ts`: GET only plus each connector's `readPosts`, `denyPaths`, host allowlist, deadline, retry on 429/503 with `Retry-After` and jitter, auth headers stripped from errors; `env:` and `cmd:` secret references resolved at call time. The contract test runs every connector against a recording fake and fails on any other call or field — done 2026-12-10: `packages/hub/src/{http,secrets,live}.ts`, the fake in `tests/recording.ts` (every live connector's test uses it), config in `$NHI_HOME/config.json` with literal credentials refused; `nhi mcp` now starts from `src/serve.ts` and the snapshot writer is `src/write.ts`, so the MCP process loads neither (a test walks its import graph)
+- [x] Entra ID connector, live and file: `servicePrincipals`, `applications` (credential metadata, never `secretText`), federated credentials, Agent ID (`microsoft.graph.agentIdentity`); sign-in activity graded `per-identity` — done 2026-12-10: core's `sources/entra.ts` reads applications (their secrets and certificates join the service principal's credentials, ids and dates only; `hint` is never copied), federated credentials (no secret, so metadata only) and agent identities (kind `ai-agent`); live pull in `packages/hub/src/entra-live.ts` (client credentials or an `accessToken` reference; `Application.Read.All`, plus `AuditLog.Read.All` and `AgentIdentity.Read.All`, each skipped with a note when refused). Contract test `tests/entra-live.test.ts` over fictional Graph pages. Doc-built from Microsoft Learn (links in the mapper); not yet run against a tenant
+- [x] One Identity Safeguard connector, file then live: `AssetAccounts`, `Assets`, API key metadata, `A2ARegistrations` and `RetrievableAccounts` **always with a `fields=` allowlist** (it returns the live `ApiKey` otherwise); Auditor role; usage `proxy`. Public vendor docs and fictional fixtures only — done 2026-12-10: core's `sources/safeguard.ts` (vaulted accounts with `pam:`, `dn:`, `sid:` keys; A2A registrations as workloads whose grants are the accounts they retrieve, each account `used-by` them; a page holding an `ApiKey` is refused) and `packages/hub/src/safeguard-live.ts` (`fields=` on every GET, `page`/`limit` paging, a token reference or the rSTS login; the A2A service, `ApiKey`, password, key and check-out paths denied). Built from One Identity's public `safeguard-ps` source. Graded usage `none`, not `proxy`: nothing read records a check-out (that needs the access-request history, a later item). `Assets` isn't fetched; the account pages carry the asset's id and name. Not yet run against an appliance
+- [x] Correlation keys and links in core's mappers (`sid:`, `dn:`, `upn:`, `pam:`, `appid:`, `email:`; `same-as`, `vaulted-by`, `governed-by`, `used-by`), exact keys only — done 2026-12-10: `packages/core/src/correlate.ts` (`correlationKey` normalises, `linkIdentities` links records from different sources that share a key: `vaulted-by` a PAM record, `governed-by` an IGA record, else `same-as`); Entra gives `appid:`, Safeguard `pam:`/`dn:`/`sid:` and `used-by`, SCIM `email:` plus any attribute its map names under `keys`. The hub's current view links, never merges. Scope Drift Trimmer's own import drops the v0.2 fields and stays v0.1
+- [x] Ownership precedence (IGA, PAM, directory or sponsor, tags), configurable, recorded in provenance; disagreements become `owner-conflict` findings — done 2026-12-10: `packages/core/src/ownership.ts` (`resolveOwners`: each linked group takes the owner of its highest-precedence source, recorded in `provenance`; groups naming different people are returned as conflicts). The hub view applies it, `ownership` in `$NHI_HOME/config.json` sets the order (`iga`, `pam`, `directory`; tags and sponsors count as the directory's own owner), and conflicts ride in `x.nhi-hub.ownerConflicts` for `tools/orphan-owner` to report
+- [x] `tools/unvaulted-privileged`: a privileged NHI in a directory with no `vaulted-by` link to any PAM (OWASP NHI7) — done 2026-12-10: engine, CLI `nhi-unvaulted`, tests over core's Entra and Safeguard fixtures; reports nothing (with a note) when the inventory has no PAM source; `nhi mcp` runs it
+- [x] `tools/orphan-owner`: no owner, an unreachable owner (their human account disabled in IGA), an owner conflict (OWASP NHI1) — done 2026-12-10: engine, CLI `nhi-orphans`, tests; an unreachable owner is v0.2's new optional `owner.active: false`, which the SCIM mapper sets from the owner's own record (with their email); linked records are reported once; `nhi mcp` runs it. Neither new analyzer has a site demo yet: the hub demo below shows both
+- [x] Hub demo at `nhi-toolkit-demo.ai-automation-tools.dev/hub/`: a fictional estate in three sources with one problem only correlation finds, shown on first load: `svc-invoice-export` is privileged in Entra, vaulted nowhere and owned by a leaver in IGA — done 2026-12-10: `packages/hub/demo/` (`npm run build:demo`) syncs core's Entra and Safeguard fixtures and a fictional IGA (SCIM) through the hub's own sync, link, owner and analyzer code into a static page; `tests/demo.test.ts` pins the planted problem; the Pages workflow publishes it at `/hub/`
 
 ### 🌐 Hub Phase 4: Breadth (one a week)
 

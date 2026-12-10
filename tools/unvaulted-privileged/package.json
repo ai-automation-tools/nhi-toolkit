@@ -1,0 +1,33 @@
+{
+  "name": "unvaulted-privileged",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Finds privileged non-human identities whose secret no PAM vault holds, across the sources an NHI Toolkit inventory links. Offline; drafts the fix for a human.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Mike Schecht",
+  "bin": {
+    "nhi-unvaulted": "dist/cli.js"
+  },
+  "exports": {
+    "./engine": "./src/engine.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test",
+    "lint": "eslint . && tsc --noEmit"
+  },
+  "dependencies": {
+    "@nhi-toolkit/core": "*"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.15.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0"
+  }
+}

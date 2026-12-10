@@ -1,0 +1,20 @@
+[
+  {
+    "Id": 7,
+    "AppName": "report-builder",
+    "Description": "nightly finance reports",
+    "Disabled": false,
+    "CertificateUserId": 31,
+    "CertificateUser": "report-builder-cert",
+    "CertificateUserThumbprint": "0F1E2D3C4B5A69788796A5B4C3D2E1F00F1E2D3C"
+  },
+  {
+    "Id": 8,
+    "AppName": "old-ftp-sync",
+    "Description": "",
+    "Disabled": false,
+    "CertificateUserId": 32,
+    "CertificateUser": "ftp-sync-cert",
+    "CertificateUserThumbprint": "AA11BB22CC33DD44EE55FF660011223344556677"
+  }
+]

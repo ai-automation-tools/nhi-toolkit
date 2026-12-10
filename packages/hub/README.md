@@ -43,6 +43,35 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   membership becomes grants (SCIM keeps no use record). If the pages hold fewer users or groups
   than `totalResults`, the sync is stored as partial (`Partial: …`), and `nhi diff` won't report
   removals from it. Example: [`packages/core/tests/fixtures/scim/`](../core/tests/fixtures/scim/).
+- **Live pulls** (connectors that have one) take the instance's settings from
+  `$NHI_HOME/config.json`, e.g.
+  `{"instances": {"entra:contoso": {"tenantId": "…", "clientId": "…", "clientSecret": "env:NHI_ENTRA_SECRET"}}}`,
+  and run as `nhi sync entra:contoso` with no `--from`. A credential is always a reference:
+  `env:NAME` or `cmd:<command>` (a vault CLI; it runs in your shell), resolved at call time and
+  never written anywhere; a config holding a value is refused. Every call goes through one
+  read-only client (`src/http.ts`): GET, plus the token POSTs a connector lists; https to the
+  instance's hosts only; never a credential-retrieval path; a 30 s deadline; 429 and 503 retried
+  (Retry-After, jittered backoff, 5 tries); errors carry no header. `nhi mcp` never loads any of it.
+- **Live connectors:** `entra` (Microsoft Graph). Config: `tenantId`, then `clientId` and
+  `clientSecret` (a reference) for an app registration, or `accessToken` (a reference, e.g.
+  `cmd:az account get-access-token --resource https://graph.microsoft.com --query accessToken -o tsv`).
+  Least privilege: `Application.Read.All` (application permission); `AuditLog.Read.All` adds the
+  sign-in report (needs Entra ID P1 or P2) and `AgentIdentity.Read.All` adds Entra Agent ID. Without
+  either of the last two the sync goes on and prints a `Note:` naming what it skipped. Built from
+  Microsoft's public docs and fictional pages; not yet run against a tenant.
+- **`safeguard`** (One Identity Safeguard for Privileged Passwords, web API v4). Config: `appliance`,
+  then `accessToken` (a reference to a command that prints a Safeguard user token, e.g. a
+  certificate login through safeguard-ps's `Connect-Safeguard … -NoSessionVariable`), or
+  `username` and `password` (the rSTS resource-owner grant, off by default on an appliance).
+  The Auditor role is enough. Every read names its fields, so a RetrievableAccounts page can't
+  carry an `ApiKey`; one that does stops the sync. A self-signed appliance certificate needs
+  `NODE_EXTRA_CA_CERTS`. Built from One Identity's public `safeguard-ps` source; not yet run
+  against an appliance.
+- **Linked, not merged:** the current view links records from different sources that share an
+  exact key (`vaulted-by` a PAM record, `governed-by` an IGA record, else `same-as`) and gives each
+  linked group one owner, by precedence: the IGA's, then the PAM's, then the directory's own.
+  `"ownership": ["directory", "iga"]` in `$NHI_HOME/config.json` changes the order. Where sources
+  name different people, the view keeps an owner conflict for the analyzers.
 - **A sync writes nothing** when a page isn't the connector's, a value looks like a raw secret, or
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.
@@ -59,4 +88,5 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
 
 Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/diff.ts` (two snapshots compared), `src/mcp.ts` (the MCP server), `src/store.ts` (the
 snapshot folder), `src/view.ts` (the current view), `src/connectors.ts` (connector ids and their
-usage grade). Tests run with outbound connections blocked.
+usage grade), `src/live.ts`, `src/http.ts` and `src/secrets.ts` (live pulls), `src/write.ts` (the
+snapshot writer) and `src/serve.ts` (the `nhi mcp` entry, kept apart from all of those). Tests run with outbound connections blocked.

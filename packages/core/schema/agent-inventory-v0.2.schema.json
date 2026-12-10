@@ -136,6 +136,10 @@
             },
             "verifiedAt": {
               "$ref": "#/$defs/timestamp"
+            },
+            "active": {
+              "description": "v0.2: false when the source says the owner's own account is disabled, e.g. a leaver in the IGA. An identity whose owner is inactive is orphaned.",
+              "type": "boolean"
             }
           }
         },

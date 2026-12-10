@@ -6,12 +6,14 @@ import { parseArgs } from "node:util";
 import { clean, InventoryError, type InputFile } from "@nhi-toolkit/core";
 import { CONNECTORS } from "./connectors.ts";
 import { diffSnapshots, formatDiff } from "./diff.ts";
-import { nhiHome, parseInstance, readSnapshot, snapshots, writeSnapshot } from "./store.ts";
+import { nhiHome, readSnapshot, snapshots } from "./store.ts";
+import { writeSnapshot } from "./write.ts";
+import { loadInstanceConfig, pullSnapshot, type LiveDeps } from "./live.ts";
 import { buildSnapshot } from "./sync.ts";
 import { VERSION } from "./version.ts";
 import { currentView, filterIdentities, ownerState, type Filter, type OwnerState } from "./view.ts";
 
-const USAGE = `Usage: nhi sync <connector>:<name> --from <folder>
+const USAGE = `Usage: nhi sync <connector>:<name> [--from <folder>]
        nhi list [--orphans] [--kind <k>] [--platform <p>] [--status <s>] [--owner none|unknown|known] [--json]
        nhi show <identity id>
        nhi export [--out <file>]
@@ -19,8 +21,10 @@ const USAGE = `Usage: nhi sync <connector>:<name> --from <folder>
        nhi mcp [--instance <connector>:<name>]...
        nhi --version
 
-  sync    reads a source's exported pages from a folder and stores a snapshot under
-          $NHI_HOME (default ~/.nhi). Connectors: ${Object.keys(CONNECTORS).join(", ")}.
+  sync    reads a source's exported pages from a folder (--from), or pulls them live, read-only,
+          with the instance's settings in $NHI_HOME/config.json; stores a snapshot under
+          $NHI_HOME (default ~/.nhi). Connectors: ${Object.keys(CONNECTORS).join(", ")}
+          (live: ${Object.values(CONNECTORS).filter((c) => c.live).map((c) => c.id).join(", ") || "none yet"}).
   list    the newest snapshot of every source, one identity a line. --orphans: no owner
           recorded, or none on record.
   show    one identity with its grants, credentials, links and source, as JSON.
@@ -42,7 +46,7 @@ const readFolder = (dir: string): InputFile[] =>
     .sort()
     .map((name) => ({ name, content: readFileSync(join(dir, name), "utf8") }));
 
-export function main(argv: string[], now = new Date(), env = process.env): number {
+export function main(argv: string[], now = new Date(), env = process.env, deps: LiveDeps = {}): number | Promise<number> {
   let args;
   try {
     args = parseArgs({
@@ -73,10 +77,7 @@ export function main(argv: string[], now = new Date(), env = process.env): numbe
     switch (cmd) {
       case "sync": {
         if (rest.length !== 1) break;
-        if (!o.from) {
-          console.error("nhi: live sync isn't built yet; export the pages and pass --from <folder>");
-          return 2;
-        }
+        if (!o.from) return syncLive(home, rest[0], now, { env, ...deps });
         const doc = buildSnapshot(rest[0], readFolder(o.from), now);
         const path = writeSnapshot(home, rest[0], doc);
         const c = doc.syncs![0].counts!;
@@ -145,19 +146,22 @@ export function main(argv: string[], now = new Date(), env = process.env): numbe
   return 2;
 }
 
-/** `nhi mcp`: runs until stdin closes. Nothing but protocol may reach stdout. */
-export async function serveMcp(argv: string[], env = process.env): Promise<number> {
-  let values;
+/** `nhi sync <instance>` with no --from: a live pull, written only when the whole snapshot is good. */
+async function syncLive(home: string, instance: string, now: Date, deps: LiveDeps): Promise<number> {
   try {
-    ({ values } = parseArgs({ args: argv, options: { instance: { type: "string", multiple: true }, help: { type: "boolean", short: "h" } } }));
-    for (const i of values.instance ?? []) parseInstance(i);
+    const { doc, calls, warnings } = await pullSnapshot(instance, loadInstanceConfig(home, instance), now, deps);
+    const path = writeSnapshot(home, instance, doc);
+    const c = doc.syncs![0].counts!;
+    console.log(`${instance}: ${c.identities} identities, ${c.grants} grants, ${c.credentials} credentials (live, ${calls} reads)`);
+    if (!doc.syncs![0].complete) console.log(`Partial: ${clean(doc.syncs![0].error)}`);
+    for (const w of warnings) console.log(`Note: ${clean(w)}`);
+    console.log(`Wrote ${path}`);
+    return 0;
   } catch (e) {
-    console.error(`nhi: ${(e as Error).message}\n\n${USAGE}`);
-    return 2;
+    if (e instanceof InventoryError) {
+      console.error(`nhi: ${clean(e.message)}`);
+      return 2;
+    }
+    throw e;
   }
-  if (values.help) return (console.error(USAGE), 0);
-  console.log = console.error;
-  const [{ createServer }, { StdioServerTransport }] = await Promise.all([import("./mcp.ts"), import("@modelcontextprotocol/server/stdio")]);
-  await createServer({ home: nhiHome(env), allow: values.instance }).connect(new StdioServerTransport());
-  return 0;
 }

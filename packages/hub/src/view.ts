@@ -1,6 +1,13 @@
 // The current view: the newest snapshot of every instance, as one inventory. Records are linked
-// across sources, never merged (ADR-002), so this is a concatenation.
-import { formatSchemaError, InventoryError, validateInventory, type Identity, type Inventory, type SourceNotes } from "@nhi-toolkit/core";
+// across sources, never merged (ADR-002): a concatenation, plus links between records that share
+// an exact correlation key, with each linked group's owner taken by precedence (config.json's
+// `ownership`, default IGA, PAM, directory). Owner conflicts ride along in x.nhi-hub.ownerConflicts.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  checkPrecedence, DEFAULT_OWNER_PRECEDENCE, formatSchemaError, InventoryError, linkIdentities, readJson, resolveOwners, validateInventory,
+  type Identity, type Inventory, type OwnerSource, type SourceNotes,
+} from "@nhi-toolkit/core";
 import { instances, readSnapshot } from "./store.ts";
 import { PRODUCER, REPO, VERSION } from "./version.ts";
 
@@ -13,17 +20,33 @@ export function currentView(home: string, now: Date, only?: readonly string[]): 
       Object.assign((notes as Record<string, object>)[k] ??= {}, v);
     }
   }
+  const owners = resolveOwners(linkIdentities(docs.flatMap((d) => d.identities)), ownerPrecedence(home));
   const doc: Inventory = {
     schemaVersion: "0.2",
     generatedAt: now.toISOString(),
     producer: { name: PRODUCER, version: VERSION, url: REPO },
-    identities: docs.flatMap((d) => d.identities),
+    identities: owners.identities,
     syncs: docs.flatMap((d) => d.syncs ?? []),
-    ...(Object.keys(notes).length ? { x: { [PRODUCER]: { notes } } } : {}),
+    ...(Object.keys(notes).length || owners.conflicts.length
+      ? { x: { [PRODUCER]: { ...(Object.keys(notes).length && { notes }), ...(owners.conflicts.length && { ownerConflicts: owners.conflicts }) } } }
+      : {}),
   };
   const err = validateInventory(doc);
   if (err) throw new InventoryError(`merged view failed schema validation: ${formatSchemaError(err)}`);
   return doc;
+}
+
+/** `ownership` in $NHI_HOME/config.json, if set: which source's owner wins. */
+export function ownerPrecedence(home: string): readonly OwnerSource[] {
+  const path = join(home, "config.json");
+  if (!existsSync(path)) return DEFAULT_OWNER_PRECEDENCE;
+  const doc = readJson({ name: "config.json", content: readFileSync(path, "utf8") }) as { ownership?: unknown } | null;
+  if (doc?.ownership === undefined) return DEFAULT_OWNER_PRECEDENCE;
+  try {
+    return checkPrecedence(doc.ownership);
+  } catch (e) {
+    throw new InventoryError(`config.json: ${(e as Error).message}`);
+  }
 }
 
 export type OwnerState = "none" | "unknown" | "known";

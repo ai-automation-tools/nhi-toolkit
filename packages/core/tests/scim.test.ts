@@ -20,7 +20,8 @@ test("NHIs only, by the mapped attribute, with owner, status, group grants and e
     ["identityiq:8a00f5", "service-account", "disabled"],
   ]);
   const [payroll, rpa, ldap] = ids;
-  assert.deepEqual(payroll.owner, { name: "Jane Doe" });
+  assert.deepEqual(payroll.owner, { name: "Jane Doe", email: "jane.doe@example.com" }, "a referenced owner gains their email");
+  assert.deepEqual(ids.find((i) => i.id === "identityiq:8a00f5")!.owner, { name: "Alex Smith", email: "alex.smith@example.com", active: false }, "an owner disabled in the IGA is a leaver");
   assert.equal(rpa.owner, null, "a mapped owner attribute left empty is none on record");
   assert.deepEqual(payroll.correlationKeys, ["email:svc-payroll-batch@example.com"]);
   assert.deepEqual(payroll.grants, [{ id: "group/g-100", resource: "identityiq:group/Finance Admins", permission: "member", usageKnown: false }]);
@@ -52,4 +53,13 @@ test("a missing or bad map is refused", () => {
   refuses(withMap({ ...map, nhi: { attribute: "userType", kinds: {} } }), /nhi needs an attribute/);
   refuses(withMap({ ...map, nhi: { ...map.nhi, kinds: { Service: "robot" } } }), /unknown kind\(s\) robot/);
   refuses(withMap({ ...map, platform: "IIQ" }), /platform must be lower-case/);
+});
+
+test("keys in the map add exact correlation keys; an unknown prefix is refused", () => {
+  const pages = files().filter((f) => f.name !== "scim-map.json");
+  const map = JSON.parse(readFileSync(new URL("scim-map.json", DIR), "utf8"));
+  const withMap = (m: object) => [...pages, { name: "scim-map.json", content: JSON.stringify(m) }];
+  const ids = scimMapper.parse(withMap({ ...map, keys: { upn: "userName" } }));
+  assert.deepEqual(ids.find((i) => i.id === "identityiq:8a00f2")!.correlationKeys, ["email:svc-payroll-batch@example.com", "upn:svc-payroll-batch"]);
+  assert.throws(() => scimMapper.parse(withMap({ ...map, keys: { arn: "userName" } })), /keys maps a prefix/);
 });

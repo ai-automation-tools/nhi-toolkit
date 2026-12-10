@@ -65,6 +65,8 @@ export interface Owner {
   email?: string;
   team?: string;
   verifiedAt?: Timestamp;
+  /** v0.2: false when the source says the owner's own account is disabled (a leaver). */
+  active?: boolean;
 }
 
 export interface Identity {

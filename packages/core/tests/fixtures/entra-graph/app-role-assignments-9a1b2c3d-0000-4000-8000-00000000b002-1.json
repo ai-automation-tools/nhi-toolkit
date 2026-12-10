@@ -1,0 +1,4 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#servicePrincipals('9a1b2c3d-0000-4000-8000-00000000b002')/appRoleAssignments",
+  "value": []
+}

@@ -4,7 +4,7 @@ import {
   exportedAt, formatSchemaError, InventoryError, isoTime, looksLikeSecret, readJson, strings, validateInventory,
   type InputFile, type Inventory,
 } from "@nhi-toolkit/core";
-import { CONNECTORS } from "./connectors.ts";
+import { CONNECTORS, type Connector } from "./connectors.ts";
 import { parseInstance } from "./store.ts";
 import { PRODUCER, REPO, VERSION } from "./version.ts";
 
@@ -17,10 +17,12 @@ export const pageDoc = (file: InputFile): unknown => (file.name.toLowerCase().en
  * and nothing is written, on a page the connector doesn't read, a secret-shaped value or an
  * invalid result.
  */
-export function buildSnapshot(instance: string, files: InputFile[], now: Date): Inventory {
+export function buildSnapshot(
+  instance: string, files: InputFile[], now: Date, mode: "file" | "live" = "file", connectors: Record<string, Connector> = CONNECTORS,
+): Inventory {
   const { connector: id } = parseInstance(instance);
-  const connector = CONNECTORS[id];
-  if (!connector) throw new InventoryError(`no connector "${id}"; the hub has: ${Object.keys(CONNECTORS).join(", ")}`);
+  const connector = connectors[id];
+  if (!connector) throw new InventoryError(`no connector "${id}"; the hub has: ${Object.keys(connectors).join(", ")}`);
   const times: string[] = [];
   const pages: InputFile[] = [];
   for (const file of files) {
@@ -50,7 +52,7 @@ export function buildSnapshot(instance: string, files: InputFile[], now: Date): 
     syncs: [{
       instance,
       connector: id,
-      mode: "file",
+      mode,
       startedAt: syncedAt,
       dataTime: recorded ? asOf.toISOString() : null,
       // A partial sync is still stored, but never reports a removal (nhi diff).

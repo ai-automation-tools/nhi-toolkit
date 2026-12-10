@@ -22,7 +22,7 @@ for (const [adapter, files] of ADAPTERS) {
   test(`adapter contract: ${adapter.name}`, () => {
     const input = files.map(fixture);
     const first = adapter.parse(input);
-    const doc = { schemaVersion: "0.1", generatedAt: "2026-11-01T00:00:00Z", producer: { name: "t", version: "0" }, identities: first };
+    const doc = { schemaVersion: "0.2", generatedAt: "2026-11-01T00:00:00Z", producer: { name: "t", version: "0" }, identities: first };
     assert.equal(validateInventory(doc), null, "schema-valid output, nothing outside the schema");
     assert.ok(first.length > 0);
     assert.deepEqual(adapter.parse(files.map(fixture)).map((i) => i.id), first.map((i) => i.id), "stable ids");

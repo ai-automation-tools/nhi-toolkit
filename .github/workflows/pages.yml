@@ -1,7 +1,8 @@
 name: Pages
 
-# Publishes every tool's static demo on each push to main: tools/<tool>/ is served at /<tool>/, and
-# site/index.html at / links to each one. Demo pages use relative paths only, so they work under a
+# Publishes every tool's static demo on each push to main: tools/<tool>/ is served at /<tool>/, the
+# hub's demo (packages/hub/demo, built by the hub's own code) at /hub/, and site/index.html at /
+# links to each one. Demo pages use relative paths only, so they work under a
 # sub-path. Scope Drift Trimmer's page gets the commit it was built from in <meta name="build">.
 on:
   push:
@@ -37,6 +38,7 @@ jobs:
         run: |
           npm run build:site -w tools/ghost-grant
           npm run build -w tools/scope-drift-trimmer
+          npm run build:demo -w packages/hub
 
       - name: Assemble the site
         run: |
@@ -45,6 +47,8 @@ jobs:
           cp site/index.html site/favicon.svg _pages/
           cp -r tools/ghost-grant/_site/site _pages/ghost-grant
           cp -r tools/scope-drift-trimmer/_site _pages/scope-drift-trimmer
+          cp -r packages/hub/_site _pages/hub
+          sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/hub/index.html
           sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/scope-drift-trimmer/index.html
           grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" _pages/scope-drift-trimmer/index.html
 

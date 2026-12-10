@@ -1,0 +1,14 @@
+[
+  {
+    "AccountId": 103,
+    "AccountName": "ftpsync",
+    "Asset": {
+      "Id": 13,
+      "Name": "ftp-01"
+    },
+    "DomainName": null,
+    "AccountType": "Local",
+    "IpRestrictions": [],
+    "AccountDisabled": true
+  }
+]

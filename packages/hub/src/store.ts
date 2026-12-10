@@ -1,12 +1,10 @@
-// Snapshots on disk: $NHI_HOME/snapshots/<connector>/<name>/<syncedAt>.json, append-only, the
-// last KEEP per instance. Folders are created owner-only (0700) and files 0600; Windows ignores
-// POSIX modes, so there the user profile's ACL is the boundary.
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// Snapshots on disk, read side: $NHI_HOME/snapshots/<connector>/<name>/<syncedAt>.json. The
+// writer is write.ts, which `nhi mcp` never loads.
+import { readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { formatSchemaError, InventoryError, readJson, validateInventory, type Inventory } from "@nhi-toolkit/core";
 
-export const KEEP = 30;
 const INSTANCE = /^([a-z0-9-]+):([A-Za-z0-9._-]+)$/;
 
 export const nhiHome = (env: NodeJS.ProcessEnv = process.env) => env.NHI_HOME || join(homedir(), ".nhi");
@@ -18,23 +16,13 @@ export function parseInstance(instance: string): { connector: string; name: stri
   return { connector: m[1], name: m[2] };
 }
 
-const dirOf = (home: string, instance: string) => {
+export const dirOf = (home: string, instance: string) => {
   const { connector, name } = parseInstance(instance);
   return join(home, "snapshots", connector, name);
 };
 
-/** Writes one snapshot and drops the oldest beyond KEEP. Returns its path. */
-export function writeSnapshot(home: string, instance: string, doc: Inventory): string {
-  const dir = dirOf(home, instance);
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const path = join(dir, `${doc.generatedAt.replace(/[:.]/g, "-")}.json`);
-  writeFileSync(path, `${JSON.stringify(doc, null, 2)}\n`, { mode: 0o600, flag: "wx" });
-  for (const old of snapshotFiles(dir).slice(0, -KEEP)) rmSync(join(dir, old));
-  return path;
-}
-
 // ISO times sort as text, so the newest snapshot is last.
-const snapshotFiles = (dir: string) => readdirSync(dir).filter((n) => n.endsWith(".json")).sort();
+export const snapshotFiles = (dir: string) => readdirSync(dir).filter((n) => n.endsWith(".json")).sort();
 
 /** Every instance that has a snapshot, sorted. */
 export function instances(home: string): string[] {

@@ -1,0 +1,24 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#servicePrincipals(id,appId,displayName,appOwnerOrganizationId,servicePrincipalType,accountEnabled,appRoles,keyCredentials,passwordCredentials,owners())",
+  "value": [
+    {
+      "id": "9a1b2c3d-0000-4000-8000-00000000b003",
+      "appId": "5e5e0000-0000-4000-8000-0000000000e3",
+      "displayName": "reports-reader",
+      "appOwnerOrganizationId": "0f0e0d0c-0000-4000-8000-00000000c0de",
+      "servicePrincipalType": "Application",
+      "accountEnabled": true,
+      "appRoles": [],
+      "keyCredentials": [],
+      "passwordCredentials": [],
+      "owners": [
+        {
+          "@odata.type": "#microsoft.graph.user",
+          "id": "u-1",
+          "displayName": "Finance Ops",
+          "mail": "finance-ops@example.com"
+        }
+      ]
+    }
+  ]
+}

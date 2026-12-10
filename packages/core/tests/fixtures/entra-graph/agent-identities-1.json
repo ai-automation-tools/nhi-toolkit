@@ -1,0 +1,13 @@
+{
+  "@odata.context": "https://graph.microsoft.com/beta/$metadata#servicePrincipals/microsoft.graph.agentIdentity(id,appId,displayName,accountEnabled,appOwnerOrganizationId,agentIdentityBlueprintId)",
+  "value": [
+    {
+      "id": "9a1b2c3d-0000-4000-8000-00000000b002",
+      "appId": "5e5e0000-0000-4000-8000-0000000000e2",
+      "displayName": "build-agent",
+      "accountEnabled": true,
+      "appOwnerOrganizationId": "0f0e0d0c-0000-4000-8000-00000000c0de",
+      "agentIdentityBlueprintId": "b1b1b1b1-0000-4000-8000-000000000001"
+    }
+  ]
+}

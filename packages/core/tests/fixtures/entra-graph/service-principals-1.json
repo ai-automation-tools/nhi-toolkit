@@ -1,0 +1,39 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#servicePrincipals(id,appId,displayName,appOwnerOrganizationId,servicePrincipalType,accountEnabled,appRoles,keyCredentials,passwordCredentials,owners())",
+  "@odata.nextLink": "https://graph.microsoft.com/v1.0/servicePrincipals?$skiptoken=FAKEPAGE2",
+  "value": [
+    {
+      "id": "9a1b2c3d-0000-4000-8000-00000000a001",
+      "appId": "00000003-0000-0000-c000-000000000000",
+      "displayName": "Microsoft Graph",
+      "appOwnerOrganizationId": "f8cdef31-a31e-4b4a-93e4-5f571e91255a",
+      "servicePrincipalType": "Application",
+      "accountEnabled": true,
+      "appRoles": [
+        {
+          "id": "19dbc75e-c2e2-444c-a770-ec69d8559fc7",
+          "value": "Directory.ReadWrite.All"
+        },
+        {
+          "id": "df021288-bdef-4463-88db-98f22de89214",
+          "value": "User.Read.All"
+        }
+      ],
+      "keyCredentials": [],
+      "passwordCredentials": [],
+      "owners": []
+    },
+    {
+      "id": "9a1b2c3d-0000-4000-8000-00000000b001",
+      "appId": "5e5e0000-0000-4000-8000-0000000000e1",
+      "displayName": "svc-invoice-export",
+      "appOwnerOrganizationId": "0f0e0d0c-0000-4000-8000-00000000c0de",
+      "servicePrincipalType": "Application",
+      "accountEnabled": true,
+      "appRoles": [],
+      "keyCredentials": [],
+      "passwordCredentials": [],
+      "owners": []
+    }
+  ]
+}

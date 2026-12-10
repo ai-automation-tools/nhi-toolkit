@@ -1,0 +1,139 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+  ],
+  "totalResults": 6,
+  "startIndex": 1,
+  "itemsPerPage": 6,
+  "Resources": [
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User"
+      ],
+      "id": "u-100",
+      "userName": "pleaver",
+      "displayName": "Pat Leaver",
+      "userType": "Employee",
+      "active": false,
+      "meta": {
+        "resourceType": "User",
+        "created": "2021-03-01T09:00:00Z"
+      },
+      "emails": [
+        {
+          "value": "pat.leaver@example.com",
+          "type": "work",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User"
+      ],
+      "id": "u-101",
+      "userName": "dlee",
+      "displayName": "Dana Lee",
+      "userType": "Employee",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2021-03-01T09:00:00Z"
+      },
+      "emails": [
+        {
+          "value": "dana.lee@example.com",
+          "type": "work",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User"
+      ],
+      "id": "u-102",
+      "userName": "rops",
+      "displayName": "Robin Ops",
+      "userType": "Employee",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2021-03-01T09:00:00Z"
+      },
+      "emails": [
+        {
+          "value": "robin.ops@example.com",
+          "type": "work",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:example:scim:schemas:nhi:1.0:User"
+      ],
+      "id": "n-200",
+      "userName": "svc-invoice-export",
+      "displayName": "svc-invoice-export",
+      "userType": "Service",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2024-03-01T09:00:00Z"
+      },
+      "urn:example:scim:schemas:nhi:1.0:User": {
+        "owner": {
+          "value": "u-100",
+          "displayName": "Pat Leaver"
+        },
+        "applicationId": "5e5e0000-0000-4000-8000-0000000000e1"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:example:scim:schemas:nhi:1.0:User"
+      ],
+      "id": "n-201",
+      "userName": "reports-reader",
+      "displayName": "reports-reader",
+      "userType": "Service",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2024-03-01T09:00:00Z"
+      },
+      "urn:example:scim:schemas:nhi:1.0:User": {
+        "owner": {
+          "value": "u-101",
+          "displayName": "Dana Lee"
+        },
+        "applicationId": "5e5e0000-0000-4000-8000-0000000000e3"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:example:scim:schemas:nhi:1.0:User"
+      ],
+      "id": "n-202",
+      "userName": "svc-sql",
+      "displayName": "svc-sql",
+      "userType": "Service",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2024-03-01T09:00:00Z"
+      },
+      "urn:example:scim:schemas:nhi:1.0:User": {
+        "owner": {
+          "value": "u-102",
+          "displayName": "Robin Ops"
+        },
+        "objectSid": "S-1-5-21-1000-2000-3000-1105"
+      }
+    }
+  ]
+}

@@ -15,12 +15,15 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "node --import ./tests/block-network.mjs --test",
-    "lint": "eslint . && tsc --noEmit"
+    "lint": "eslint . && tsc --noEmit",
+    "build:demo": "node demo/build.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",
     "@nhi-toolkit/core": "*",
+    "orphan-owner": "*",
     "scope-drift-trimmer": "*",
+    "unvaulted-privileged": "*",
     "zod": "^4.2.0"
   },
   "devDependencies": {
