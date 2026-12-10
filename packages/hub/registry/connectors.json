@@ -1,0 +1,113 @@
+{
+  "catalogVersion": "1",
+  "connectors": [
+    {
+      "id": "aws",
+      "name": "AWS IAM",
+      "category": "cloud",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "per-grant",
+      "verified": false
+    },
+    {
+      "id": "csv",
+      "name": "CSV export",
+      "category": "file",
+      "modes": [
+        "file"
+      ],
+      "usage": "none",
+      "verified": false
+    },
+    {
+      "id": "cyberark",
+      "name": "CyberArk Privilege Cloud",
+      "category": "pam",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "none",
+      "verified": false
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "category": "devops",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "per-grant",
+      "verified": false
+    },
+    {
+      "id": "gcp",
+      "name": "Google Cloud",
+      "category": "cloud",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "per-identity",
+      "verified": false
+    },
+    {
+      "id": "entra",
+      "name": "Microsoft Entra ID",
+      "category": "directory",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "per-identity",
+      "verified": false
+    },
+    {
+      "id": "okta",
+      "name": "Okta",
+      "category": "directory",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "per-grant",
+      "verified": false
+    },
+    {
+      "id": "safeguard",
+      "name": "One Identity Safeguard",
+      "category": "pam",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "none",
+      "verified": false
+    },
+    {
+      "id": "sailpoint",
+      "name": "SailPoint Identity Security Cloud",
+      "category": "iga",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "none",
+      "verified": false
+    },
+    {
+      "id": "scim",
+      "name": "SCIM 2.0",
+      "category": "iga",
+      "modes": [
+        "file"
+      ],
+      "usage": "none",
+      "verified": false
+    }
+  ]
+}
