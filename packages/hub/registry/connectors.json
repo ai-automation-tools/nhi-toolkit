@@ -163,6 +163,17 @@
       ],
       "usage": "none",
       "verified": false
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "category": "devops",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "none",
+      "verified": false
     }
   ]
 }

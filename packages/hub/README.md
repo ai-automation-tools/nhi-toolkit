@@ -8,7 +8,7 @@ passed by reference, and records of the same account in different sources are li
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, delinea, sailpoint, vault, kubernetes, scim, github, google-workspace, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, delinea, sailpoint, vault, kubernetes, scim, github, google-workspace, slack, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -120,6 +120,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   accounts and those ISC recommends as machine or agent (tagged `unclassified`), then their
   entitlements and owners. Password, token and OAuth-client paths are
   refused. Built from SailPoint's public OpenAPI specs; not yet run against a tenant.
+- **`slack`** (one workspace). Config: `token` by reference, an admin's user token with `users:read`
+  and, for the install log, `admin`. Reads bot users from `users.list` (people are dropped unread)
+  and the app install log from `team.integrationLogs`. Each app is one identity: its latest granted
+  scopes graded from their names, who installed it (the owner), when, and whether it was since
+  removed. Slack accepts GET for write methods too, so only those two methods may be called. A
+  missing scope or a free plan skips the log with a note. No last use: Slack keeps none for app or
+  bot tokens. An Enterprise org's app list and audit log aren't read. Built from Slack's Web API
+  reference; not yet run against a workspace.
 - **`vault`** (HashiCorp Vault). Config: `address` (`https://<host>[:port]`) and `token` by
   reference; optional `namespace` and `approleMounts` (else read from `sys/auth`). Reads identity
   entities whose every alias is a machine login (AppRole, Kubernetes, JWT, cert, a cloud), and every
