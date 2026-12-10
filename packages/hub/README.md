@@ -75,6 +75,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   to inventory, never Use or Retrieve accounts. Secret, check-out and rotation paths are refused,
   and a list page holding a secret value stops the sync. Built from CyberArk's public API docs
   and `ark-sdk-python`; not yet run against a tenant.
+- **`sailpoint`** (SailPoint Identity Security Cloud, v2025 API). Config: `tenant` (the name
+  before `.api.identitynow.com`), then `clientId` and `clientSecret` (a personal access token;
+  the secret by reference) or `accessToken` (a reference to a command that prints a token). The
+  token needs `idn:accounts:read`, and `idn:identity:read` for owner status (without it the sync
+  goes on with a `Note:`); its user needs ORG_ADMIN, SOURCE_ADMIN, SOURCE_SUBADMIN or HELPDESK.
+  Reads every account (the list can't be filtered on `isMachine`) and keeps only machine
+  accounts, then their entitlements and owners. Password, token and OAuth-client paths are
+  refused. Built from SailPoint's public OpenAPI specs; not yet run against a tenant.
 - **`okta`** (Okta management API). Config: `domain` (e.g. `acme.okta.com`), then `accessToken`
   (a reference to a command that prints an OAuth access token from a service app granted
   `okta.clients.read`, `okta.appGrants.read`, `okta.logs.read` and `okta.apiTokens.read`) or

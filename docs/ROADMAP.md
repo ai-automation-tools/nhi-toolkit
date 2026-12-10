@@ -27,10 +27,10 @@ marks one only the owner can do.
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
 > suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
 > and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, One Identity Safeguard,
-> CyberArk Privilege Cloud, CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta, AWS and CyberArk live (read-only, credentials by
+> CyberArk Privilege Cloud, SailPoint ISC, CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta, AWS, CyberArk and SailPoint ISC live (read-only, credentials by
 > reference), links records across sources by exact keys, takes owners by precedence, diffs, and
-> serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta, AWS and
-> CyberArk pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: SailPoint ISC.
+> serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta, AWS,
+> CyberArk and SailPoint ISC pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: GCP.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -108,7 +108,9 @@ File mode first for every connector; each meets ADR-002's definition of done.
 - [ ] AWS IAM users that are NHIs, and their access keys (`ListAccessKeys`, `GetAccessKeyLastUsed`): first a rule for which users count (no console password, a naming or tag convention the owner sets), since a user can be a person
 - [x] CyberArk Privilege Cloud connector: `Accounts` per Safe and discovered accounts (the free "unvaulted" signal); handle both `lastModifiedTime` and `lastModifiedDateTime`; usage `proxy`. *Done 2026-12-10, vaulted accounts only: each Accounts list entry is a privileged account with a `pam:<address>/<userName>` key, its Safe as a tag, and whether the CPM manages its secret; one list across all Safes the service user can see (List accounts is enough). Usage is `none`: the list records no check-out. `secretManagement.lastModifiedTime` is when the management settings changed, not a rotation, so it isn't read. Discovered accounts moved to the next item.*
 - [ ] CyberArk discovered accounts (the "unvaulted" signal): CyberArk has moved discovery to its new Discovery service and its reference to the Identity Protection docs, which couldn't be read on 2026-12-10; the Gen 2 `DiscoveredAccounts` shape is known only from community code. Build once the vendor's reference can be read, reading `lastModifiedDateTime` there
-- [ ] SailPoint ISC connector: `/accounts/v1` with `isMachine`; machine-identity endpoints only when present
+- [x] SailPoint ISC connector: `/accounts/v1` with `isMachine`; machine-identity endpoints only when present. *Done 2026-12-10, on the v2025 API (`/v2025/accounts`; there is no `/accounts/v1`): accounts with `isMachine: true` become service accounts owned by their `ownerIdentity`, a TERMINATED, DEACTIVATED or DISABLED owner is a leaver (`idn:identity:read`, skipped with a note without it), each entitlement is a grant (`admin` when ISC marks it privileged), and a DN, SID or UPN the source aggregates is a key, so the directory record is `governed-by` the ISC account. The list can't be filtered on `isMachine`, so the pull reads every account and drops the people before a page is kept. Usage `none`: account usage insights need `idn:identity-history:manage`, a manage scope.*
+- [ ] SailPoint ISC machine identities and machine accounts (`/v2025/machine-identities`, `/v2025/machine-accounts`): both are experimental (`X-SailPoint-Experimental`); add once they leave experimental, or behind a config switch if an owner asks
+- [ ] SailPoint ISC accounts ISC recommends as machine (`recommendation.type eq "MACHINE"`, which the list can filter): flag them as unclassified NHIs
 - [ ] GCP connector: service accounts and keys, Policy Analyzer last-authentication (day granularity)
 - [ ] GitHub connector: org installations, fine-grained PATs (GitHub App token only), deploy keys, SSO credential authorizations
 - [ ] Tier 3 connectors, one item each when reached: Delinea, BeyondTrust, HashiCorp Vault, Saviynt (once its docs can be read), One Identity Manager, Salesforce (verify the docs first), Slack, Google Workspace, Kubernetes

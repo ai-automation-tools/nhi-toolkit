@@ -1,0 +1,4 @@
+[
+  { "id": "2c9180858a1b0000000000000000b001", "name": "Dana Owner", "emailAddress": "dana.owner@contoso.example", "identityStatus": "ACTIVE", "processingState": null, "isManager": false },
+  { "id": "2c9180858a1b0000000000000000b002", "name": "Pat Leaver", "emailAddress": "pat.leaver@contoso.example", "identityStatus": "TERMINATED", "processingState": null, "isManager": false }
+]
