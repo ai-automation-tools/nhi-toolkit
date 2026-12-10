@@ -27,10 +27,10 @@ marks one only the owner can do.
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
 > suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
 > and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, One Identity Safeguard,
-> CyberArk Privilege Cloud, SailPoint ISC, CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta, AWS, CyberArk and SailPoint ISC live (read-only, credentials by
+> CyberArk Privilege Cloud, SailPoint ISC, Google Cloud, CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta, AWS, CyberArk, SailPoint ISC and Google Cloud live (read-only, credentials by
 > reference), links records across sources by exact keys, takes owners by precedence, diffs, and
 > serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta, AWS,
-> CyberArk and SailPoint ISC pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: GCP.
+> CyberArk, SailPoint ISC and Google Cloud pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: GitHub.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -111,7 +111,8 @@ File mode first for every connector; each meets ADR-002's definition of done.
 - [x] SailPoint ISC connector: `/accounts/v1` with `isMachine`; machine-identity endpoints only when present. *Done 2026-12-10, on the v2025 API (`/v2025/accounts`; there is no `/accounts/v1`): accounts with `isMachine: true` become service accounts owned by their `ownerIdentity`, a TERMINATED, DEACTIVATED or DISABLED owner is a leaver (`idn:identity:read`, skipped with a note without it), each entitlement is a grant (`admin` when ISC marks it privileged), and a DN, SID or UPN the source aggregates is a key, so the directory record is `governed-by` the ISC account. The list can't be filtered on `isMachine`, so the pull reads every account and drops the people before a page is kept. Usage `none`: account usage insights need `idn:identity-history:manage`, a manage scope.*
 - [ ] SailPoint ISC machine identities and machine accounts (`/v2025/machine-identities`, `/v2025/machine-accounts`): both are experimental (`X-SailPoint-Experimental`); add once they leave experimental, or behind a config switch if an owner asks
 - [ ] SailPoint ISC accounts ISC recommends as machine (`recommendation.type eq "MACHINE"`, which the list can filter): flag them as unclassified NHIs
-- [ ] GCP connector: service accounts and keys, Policy Analyzer last-authentication (day granularity)
+- [x] GCP connector: service accounts and keys, Policy Analyzer last-authentication (day granularity). *Done 2026-12-10, per project the instance names: service accounts, their user-managed keys (disabled ones dropped), the roles the project's IAM policy binds to them (people in the policy never reach a page), and Policy Analyzer's last authentication for accounts and keys. An account Policy Analyzer observed but never saw authenticate has every role judged unused over the observation period; use isn't known per role. The token comes from a `cmd:` (usually `gcloud auth print-access-token`); no key file is read. Roles are graded by name.*
+- [ ] GCP grants above the project (folder and organisation policies) and on single resources (Cloud Asset Inventory `searchAllIamPolicies`): the project policy alone misses both
 - [ ] GitHub connector: org installations, fine-grained PATs (GitHub App token only), deploy keys, SSO credential authorizations
 - [ ] Tier 3 connectors, one item each when reached: Delinea, BeyondTrust, HashiCorp Vault, Saviynt (once its docs can be read), One Identity Manager, Salesforce (verify the docs first), Slack, Google Workspace, Kubernetes
 - [ ] Analyzers, one folder each under `tools/`, every rule mapped to the OWASP NHI Top 10: `credential-age` (NHI7), `prefer-federated` (NHI4), `human-use` (NHI10), `reuse` (NHI9), `third-party-app` (NHI3), `drift` over `nhi diff`

@@ -1,9 +1,10 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, csvMapper, cyberarkMapper, entraMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, csvMapper, cyberarkMapper, entraMapper, gcpMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
 import { cyberarkLive } from "./cyberark-live.ts";
 import { entraLive } from "./entra-live.ts";
+import { gcpLive } from "./gcp-live.ts";
 import { oktaLive } from "./okta-live.ts";
 import { safeguardLive } from "./safeguard-live.ts";
 import { sailpointLive } from "./sailpoint-live.ts";
@@ -22,6 +23,8 @@ export const CONNECTORS: Record<string, Connector> = {
   aws: { id: "aws", mapper: awsMapper, usage: "per-grant", live: awsLive },
   // Entra records sign-ins per app, not per permission.
   entra: { id: "entra", mapper: entraMapper, usage: "per-identity", live: entraLive },
+  // Policy Analyzer records last authentication per service account and key, by the day.
+  gcp: { id: "gcp", mapper: gcpMapper, usage: "per-identity", live: gcpLive },
   okta: { id: "okta", mapper: oktaMapper, usage: "per-grant", live: oktaLive },
   // The csv mapper grades each record from what its csv-map.json maps.
   csv: { id: "csv", mapper: csvMapper, usage: "none" },

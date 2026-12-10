@@ -1,0 +1,8 @@
+{
+  "keys": [
+    { "name": "projects/contoso-prod/serviceAccounts/legacy-deployer@contoso-prod.iam.gserviceaccount.com/keys/0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+      "validAfterTime": "2023-02-01T10:00:00Z", "validBeforeTime": "9999-12-31T23:59:59Z", "keyAlgorithm": "KEY_ALG_RSA_2048", "keyOrigin": "GOOGLE_PROVIDED", "keyType": "USER_MANAGED" },
+    { "name": "projects/contoso-prod/serviceAccounts/legacy-deployer@contoso-prod.iam.gserviceaccount.com/keys/1b2c3d4e5f60718293a4b5c6d7e8f9012345678a",
+      "validAfterTime": "2026-01-15T10:00:00Z", "validBeforeTime": "2027-01-15T10:00:00Z", "keyAlgorithm": "KEY_ALG_RSA_2048", "keyOrigin": "GOOGLE_PROVIDED", "keyType": "USER_MANAGED", "disabled": true }
+  ]
+}
