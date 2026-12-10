@@ -1,0 +1,10 @@
+{ "totalSize": 3, "done": true, "records": [
+  { "attributes": { "type": "User" }, "Id": "005FAKE0000000001", "Username": "integration@contoso.example.sf", "Name": "Billing Integration", "IsActive": true,
+    "CreatedDate": "2022-05-01T09:00:00.000+0000", "LastLoginDate": "2026-11-04T06:00:00.000+0000", "UserType": "Standard", "Manager": { "attributes": { "type": "User" }, "Name": "Dana Owner" },
+    "Profile": { "attributes": { "type": "Profile" }, "Name": "Minimum Access - API Only Integrations", "PermissionsApiUserOnly": true, "PermissionsModifyAllData": false, "PermissionsViewAllData": false,
+      "UserLicense": { "attributes": { "type": "UserLicense" }, "MasterLabel": "Salesforce Integration" } } },
+  { "attributes": { "type": "User" }, "Id": "005FAKE0000000002", "Username": "etl-legacy@contoso.example.sf", "Name": "ETL Legacy", "IsActive": true,
+    "CreatedDate": "2018-02-01T09:00:00.000+0000", "LastLoginDate": "2025-01-10T06:00:00.000+0000", "UserType": "Standard", "Manager": null,
+    "Profile": { "attributes": { "type": "Profile" }, "Name": "System Administrator", "PermissionsApiUserOnly": false, "PermissionsModifyAllData": true, "PermissionsViewAllData": true,
+      "UserLicense": { "attributes": { "type": "UserLicense" }, "MasterLabel": "Salesforce" } } }
+] }

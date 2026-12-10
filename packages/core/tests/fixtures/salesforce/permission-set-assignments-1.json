@@ -1,0 +1,8 @@
+{ "totalSize": 3, "done": true, "records": [
+  { "attributes": { "type": "PermissionSetAssignment" }, "AssigneeId": "005FAKE0000000001", "PermissionSetId": "0PSFAKE01", "ExpirationDate": null,
+    "PermissionSet": { "attributes": { "type": "PermissionSet" }, "Name": "Billing_API_Read", "IsOwnedByProfile": false, "PermissionsApiUserOnly": false, "PermissionsViewAllData": true, "PermissionsModifyAllData": false } },
+  { "attributes": { "type": "PermissionSetAssignment" }, "AssigneeId": "005FAKE0000000002", "PermissionSetId": "0PSFAKE02", "ExpirationDate": null,
+    "PermissionSet": { "attributes": { "type": "PermissionSet" }, "Name": "API_Only_Users", "IsOwnedByProfile": false, "PermissionsApiUserOnly": true, "PermissionsViewAllData": false, "PermissionsModifyAllData": false } },
+  { "attributes": { "type": "PermissionSetAssignment" }, "AssigneeId": "005FAKE0000000002", "PermissionSetId": "0PSFAKE03", "ExpirationDate": null,
+    "PermissionSet": { "attributes": { "type": "PermissionSet" }, "Name": "X00ex000000profile", "IsOwnedByProfile": true, "PermissionsApiUserOnly": false, "PermissionsViewAllData": true, "PermissionsModifyAllData": true } }
+] }

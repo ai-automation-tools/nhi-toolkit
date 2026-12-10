@@ -1,0 +1,5 @@
+{ "totalSize": 3, "done": true, "records": [
+  { "attributes": { "type": "OauthToken" }, "AppName": "Contoso Data Loader", "UserId": "005FAKE0000000001", "LastUsedDate": "2026-11-03T12:00:00.000+0000", "UseCount": 912, "CreatedDate": "2024-01-01T00:00:00.000+0000" },
+  { "attributes": { "type": "OauthToken" }, "AppName": "Contoso Data Loader", "UserId": "005FAKE0000000003", "LastUsedDate": "2026-10-01T12:00:00.000+0000", "UseCount": 4, "CreatedDate": "2025-01-01T00:00:00.000+0000" },
+  { "attributes": { "type": "OauthToken" }, "AppName": "Salesforce CLI", "UserId": "005FAKE0000000003", "LastUsedDate": "2026-09-01T12:00:00.000+0000", "UseCount": 2, "CreatedDate": "2026-08-01T00:00:00.000+0000" }
+] }
