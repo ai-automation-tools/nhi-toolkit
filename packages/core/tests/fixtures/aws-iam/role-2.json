@@ -1,0 +1,11 @@
+{
+  "Role": {
+    "Path": "/",
+    "RoleName": "old-backup-role",
+    "RoleId": "AROAFAKE00000000000002",
+    "Arn": "arn:aws:iam::123456789012:role/old-backup-role",
+    "CreateDate": "2024-06-15T09:00:00.000Z",
+    "MaxSessionDuration": 3600,
+    "RoleLastUsed": {}
+  }
+}

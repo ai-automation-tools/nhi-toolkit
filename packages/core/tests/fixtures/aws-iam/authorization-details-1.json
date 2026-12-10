@@ -1,0 +1,109 @@
+{
+  "RoleDetailList": [
+    {
+      "Path": "/",
+      "RoleName": "ci-deploy",
+      "RoleId": "AROAFAKE00000000000001",
+      "Arn": "arn:aws:iam::123456789012:role/ci-deploy",
+      "CreateDate": "2025-02-01T10:00:00.000Z",
+      "AssumeRolePolicyDocument": "%7B%22Version%22%3A%20%222012-10-17%22%2C%20%22Statement%22%3A%20%5B%7B%22Effect%22%3A%20%22Allow%22%2C%20%22Principal%22%3A%20%7B%22Service%22%3A%20%22codebuild.amazonaws.com%22%7D%2C%20%22Action%22%3A%20%22sts%3AAssumeRole%22%7D%5D%7D",
+      "InstanceProfileList": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "artifacts-read",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject",
+                  "s3:ListBucket"
+                ],
+                "Resource": "arn:aws:s3:::example-artifacts/*"
+              },
+              {
+                "Effect": "Deny",
+                "Action": "iam:*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "AdministratorAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "team",
+          "Value": "platform"
+        }
+      ],
+      "RoleLastUsed": {}
+    },
+    {
+      "Path": "/",
+      "RoleName": "old-backup-role",
+      "RoleId": "AROAFAKE00000000000002",
+      "Arn": "arn:aws:iam::123456789012:role/old-backup-role",
+      "CreateDate": "2024-06-15T09:00:00.000Z",
+      "AssumeRolePolicyDocument": "%7B%22Version%22%3A%20%222012-10-17%22%2C%20%22Statement%22%3A%20%5B%7B%22Effect%22%3A%20%22Allow%22%2C%20%22Principal%22%3A%20%7B%22Service%22%3A%20%22ec2.amazonaws.com%22%7D%2C%20%22Action%22%3A%20%22sts%3AAssumeRole%22%7D%5D%7D",
+      "InstanceProfileList": [],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "backup-writer",
+          "PolicyArn": "arn:aws:iam::123456789012:policy/backup-writer"
+        }
+      ],
+      "Tags": [],
+      "RoleLastUsed": {}
+    },
+    {
+      "Path": "/aws-service-role/support.amazonaws.com/",
+      "RoleName": "AWSServiceRoleForSupport",
+      "RoleId": "AROAFAKE00000000000003",
+      "Arn": "arn:aws:iam::123456789012:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport",
+      "CreateDate": "2024-01-01T00:00:00.000Z",
+      "AssumeRolePolicyDocument": "%7B%22Version%22%3A%20%222012-10-17%22%2C%20%22Statement%22%3A%20%5B%7B%22Effect%22%3A%20%22Allow%22%2C%20%22Principal%22%3A%20%7B%22Service%22%3A%20%22support.amazonaws.com%22%7D%2C%20%22Action%22%3A%20%22sts%3AAssumeRole%22%7D%5D%7D",
+      "InstanceProfileList": [],
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "AWSSupportServiceRolePolicy",
+          "PolicyArn": "arn:aws:iam::aws:policy/aws-service-role/AWSSupportServiceRolePolicy"
+        }
+      ],
+      "Tags": [],
+      "RoleLastUsed": {}
+    }
+  ],
+  "Policies": [
+    {
+      "PolicyName": "backup-writer",
+      "PolicyId": "ANPAFAKE00000000000001",
+      "Arn": "arn:aws:iam::123456789012:policy/backup-writer",
+      "Path": "/",
+      "DefaultVersionId": "v1",
+      "AttachmentCount": 1,
+      "PermissionsBoundaryUsageCount": 0,
+      "IsAttachable": true,
+      "CreateDate": "2024-06-15T09:00:00.000Z",
+      "UpdateDate": "2024-06-15T09:00:00.000Z",
+      "PolicyVersionList": [
+        {
+          "Document": "%7B%22Version%22%3A%20%222012-10-17%22%2C%20%22Statement%22%3A%20%5B%7B%22Effect%22%3A%20%22Allow%22%2C%20%22Action%22%3A%20%5B%22s3%3APut%2A%22%2C%20%22s3%3AListBucket%22%5D%2C%20%22Resource%22%3A%20%5B%22arn%3Aaws%3As3%3A%3A%3Aexample-backups%22%2C%20%22arn%3Aaws%3As3%3A%3A%3Aexample-backups%2F%2A%22%5D%7D%5D%7D",
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "CreateDate": "2024-06-15T09:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "IsTruncated": true,
+  "Marker": "FAKEMARKER2"
+}

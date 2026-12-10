@@ -19,6 +19,7 @@
     "build:demo": "node demo/build.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-iam": "^3.1188.0",
     "@modelcontextprotocol/server": "^2.5.0",
     "@nhi-toolkit/core": "*",
     "orphan-owner": "*",
