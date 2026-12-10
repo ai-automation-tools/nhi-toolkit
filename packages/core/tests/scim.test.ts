@@ -53,3 +53,12 @@ test("a missing or bad map is refused", () => {
   refuses(withMap({ ...map, nhi: { ...map.nhi, kinds: { Service: "robot" } } }), /unknown kind\(s\) robot/);
   refuses(withMap({ ...map, platform: "IIQ" }), /platform must be lower-case/);
 });
+
+test("keys in the map add exact correlation keys; an unknown prefix is refused", () => {
+  const pages = files().filter((f) => f.name !== "scim-map.json");
+  const map = JSON.parse(readFileSync(new URL("scim-map.json", DIR), "utf8"));
+  const withMap = (m: object) => [...pages, { name: "scim-map.json", content: JSON.stringify(m) }];
+  const ids = scimMapper.parse(withMap({ ...map, keys: { upn: "userName" } }));
+  assert.deepEqual(ids.find((i) => i.id === "identityiq:8a00f2")!.correlationKeys, ["email:svc-payroll-batch@example.com", "upn:svc-payroll-batch"]);
+  assert.throws(() => scimMapper.parse(withMap({ ...map, keys: { arn: "userName" } })), /keys maps a prefix/);
+});

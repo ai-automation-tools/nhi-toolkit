@@ -42,3 +42,8 @@ test("an agent identity listed on both pages is one identity", () => {
   const ids = entraMapper.parse(files().map((f) => (f.name === page.name ? { ...f, content: JSON.stringify(doc) } : f)), AS_OF);
   assert.deepEqual(ids.filter((i) => i.displayName === "build-agent").map((i) => i.kind), ["ai-agent"]);
 });
+
+test("a service principal carries its appId as an exact key", () => {
+  const sp = entraMapper.parse(files(), AS_OF).find((i) => i.displayName === "svc-invoice-export")!;
+  assert.deepEqual(sp.correlationKeys, ["appid:5e5e0000-0000-4000-8000-0000000000e1"]);
+});

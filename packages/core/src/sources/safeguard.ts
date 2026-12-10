@@ -14,6 +14,7 @@
 // An A2A registration is the application that retrieves passwords: a workload whose grants are the
 // accounts it may retrieve, and each of those accounts is `used-by` it. Safeguard keeps no owner
 // and, in these pages, no record of use.
+import { correlationKey } from "../correlate.ts";
 import { InventoryError, isoTime, readJson } from "../json.ts";
 import type { Mapper } from "../mapper.ts";
 import type { Credential, Grant, Identity, InputFile } from "../types.ts";
@@ -90,11 +91,8 @@ function read(files: InputFile[]): Identity[] {
       ...(a.HasPassword !== false ? [{ id: `password/${str(a.Id)}`, type: "password" as const, location: "vault" as const, managedBy: "safeguard", ...(rotatedAt && { rotatedAt }) }] : []),
       ...(a.HasSshKey === true ? [{ id: `ssh-key/${str(a.Id)}`, type: "ssh-key" as const, location: "vault" as const, managedBy: "safeguard" }] : []),
     ];
-    const keys = [
-      pamKey(str(asset.Name), name),
-      ...(str(a.DistinguishedName) ? [`dn:${str(a.DistinguishedName).toLowerCase()}`] : []),
-      ...(/^S-1-[0-9-]+$/i.test(str(a.ObjectSid)) ? [`sid:${str(a.ObjectSid).toUpperCase()}`] : []),
-    ];
+    const keys = [pamKey(str(asset.Name), name), correlationKey("dn", str(a.DistinguishedName)), correlationKey("sid", str(a.ObjectSid))]
+      .filter((k): k is string => k !== null);
     const users = usedBy.get(str(a.Id)) ?? [];
     return {
       id: `safeguard:account/${str(a.Id)}`,

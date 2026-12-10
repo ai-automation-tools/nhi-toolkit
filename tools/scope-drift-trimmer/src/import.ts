@@ -2,8 +2,13 @@
 // reads its shape; a file no mapper reads is refused by name.
 import { inventoryAdapter, InventoryError, isoTime, readJson, type SdtExtensions } from "./inventory.ts";
 import { awsMapper, entraMapper, exportedAt, formatSchemaError, oktaMapper, validateInventory } from "@nhi-toolkit/core";
-import type { InputFile, Inventory, Mapper } from "@nhi-toolkit/core";
+import type { Identity, InputFile, Inventory, Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
+
+// The mappers write the v0.2 draft's correlation fields; this tool's own import stays v0.1, and
+// linking across sources is the hub's job.
+const V02_ONLY = new Set(["correlationKeys", "links", "usageLevel", "provenance", "source"]);
+const v01 = (i: Identity): Identity => Object.fromEntries(Object.entries(i).filter(([k]) => !V02_ONLY.has(k))) as unknown as Identity;
 
 export const EXPORT_ADAPTERS: Mapper[] = [awsMapper, entraMapper, oktaMapper];
 
@@ -55,7 +60,7 @@ export function importExports(files: InputFile[], now: Date): InputFile {
       Object.assign(ext.sources, e?.sources);
       Object.assign(ext.awsRecommendations, e?.awsRecommendations);
       Object.assign(ext.oktaReadOnly, e?.oktaReadOnly);
-      return adapter.parse(group, asOf);
+      return adapter.parse(group, asOf).map(v01);
     }),
   };
   if (Object.keys(ext.awsRecommendations).length === 0) delete (ext as SdtExtensions).awsRecommendations;

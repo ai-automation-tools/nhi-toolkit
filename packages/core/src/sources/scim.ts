@@ -11,6 +11,7 @@
 // startIndex, totalResults). Attribute names are case-insensitive (RFC 7643 §2.1); an extension
 // attribute is written `<schema URN>:<attribute>`. Group membership becomes grants, with no use
 // record: SCIM keeps none.
+import { correlationKey, KEY_PREFIXES, type KeyPrefix } from "../correlate.ts";
 import { InventoryError, isoTime, readJson } from "../json.ts";
 import type { Mapper } from "../mapper.ts";
 import type { Grant, Identity, InputFile } from "../types.ts";
@@ -30,6 +31,8 @@ export interface ScimMap {
   owner?: string;
   /** An attribute holding the last time the account was used, if the server keeps one. */
   lastUsedAt?: string;
+  /** Attributes that name the same account elsewhere, by key prefix, e.g. { "appid": "…:applicationId" }. */
+  keys?: Partial<Record<KeyPrefix, string>>;
 }
 
 type Obj = Record<string, unknown>;
@@ -64,6 +67,9 @@ function readMap(files: InputFile[]): ScimMap {
   }
   const bad = Object.values(m.nhi.kinds).filter((k) => !KINDS.has(k));
   if (bad.length) throw new InventoryError(`${SCIM_MAP_FILE}: unknown kind(s) ${bad.join(", ")}`);
+  if (m.keys !== undefined && (!isObj(m.keys) || Object.entries(m.keys).some(([k, v]) => !(KEY_PREFIXES as readonly string[]).includes(k) || typeof v !== "string"))) {
+    throw new InventoryError(`${SCIM_MAP_FILE}: keys maps a prefix (${KEY_PREFIXES.join(", ")}) to an attribute name`);
+  }
   return m;
 }
 
@@ -83,6 +89,18 @@ function resources(files: InputFile[], schema: string) {
     }
   }
   return { byId, total };
+}
+
+/** Emails, plus each attribute the map names under `keys`, in their exact-key form. */
+function keysOf(user: Obj, emails: string[], map: ScimMap): string[] {
+  const keys = [
+    ...emails.map((e) => correlationKey("email", e)),
+    ...Object.entries(map.keys ?? {}).map(([prefix, path]) => {
+      const v = attribute(user, path!);
+      return typeof v === "string" ? correlationKey(prefix as KeyPrefix, v) : null;
+    }),
+  ];
+  return [...new Set(keys.filter((k): k is string => k !== null))];
 }
 
 function owner(user: Obj, path: string | undefined): Identity["owner"] | undefined {
@@ -137,7 +155,7 @@ export const scimMapper: Mapper = {
         ...(isObj(get(u, "meta")) && get(get(u, "meta"), "created") ? { createdAt: isoTime(get(get(u, "meta"), "created"), file) } : {}),
         ...(map.lastUsedAt ? { lastUsedAt: isoTime(used ?? null, file) } : {}),
         usageLevel: map.lastUsedAt ? "per-identity" : "none",
-        ...(emails.length && { correlationKeys: emails.map((e) => `email:${e.toLowerCase()}`) }),
+        ...(keysOf(u, emails, map).length && { correlationKeys: keysOf(u, emails, map) }),
         grants,
       });
     }

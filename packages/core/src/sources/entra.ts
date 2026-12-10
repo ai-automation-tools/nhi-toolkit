@@ -16,6 +16,7 @@
 // join its service principal's credentials. A federated credential has no secret at all.
 // The sign-in report needs Entra ID P1 or P2:
 // https://learn.microsoft.com/entra/identity/monitoring-health/concept-usage-insights-report
+import { correlationKey } from "../correlate.ts";
 import { isoTime, readJson } from "../json.ts";
 import type { Mapper, SourceNotes } from "../mapper.ts";
 import type { Access, Credential, Grant, Identity, InputFile } from "../types.ts";
@@ -182,6 +183,7 @@ function read(files: InputFile[], asOf: Date) {
         ...(lastUsedAt !== undefined ? { lastUsedAt } : {}),
         ...(creds.length ? { credentials: creds } : {}),
         grants,
+        ...(str(sp.appId) && { correlationKeys: [correlationKey("appid", str(sp.appId))!] }),
       };
       return { identity, sources: [...sources].sort() };
     });

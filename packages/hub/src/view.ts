@@ -1,6 +1,7 @@
 // The current view: the newest snapshot of every instance, as one inventory. Records are linked
-// across sources, never merged (ADR-002), so this is a concatenation.
-import { formatSchemaError, InventoryError, validateInventory, type Identity, type Inventory, type SourceNotes } from "@nhi-toolkit/core";
+// across sources, never merged (ADR-002): a concatenation, plus links between records that share
+// an exact correlation key.
+import { formatSchemaError, InventoryError, linkIdentities, validateInventory, type Identity, type Inventory, type SourceNotes } from "@nhi-toolkit/core";
 import { instances, readSnapshot } from "./store.ts";
 import { PRODUCER, REPO, VERSION } from "./version.ts";
 
@@ -17,7 +18,7 @@ export function currentView(home: string, now: Date, only?: readonly string[]): 
     schemaVersion: "0.2",
     generatedAt: now.toISOString(),
     producer: { name: PRODUCER, version: VERSION, url: REPO },
-    identities: docs.flatMap((d) => d.identities),
+    identities: linkIdentities(docs.flatMap((d) => d.identities)),
     syncs: docs.flatMap((d) => d.syncs ?? []),
     ...(Object.keys(notes).length ? { x: { [PRODUCER]: { notes } } } : {}),
   };
