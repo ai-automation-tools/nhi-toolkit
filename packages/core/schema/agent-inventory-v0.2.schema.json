@@ -1,0 +1,575 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-automation-tools.dev/schemas/agent-inventory/v0.2.json",
+  "title": "Agent Inventory",
+  "description": "v0.2 (draft, 2026-12-10, not yet published). v0.1 plus optional fields for a multi-source inventory: where each record came from, links between records of the same account across systems, per-field provenance, the source's usage grade, PAM credential metadata, sync completeness, and OWASP NHI Top 10 mapping. Every v0.1 document is valid once its schemaVersion says 0.2. Secret values are never stored: credentials carry a fingerprint or a non-secret vault path only.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "producer",
+    "identities"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "0.2"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "description": "The tool that wrote this document.",
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "examples": [
+            "ghost-grant",
+            "scope-drift-trimmer",
+            "mcp-frisk"
+          ]
+        },
+        "version": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "identities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identity"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "x": {
+      "description": "Producer-specific extension data. Consumers ignore what they don't know.",
+      "type": "object"
+    },
+    "syncs": {
+      "description": "One entry per source sync this document holds. A sync with complete false never implies that a missing record was removed.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sync"
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "platform",
+        "displayName",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Stable across runs and tools: '<platform>:<native id>', e.g. 'github:app/12345', 'aws:arn:aws:iam::123456789012:role/ci-deploy'.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+:.+$"
+        },
+        "kind": {
+          "enum": [
+            "ai-agent",
+            "service-account",
+            "bot",
+            "ci-job",
+            "mcp-server",
+            "oauth-app",
+            "workload",
+            "privileged-account",
+            "api-key",
+            "workload-identity",
+            "other"
+          ]
+        },
+        "platform": {
+          "description": "The source system, lower-case: the v0.1 values (github, aws, azure-entra, okta, gcp, slack, scim, mcp, identityiq, local, other) or any other, e.g. safeguard, cyberark, salesforce.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "owner": {
+          "description": "The accountable human or team. Missing or unreachable owner is itself a finding (orphaned identity).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "team": {
+              "type": "string"
+            },
+            "verifiedAt": {
+              "$ref": "#/$defs/timestamp"
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "active",
+            "disabled",
+            "retired",
+            "unknown"
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "lastUsedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "retiredAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "credentials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/credential"
+          }
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/grant"
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "correlationKeys": {
+          "description": "Exact keys that name the same account in another system: 'sid:', 'dn:', 'upn:', 'pam:<asset>/<account>', 'appid:', 'email:'.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+:.+$"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "provenance": {
+          "description": "Which source supplied a field that sources can disagree on (owner, status, lastUsedAt).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenance"
+          }
+        },
+        "usageLevel": {
+          "description": "How well the source records use: per-grant, per-identity, proxy (e.g. a PAM checkout, which is not proof of use) or none.",
+          "enum": [
+            "per-grant",
+            "per-identity",
+            "proxy",
+            "none"
+          ]
+        }
+      }
+    },
+    "credential": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "api-key",
+            "oauth-token",
+            "personal-access-token",
+            "access-key",
+            "certificate",
+            "ssh-key",
+            "password",
+            "session",
+            "other"
+          ]
+        },
+        "fingerprint": {
+          "description": "First 12 hex chars of SHA-256 of the secret, or the platform's own key id. Never the secret.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9:_-]{4,64}$"
+        },
+        "location": {
+          "enum": [
+            "env-file",
+            "os-keychain",
+            "vault",
+            "config-file",
+            "ci-secret",
+            "platform",
+            "unknown"
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "rotatedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "lastUsedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "revokedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "lastVerifiedDeadAt": {
+          "description": "Last time a tool confirmed the credential is rejected by the platform (GhostGrant's check).",
+          "$ref": "#/$defs/timestamp"
+        },
+        "managedBy": {
+          "description": "The id of the identity record of the system that manages this credential, e.g. a PAM.",
+          "type": "string"
+        },
+        "vaultRef": {
+          "description": "A non-secret path to where the credential is kept, e.g. 'safe/Finance/svc-backup'. Never the secret.",
+          "type": "string"
+        },
+        "rotationPolicy": {
+          "description": "The managing system's rotation rule, as it states it, e.g. 'every 30 days'.",
+          "type": "string"
+        }
+      }
+    },
+    "grant": {
+      "description": "One permission the identity holds. 'lastUsedAt' null with 'usageKnown' true means held but never used in the observation window.",
+      "type": "object",
+      "required": [
+        "id",
+        "resource",
+        "permission"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "resource": {
+          "description": "What the permission applies to, e.g. 'repo:acme/api', 'aws:s3:*', 'graph:User.ReadWrite.All'.",
+          "type": "string"
+        },
+        "permission": {
+          "description": "The platform's own scope or action name.",
+          "type": "string"
+        },
+        "access": {
+          "enum": [
+            "read",
+            "write",
+            "admin",
+            "execute",
+            "other"
+          ]
+        },
+        "grantedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "grantedBy": {
+          "type": "string"
+        },
+        "lastUsedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "usageKnown": {
+          "type": "boolean",
+          "default": false
+        },
+        "observationDays": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "tool": {
+      "description": "A tool or MCP server the identity can call, with the capabilities that matter for separation of duties.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "server": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "read-secrets",
+              "network-egress",
+              "write-code",
+              "execute-shell",
+              "read-private-data",
+              "send-message",
+              "modify-iam",
+              "spend-money",
+              "deploy",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "identityId",
+        "ruleId",
+        "severity",
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "identityId": {
+          "type": "string"
+        },
+        "ruleId": {
+          "description": "'<producer>/<rule>', e.g. 'scope-drift-trimmer/unused-grant', 'ghost-grant/credential-still-live'.",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "remediation": {
+          "description": "A draft change for a human to review and run. Tools in the suite never apply it themselves.",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "accepted-risk",
+            "fixed",
+            "false-positive"
+          ],
+          "default": "open"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "owaspNhi": {
+          "description": "OWASP Non-Human Identities Top 10 (2025) categories this finding falls under.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "NHI1",
+              "NHI2",
+              "NHI3",
+              "NHI4",
+              "NHI5",
+              "NHI6",
+              "NHI7",
+              "NHI8",
+              "NHI9",
+              "NHI10"
+            ]
+          }
+        }
+      }
+    },
+    "source": {
+      "description": "Where this record came from.",
+      "type": "object",
+      "required": [
+        "instance",
+        "connector"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "instance": {
+          "description": "'<connector>:<name>', e.g. 'entra:contoso'.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+:.+$"
+        },
+        "connector": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "nativeId": {
+          "type": "string"
+        },
+        "syncedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "rel",
+        "target"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rel": {
+          "enum": [
+            "same-as",
+            "vaulted-by",
+            "governed-by",
+            "used-by"
+          ]
+        },
+        "target": {
+          "description": "The id of another identity in this document.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+:.+$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "field",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "source": {
+          "description": "The source instance that supplied the value.",
+          "type": "string"
+        }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "required": [
+        "instance",
+        "connector",
+        "startedAt",
+        "complete"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "instance": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+:.+$"
+        },
+        "connector": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "mode": {
+          "enum": [
+            "file",
+            "live"
+          ]
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dataTime": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "identities": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "grants": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "credentials": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

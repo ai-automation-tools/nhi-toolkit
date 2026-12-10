@@ -84,7 +84,7 @@ test("an empty inventory and an identity with no grants raise nothing", () => {
 
 test("malformed JSON, an unknown schema version and an invalid document are refused", () => {
   assert.throws(() => analyze(fixture("malformed.json")), (e) => e instanceof InventoryError && /not valid JSON/.test(e.message));
-  assert.throws(() => analyze(fixture("unknown-version.inventory.json")), (e) => e instanceof InventoryError && /unsupported schemaVersion "0.2"/.test(e.message));
+  assert.throws(() => analyze(fixture("unknown-version.inventory.json")), (e) => e instanceof InventoryError && /unsupported schemaVersion "0.9"/.test(e.message));
   assert.throws(
     () => analyze(fixture("invalid.inventory.json")),
     (e) => e instanceof InventoryError && e.message.includes("/identities/0/grants/0/access") && e.message.includes("#/$defs/grant/properties/access/enum"),
@@ -107,4 +107,14 @@ test("engine, rule and adapter modules import no Node built-ins (ADR-001)", () =
     assert.ok(!/from\s+["'](node:|fs|path|http|https|net|child_process)["']/.test(text), name);
     assert.ok(!/\b(fetch|XMLHttpRequest)\s*\(/.test(text), name);
   }
+});
+
+test("a v0.2 inventory is read, and the output stays v0.2 with its fields", () => {
+  const input = JSON.parse(fixture("estate.inventory.json").content);
+  const first = { ...input.identities[0], usageLevel: "per-grant", source: { instance: "entra:demo", connector: "entra" } };
+  const doc = { ...input, schemaVersion: "0.2", identities: [first, ...input.identities.slice(1)] };
+  const { document } = analyze({ name: "v02.json", content: JSON.stringify(doc) }, { now: new Date("2026-11-05T00:00:00Z") });
+  assert.equal(document.schemaVersion, "0.2");
+  assert.equal(validateInventory(document), null);
+  assert.deepEqual(document.identities[0], first);
 });

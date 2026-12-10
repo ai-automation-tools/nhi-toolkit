@@ -1,4 +1,4 @@
-import { formatSchemaError, InventoryError, readJson, validateInventory } from "@nhi-toolkit/core";
+import { formatSchemaError, InventoryError, readJson, SCHEMA_VERSIONS, schemaVersionOf, validateInventory } from "@nhi-toolkit/core";
 import type { InputFile, Inventory, Mapper, SourceNotes } from "@nhi-toolkit/core";
 
 export { InventoryError, isoTime, readJson } from "@nhi-toolkit/core";
@@ -7,9 +7,9 @@ export { InventoryError, isoTime, readJson } from "@nhi-toolkit/core";
 export function parseInventory(file: InputFile): Inventory {
   const data = readJson(file);
   const version = (data as { schemaVersion?: unknown } | null)?.schemaVersion;
-  if (typeof data === "object" && data !== null && version !== undefined && version !== "0.1") {
+  if (typeof data === "object" && data !== null && version !== undefined && schemaVersionOf(data) === null) {
     throw new InventoryError(
-      `${file.name}: unsupported schemaVersion ${JSON.stringify(version)}; this tool reads 0.1 (schema #/properties/schemaVersion/const)`,
+      `${file.name}: unsupported schemaVersion ${JSON.stringify(version)}; this tool reads ${SCHEMA_VERSIONS.join(" or ")} (schema #/properties/schemaVersion/const)`,
     );
   }
   const err = validateInventory(data);

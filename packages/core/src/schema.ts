@@ -3,6 +3,7 @@
 // appears), so no tool needs a runtime dependency and the demos run it unbundled in the browser.
 // Messages name paths and what the schema wants, never the value, so a pasted secret can't leak.
 import schema from "../schema/agent-inventory.schema.json" with { type: "json" };
+import schemaV02 from "../schema/agent-inventory-v0.2.schema.json" with { type: "json" };
 
 type Node = Record<string, unknown>;
 
@@ -16,7 +17,14 @@ export interface SchemaError {
   property?: string;
 }
 
+/** v0.1, the published schema. */
 export const INVENTORY_SCHEMA: Node = schema;
+/** v0.2, a draft: v0.1 plus optional multi-source fields. Not published yet. */
+export const INVENTORY_SCHEMA_V02: Node = schemaV02;
+/** Every schemaVersion a reader accepts, oldest first. */
+export const SCHEMA_VERSIONS = ["0.1", "0.2"] as const;
+export type SchemaVersion = (typeof SCHEMA_VERSIONS)[number];
+const SCHEMAS: Record<SchemaVersion, Node> = { "0.1": schema, "0.2": schemaV02 };
 
 /** Keywords the validator enforces, plus annotations it may ignore. */
 export const SUPPORTED_KEYWORDS = new Set([
@@ -54,8 +62,8 @@ function isType(v: unknown, t: string): boolean {
 
 const escape = (key: string) => key.replace(/~/g, "~0").replace(/\//g, "~1");
 
-function resolve(ref: string): Node {
-  let node: unknown = schema;
+function resolve(root: Node, ref: string): Node {
+  let node: unknown = root;
   for (const part of ref.replace(/^#\//, "").split("/")) {
     node = (node as Node)[part.replace(/~1/g, "/").replace(/~0/g, "~")];
   }
@@ -63,11 +71,11 @@ function resolve(ref: string): Node {
   return node;
 }
 
-function check(node: Node, v: unknown, ip: string, sp: string): SchemaError | null {
+function check(root: Node, node: Node, v: unknown, ip: string, sp: string): SchemaError | null {
   const fail = (keyword: string, message: string): SchemaError => ({
     instancePath: ip, schemaPath: `${sp}/${keyword}`, message,
   });
-  if (typeof node.$ref === "string") return check(resolve(node.$ref), v, ip, node.$ref);
+  if (typeof node.$ref === "string") return check(root, resolve(root, node.$ref), v, ip, node.$ref);
 
   if (node.type !== undefined) {
     const types = Array.isArray(node.type) ? (node.type as string[]) : [node.type as string];
@@ -96,7 +104,7 @@ function check(node: Node, v: unknown, ip: string, sp: string): SchemaError | nu
     for (const key of Object.keys(v)) {
       const childIp = `${ip}/${escape(key)}`;
       if (Object.hasOwn(props, key)) {
-        const err = check(props[key] as Node, v[key], childIp, `${sp}/properties/${escape(key)}`);
+        const err = check(root, props[key] as Node, v[key], childIp, `${sp}/properties/${escape(key)}`);
         if (err) return err;
       } else if (node.additionalProperties === false) {
         return { instancePath: childIp, schemaPath: `${sp}/additionalProperties`, message: `unknown property "${key}"` };
@@ -105,16 +113,27 @@ function check(node: Node, v: unknown, ip: string, sp: string): SchemaError | nu
   }
   if (Array.isArray(v) && isObject(node.items)) {
     for (let i = 0; i < v.length; i++) {
-      const err = check(node.items, v[i], `${ip}/${i}`, `${sp}/items`);
+      const err = check(root, node.items, v[i], `${ip}/${i}`, `${sp}/items`);
       if (err) return err;
     }
   }
   return null;
 }
 
-/** The first schema error in `doc`, or null when it is a valid v0.1 inventory. */
+/**
+ * The first schema error in `doc`, or null when it is a valid inventory. The document's own
+ * schemaVersion picks the schema; anything but "0.2" is checked against v0.1, whose error names
+ * the version it wants.
+ */
 export function validateInventory(doc: unknown): SchemaError | null {
-  return check(schema, doc, "", "#");
+  const root = SCHEMAS[schemaVersionOf(doc) ?? "0.1"];
+  return check(root, root, doc, "", "#");
+}
+
+/** The document's schemaVersion when it is one this validator knows, else null. */
+export function schemaVersionOf(doc: unknown): SchemaVersion | null {
+  const v = typeof doc === "object" && doc !== null ? (doc as { schemaVersion?: unknown }).schemaVersion : undefined;
+  return (SCHEMA_VERSIONS as readonly unknown[]).includes(v) ? (v as SchemaVersion) : null;
 }
 
 /** "<pointer> <problem> (schema <schema path>)", as Scope Drift Trimmer reports it. */

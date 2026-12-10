@@ -1,4 +1,4 @@
-// The Agent Security Suite's shared inventory format, schema v0.1, from packages/core.
+// The Agent Security Suite's shared inventory format, schema v0.1 or the v0.2 draft, from packages/core.
 // `ghostgrant import` reads one, `ghostgrant export --format inventory` writes one, and both
 // validate with core's validator. The types below stay loose: this tool only passes most
 // fields through.
@@ -39,7 +39,7 @@ export type Finding = {
 };
 
 export type Inventory = {
-  schemaVersion: "0.1";
+  schemaVersion: "0.1" | "0.2";
   generatedAt: string;
   producer: { name: string; version: string; url?: string };
   identities: InventoryIdentity[];
@@ -49,7 +49,9 @@ export type Inventory = {
 
 // What a record keeps from the inventory it was imported from, so an export can hand the
 // identity back as it came, with other producers' findings and `x` data unchanged.
-export type ImportedFrom = { identity: InventoryIdentity; findings?: Finding[]; x?: Json };
+// `schemaVersion` is kept only for a v0.2 source, so an export that carries its identity back
+// says v0.2 too.
+export type ImportedFrom = { identity: InventoryIdentity; findings?: Finding[]; x?: Json; schemaVersion?: "0.2" };
 
 export class InventoryError extends Error {}
 
@@ -126,7 +128,12 @@ export function recordsFromInventory(
         hash: KEY + c.id,
         ...(c.fingerprint && { fingerprint: c.fingerprint }),
       })),
-      inventory: { identity, ...(findings?.length ? { findings } : {}), ...(inv.x && { x: inv.x }) },
+      inventory: {
+        identity,
+        ...(findings?.length ? { findings } : {}),
+        ...(inv.x && { x: inv.x }),
+        ...(inv.schemaVersion === "0.2" && { schemaVersion: "0.2" as const }),
+      },
     });
   }
   return { records, skipped };
@@ -191,7 +198,8 @@ export function exportInventory(
     x.push(...Object.entries(r.inventory?.x ?? {}).filter(([k]) => k !== PRODUCER));
   }
   return {
-    schemaVersion: "0.1",
+    // v0.1 unless an imported identity came from a v0.2 document and may carry its fields.
+    schemaVersion: records.some((r) => r.inventory?.schemaVersion === "0.2") ? "0.2" : "0.1",
     generatedAt: now.toISOString(),
     producer: { name: PRODUCER, version, url: REPO },
     identities,
