@@ -12,9 +12,9 @@
 
 ---
 
-Worked by hand until the suite roadmap routine exists (its item is below); then that routine works
-this file top to bottom, one item per run. It may touch `packages/`, `site/`, the root workflows
-and `docs/`, never `tools/*`: each analyzer's own roadmap is `tools/<tool>/docs/ROADMAP.md`, worked
+Worked by the suite roadmap routine (`nhi-toolkit-roadmap`, weekly), top to bottom, one item per
+run. It may touch `packages/`, `site/`, the root workflows and `docs/`, and creates a brand-new
+`tools/<name>/` for a *New tool* item, but never edits an existing analyzer's folder: each analyzer's own roadmap is `tools/<tool>/docs/ROADMAP.md`, worked
 by that tool's routine. **Every item above `## After public release` is a go-live gate.** Ticking
 an item adds its line to the [changelog](CHANGELOG.md) and updates any doc it made stale, in the
 same commit.
@@ -31,7 +31,6 @@ marks one only the owner can do.
 > reference), links records across sources by exact keys, takes owners by precedence, diffs, and
 > serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; neither live
 > connector has yet run against a real tenant. Next: breadth (Hub Phase 4).
-> Waiting on the owner: the suite roadmap routine.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -62,7 +61,7 @@ Nothing below blocks go-live.
 - [x] ADR-002: one inventory hub with read-only live connectors, credentials by reference (`env:`, `cmd:`), file mode the default and the demo path, analyzers offline, self-hosted only, repo name kept and CLI `nhi` — done 2026-12-10: `docs/decisions/adr-002-live-inventory-hub.md`; Scope Drift Trimmer's ADR-001 marked amended
 - [x] `small` This roadmap rewritten as the hub's roadmap — done 2026-12-10
 - [x] `small` README tagline, package description and `AGENTS.md` lead with the inventory; the tools are called analyzers — done 2026-12-10
-- [ ] Suite roadmap routine `nhi-toolkit-roadmap` in claude-routines works this file (fenced to `packages/`, `site/`, root workflows and `docs/`), branch prefix `roadmap/auto-nhi-` added to `org-pr-sweep`'s `branchPrefixes` in the same change, on a free evening slot (check `schtasks /query` first) 🔒 Needs owner
+- [x] Suite roadmap routine `nhi-toolkit-roadmap` in claude-routines works this file (fenced to `packages/`, `site/`, root workflows and `docs/`), branch prefix `roadmap/auto-nhi-` added to `org-pr-sweep`'s `branchPrefixes` in the same change, on a free evening slot (check `schtasks /query` first) — done 2026-12-10: claude-routines 1c0fd20, Fridays 20:30 through Org Roadmaps; the sweep's default `roadmap/auto-` prefix covers its branches. It also queues and builds the tools the org pipeline hands this suite
 - [ ] Both tool routines' `description` fields name this repo and what each tool does today, and each prompt says "read types and the schema from `packages/core`; never vendor a copy"; both upstream jobs watch `packages/core` 🔒 Needs owner
 - [ ] Ripples of the new purpose: the org landing page's suite card and `docs/`, the `org-docs/README.md` row, and the Agent Security Suite README's *Suite members* row (role: "the inventory the other members read") 🔒 Needs owner
 
@@ -115,6 +114,12 @@ File mode first for every connector; each meets ADR-002's definition of done.
 - [ ] Suite docs gain a Hub group: `hub-install`, `hub-sources` (config and secret references), `hub-mcp` (client config for Claude Code, Codex and Antigravity, plus the data-egress warning) and one `source-<id>` page per connector, paired with each connector PR
 - [ ] Cronsole templates: `nhi sync` daily, and `nhi diff` with the `drift` analyzer weekly, published through the existing registry flow
 
+### 🧰 New tools
+
+One item per tool the org pipeline handed this suite (its ledger row says `handed-off`), queued by
+the suite roadmap routine and built as `tools/<name>/`: the build plan's first usable version, its
+demo page and its docs-site pages. Picked before anything else.
+
 ### 📣 Publish
 
 - [ ] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` 🔒 Needs owner
@@ -123,7 +128,7 @@ File mode first for every connector; each meets ADR-002's definition of done.
 
 ### 🌱 Growth
 
-- [ ] The next NHI tool lands as `tools/<name>/`, not a new repo; the org pipeline's graduate stage knows to put Pillar A identity tools here
+- [x] New NHI tools arrive only through this roadmap, as `tools/<name>/` — done 2026-12-10: the org pipeline no longer folds repos into the suite; incubate hands a suite idea off and this file's routine queues it under *New tools*
 
 ### 🔭 Later (triggers, not phases)
 
