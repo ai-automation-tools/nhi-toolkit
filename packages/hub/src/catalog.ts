@@ -9,6 +9,7 @@ export const LABELS: Record<string, { name: string; category: "cloud" | "directo
   entra: { name: "Microsoft Entra ID", category: "directory", verified: false },
   gcp: { name: "Google Cloud", category: "cloud", verified: false },
   github: { name: "GitHub", category: "devops", verified: false },
+  kubernetes: { name: "Kubernetes", category: "cloud", verified: false },
   okta: { name: "Okta", category: "directory", verified: false },
   csv: { name: "CSV export", category: "file", verified: false },
   scim: { name: "SCIM 2.0", category: "iga", verified: false },

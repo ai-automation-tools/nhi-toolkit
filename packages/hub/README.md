@@ -8,7 +8,7 @@ passed by reference, and records of the same account in different sources are li
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, sailpoint, vault, scim, github, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, sailpoint, vault, kubernetes, scim, github, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -85,6 +85,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   Credential, request, session and change paths are refused; Description and
   ReleaseNotificationEmail never leave the pull. Built from BeyondTrust's public API reference;
   not yet run against an instance.
+- **`kubernetes`** (one cluster). Config: `server` (`https://<host>[:port]`) and `token` by reference,
+  such as `cmd:kubectl create token nhi-reader -n nhi --duration=10m`; a private CA goes in
+  `NODE_EXTRA_CA_CERTS`. Reads service accounts, cluster and namespace role bindings (to accounts
+  directly or through the `system:serviceaccounts` groups) and the roles they name, graded admin,
+  write or read from their rules. Legacy token Secrets are listed as metadata only and become
+  never-expiring credentials with their last-used day; an answer holding secret data stops the
+  sync. A single Secret, configmaps and token minting are refused. The ClusterRole it needs is in
+  `src/kubernetes-live.ts`. Built from the Kubernetes API reference; not yet run against a cluster.
 - **`sailpoint`** (SailPoint Identity Security Cloud, v2025 API). Config: `tenant` (the name
   before `.api.identitynow.com`), then `clientId` and `clientSecret` (a personal access token;
   the secret by reference) or `accessToken` (a reference to a command that prints a token). The

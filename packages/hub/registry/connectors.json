@@ -78,6 +78,17 @@
       "verified": false
     },
     {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "category": "cloud",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "none",
+      "verified": false
+    },
+    {
       "id": "entra",
       "name": "Microsoft Entra ID",
       "category": "directory",

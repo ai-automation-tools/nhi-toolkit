@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- *Hub Phase 4* Kubernetes connector, file and live: service accounts, the role bindings that reach them (directly or through the service-account groups) graded from their roles, and legacy token Secrets read as metadata only with their last-used day.
 - *Hub Phase 4* BeyondTrust Password Safe connector, file and live: managed accounts on every managed system, keyed `pam:`, `dn:` and `upn:`, with their rotation. BeyondTrust counts as a PAM vault for links and `nhi-unvaulted`.
 - *Hub Phase 4* HashiCorp Vault connector, file and live: machine-login identity entities and AppRole roles with their secret IDs' accessor metadata. The read-only client now accepts a pattern for read-only POSTs (Vault's accessor lookup).
 - *Hub Phase 4* GitHub: a fine-grained token with selected repositories gets one grant per repository it reaches (`pat-repositories-<id>.json`); `apiUrl` points the live pull at a GitHub Enterprise Server.

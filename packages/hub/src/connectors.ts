@@ -1,12 +1,13 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, entraMapper, gcpMapper, githubMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, vaultMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, vaultMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
 import { beyondtrustLive } from "./beyondtrust-live.ts";
 import { cyberarkLive } from "./cyberark-live.ts";
 import { entraLive } from "./entra-live.ts";
 import { gcpLive } from "./gcp-live.ts";
 import { githubLive } from "./github-live.ts";
+import { kubernetesLive } from "./kubernetes-live.ts";
 import { oktaLive } from "./okta-live.ts";
 import { safeguardLive } from "./safeguard-live.ts";
 import { sailpointLive } from "./sailpoint-live.ts";
@@ -30,6 +31,8 @@ export const CONNECTORS: Record<string, Connector> = {
   gcp: { id: "gcp", mapper: gcpMapper, usage: "per-identity", live: gcpLive },
   // Tokens and SSO credentials carry their last use; a deploy key, its one grant's.
   github: { id: "github", mapper: githubMapper, usage: "per-grant", live: githubLive },
+  // Legacy token Secrets carry the day they were last used; projected tokens nothing.
+  kubernetes: { id: "kubernetes", mapper: kubernetesMapper, usage: "none", live: kubernetesLive },
   okta: { id: "okta", mapper: oktaMapper, usage: "per-grant", live: oktaLive },
   // The csv mapper grades each record from what its csv-map.json maps.
   csv: { id: "csv", mapper: csvMapper, usage: "none" },
