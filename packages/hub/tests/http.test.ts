@@ -78,7 +78,12 @@ test("errors name the method, host, path and status, never a header or the query
 
 test("a call past its deadline is a timeout", async () => {
   const c = new ReadOnlyClient({ ...POLICY, deadlineMs: 20 }, {
-    fetch: (_u, init) => new Promise((_r, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason))),
+    // A real fetch holds a socket open; this fake holds a timer, or AbortSignal.timeout's unref'd
+    // timer would let the event loop end before the deadline fires.
+    fetch: (_u, init) => new Promise((_r, reject) => {
+      const hold = setTimeout(() => reject(new Error("the deadline never fired")), 5_000);
+      init.signal!.addEventListener("abort", () => { clearTimeout(hold); reject(init.signal!.reason); });
+    }),
   });
   await assert.rejects(c.get("https://api.example.com/slow"), /GET api\.example\.com\/slow timed out/);
 });
