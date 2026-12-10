@@ -1,0 +1,8 @@
+{
+  "version": 1, "etag": "BwYfakePolicy=",
+  "bindings": [
+    { "role": "roles/owner", "members": ["user:dana.owner@contoso.example", "serviceAccount:legacy-deployer@contoso-prod.iam.gserviceaccount.com"] },
+    { "role": "roles/bigquery.dataEditor", "members": ["serviceAccount:svc-billing@contoso-prod.iam.gserviceaccount.com"] },
+    { "role": "roles/storage.objectViewer", "members": ["serviceAccount:svc-billing@contoso-prod.iam.gserviceaccount.com", "serviceAccount:old-etl@contoso-prod.iam.gserviceaccount.com"] }
+  ]
+}

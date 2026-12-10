@@ -83,6 +83,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   Reads every account (the list can't be filtered on `isMachine`) and keeps only machine
   accounts, then their entitlements and owners. Password, token and OAuth-client paths are
   refused. Built from SailPoint's public OpenAPI specs; not yet run against a tenant.
+- **`gcp`** (Google Cloud). Config: `projects` (project ids) and `accessToken`, a reference to a
+  command that prints a token, usually `cmd:gcloud auth print-access-token`; no key file is read.
+  Per project it reads the service accounts, their user-managed keys, the project's IAM policy
+  (people in it are dropped before a page is kept) and Policy Analyzer's last authentication for
+  accounts and keys. Needs `iam.serviceAccounts.list`, `iam.serviceAccountKeys.list` and
+  `resourcemanager.projects.getIamPolicy` (Security Reviewer has them), plus Activity Analysis
+  Viewer for last use; without the last two the sync goes on with a `Note:`. Signing and
+  token-minting calls are refused. Built from Google's public docs; not yet run against a project.
 - **`okta`** (Okta management API). Config: `domain` (e.g. `acme.okta.com`), then `accessToken`
   (a reference to a command that prints an OAuth access token from a service app granted
   `okta.clients.read`, `okta.appGrants.read`, `okta.logs.read` and `okta.apiTokens.read`) or

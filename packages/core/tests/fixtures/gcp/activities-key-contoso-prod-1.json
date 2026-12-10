@@ -1,0 +1,9 @@
+{
+  "activities": [
+    { "fullResourceName": "//iam.googleapis.com/projects/contoso-prod/serviceAccounts/legacy-deployer@contoso-prod.iam.gserviceaccount.com/keys/0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+      "activityType": "serviceAccountKeyLastAuthentication", "observationPeriod": { "startTime": "2026-02-10T07:00:00Z", "endTime": "2026-11-03T07:00:00Z" },
+      "activity": {
+        "serviceAccountKey": { "projectNumber": "123456789012", "serviceAccountId": "104000000000000000002",
+          "fullResourceName": "//iam.googleapis.com/projects/contoso-prod/serviceAccounts/legacy-deployer@contoso-prod.iam.gserviceaccount.com/keys/0a1b2c3d4e5f60718293a4b5c6d7e8f901234567" } } }
+  ]
+}

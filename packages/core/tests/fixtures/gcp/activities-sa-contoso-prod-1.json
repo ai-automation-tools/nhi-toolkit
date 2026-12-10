@@ -1,0 +1,11 @@
+{
+  "activities": [
+    { "fullResourceName": "//iam.googleapis.com/projects/contoso-prod/serviceAccounts/svc-billing@contoso-prod.iam.gserviceaccount.com",
+      "activityType": "serviceAccountLastAuthentication", "observationPeriod": { "startTime": "2026-02-10T07:00:00Z", "endTime": "2026-11-03T07:00:00Z" },
+      "activity": { "lastAuthenticatedTime": "2026-11-02T07:00:00Z",
+        "serviceAccount": { "projectNumber": "123456789012", "fullResourceName": "//iam.googleapis.com/projects/contoso-prod/serviceAccounts/svc-billing@contoso-prod.iam.gserviceaccount.com", "serviceAccountId": "104000000000000000001" } } },
+    { "fullResourceName": "//iam.googleapis.com/projects/contoso-prod/serviceAccounts/legacy-deployer@contoso-prod.iam.gserviceaccount.com",
+      "activityType": "serviceAccountLastAuthentication", "observationPeriod": { "startTime": "2026-02-10T07:00:00Z", "endTime": "2026-11-03T07:00:00Z" },
+      "activity": { "serviceAccount": { "projectNumber": "123456789012", "fullResourceName": "//iam.googleapis.com/projects/contoso-prod/serviceAccounts/legacy-deployer@contoso-prod.iam.gserviceaccount.com", "serviceAccountId": "104000000000000000002" } } }
+  ]
+}
