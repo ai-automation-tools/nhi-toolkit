@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- *Hub Phase 4* Okta: API service integrations become third-party apps with their granted scopes; one that is also a listed service app is tagged there instead of listed twice.
 - *Hub Phase 4* SailPoint ISC: accounts ISC recommends as machine or agent but hasn't classified become identities tagged `unclassified` and `recommended:<type>/<method>`.
 - *Hub Phase 4* Google Cloud: with `scope` set, roles bound to service accounts on the organisation, folders and single resources are read through Cloud Asset `searchAllIamPolicies`.
 - *Hub Phase 4* AWS: IAM users without a console password are read as non-human, with their own and their groups' policies, their active access keys and each key's last use. File mode reads users only with `console-users.json`.

@@ -6,7 +6,7 @@
 // Config: { "domain": "acme.okta.com", "accessToken": "cmd:<prints an OAuth access token>" }
 //     or: { "domain": "acme.okta.com", "apiToken": "env:NHI_OKTA_TOKEN" }   (an SSWS API token)
 // Least privilege: an OAuth service app granted okta.clients.read, okta.appGrants.read,
-// okta.logs.read and okta.apiTokens.read; or an API token made by a Read-Only Administrator.
+// okta.logs.read, okta.apiTokens.read and okta.oauthIntegrations.read; or an API token made by a Read-Only Administrator.
 // Without the System Log or the API-token list the sync goes on and says what it skipped.
 // ponytail: no private_key_jwt or DPoP exchange here; a `cmd:` that prints a token covers it.
 import { InventoryError, OKTA_WINDOW_DAYS, type InputFile } from "@nhi-toolkit/core";
@@ -84,6 +84,7 @@ export const oktaLive: LiveSource = {
       return logs;
     }));
     out.push(...await optional(warn, "Okta", "API tokens", "okta.apiTokens.read", () => pages(client, `${base}/api/v1/api-tokens`, h, "api-tokens")));
+    out.push(...await optional(warn, "Okta", "API service integrations", "okta.oauthIntegrations.read", () => pages(client, `${base}/integrations/api/v1/api-services?limit=200`, h, "api-services")));
     return out;
   },
 };

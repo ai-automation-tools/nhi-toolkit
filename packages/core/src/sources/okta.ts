@@ -10,11 +10,15 @@
 // https://developer.okta.com/docs/api/openapi/okta-management/management/tags/apitoken/other/listapitokens
 //   (active tokens' metadata only; checked 2026-12-10: no token value and no last-used field, and the
 //   reference names the field `name` while its example says `tokenName`, so both are read)
+// https://developer.okta.com/docs/api/openapi/okta-management/management/tags/apiserviceintegrations/other/listapiserviceintegrationinstances
+//   (checked 2026-12-10: id, type, name, createdAt, createdBy, grantedScopes; the reference doesn't
+//   say whether an instance also lists as an OAuth client, so one whose id or client link matches a
+//   listed service app is folded into that app instead of listed twice)
 // Okta documents neither which LogEvent field names the OAuth client nor where a token's scopes
 // sit, and says debugData keys "aren't guaranteed to be stable". So events are matched to an app
 // by actor id, the scopes are read from debugData.grantedScopes, and the evidence says both are
 // inference.
-import { isoTime, readJson } from "../json.ts";
+import { InventoryError, isoTime, readJson } from "../json.ts";
 import type { Mapper, SourceNotes } from "../mapper.ts";
 import type { Access, Grant, Identity, InputFile } from "../types.ts";
 
@@ -44,7 +48,7 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
-type Kind = "client" | "grant" | "event" | "token";
+type Kind = "client" | "grant" | "event" | "token" | "integration";
 /** `_links.self.href`; the API token reference spells the object `_link` in one place. */
 const selfHref = (o: Obj) => {
   const l = isObj(o._links) ? o._links : isObj(o._link) ? o._link : {};
@@ -54,6 +58,7 @@ function kindOf(o: Obj): Kind | null {
   if (typeof o.client_id === "string" && typeof o.application_type === "string") return "client";
   if (typeof o.scopeId === "string" && typeof o.issuer === "string") return "grant";
   if (typeof o.eventType === "string" && typeof o.published === "string" && typeof o.uuid === "string") return "event";
+  if (typeof o.id === "string" && typeof o.type === "string" && Array.isArray(o.grantedScopes)) return "integration";
   if (typeof o.id === "string" && (typeof o.tokenWindow === "string" || /\/api\/v1\/api-tokens\//.test(selfHref(o)))) return "token";
   return null;
 }
@@ -75,6 +80,7 @@ const latest = (times: (string | null)[]) => times.filter((t): t is string => t 
 
 function read(files: InputFile[], asOf: Date) {
   const all = files.flatMap((f) => (docs(readJson(f)) ?? []).map((o) => ({ file: f.name, o, kind: kindOf(o)! })));
+  if (all.some((i) => i.kind === "integration" && "clientSecret" in i.o)) throw new InventoryError("an API service integration page holds a client secret; export the list only, and delete that file");
   const since = asOf.getTime() - OKTA_WINDOW_DAYS * DAY;
   const logFiles = [...new Set(all.filter((i) => i.kind === "event").map((i) => i.file))];
   const events = all
@@ -152,7 +158,36 @@ function read(files: InputFile[], asOf: Date) {
     };
     return { identity, sources: [file], readOnly: [] as string[] };
   });
-  return [...apps, ...tokens];
+  // API service integrations (OIN apps an admin authorised with Okta management scopes): another
+  // publisher's app. One that is also a listed service app is tagged there; the rest are listed.
+  const byId = new Map(apps.map((a) => [a.identity.id.slice("okta:app/".length), a]));
+  const integrations = all.filter((i) => i.kind === "integration").flatMap(({ file, o }) => {
+    const id = str(o.id);
+    const link = isObj(o._links) && isObj(o._links.client) ? str(o._links.client.href).split("/").pop() ?? "" : "";
+    const tags = ["third-party", `integration:${str(o.type)}`, ...(str(o.name) ? [`publisher:${str(o.name)}`] : [])];
+    const known = byId.get(id) ?? byId.get(link);
+    if (known) {
+      known.identity.tags = [...(known.identity.tags ?? []), ...tags];
+      known.sources = [...new Set([...known.sources, file])].sort();
+      return [];
+    }
+    const created = isoTime(o.createdAt, file);
+    const identity: Identity = {
+      id: `okta:app/${id}`,
+      kind: "service-account",
+      platform: "okta",
+      displayName: str(o.name) || str(o.type) || id,
+      // createdBy is the admin's user id, as for API tokens.
+      owner: str(o.createdBy) ? { name: str(o.createdBy) } : null,
+      status: "active",
+      createdAt: created,
+      grants: (o.grantedScopes as unknown[]).map(String).map((scope): Grant => ({ id: `${id}/${scope}`, resource: "okta:org", permission: scope, access: access(scope), grantedAt: created, usageKnown: false })),
+      tags,
+      usageLevel: "none",
+    };
+    return [{ identity, sources: [file], readOnly: [] as string[] }];
+  });
+  return [...apps, ...tokens, ...integrations];
 }
 
 export const oktaMapper: Mapper = {
