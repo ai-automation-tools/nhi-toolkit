@@ -8,7 +8,7 @@ passed by reference, and records of the same account in different sources are li
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, sailpoint, vault, scim, github, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, sailpoint, vault, scim, github, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -77,6 +77,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   to inventory, never Use or Retrieve accounts. Secret, check-out and rotation paths are refused,
   and a list page holding a secret value stops the sync. Built from CyberArk's public API docs
   and `ark-sdk-python`; not yet run against a tenant.
+- **`beyondtrust`** (BeyondTrust Password Safe, public API v3). Config: `host`, then `clientId` and
+  `clientSecret` (the secret by reference) or `accessToken`. The client is an Application user on an
+  API Access Policy, with Password Safe System Management (Read) and Account Management (Read).
+  Reads managed systems, then each system's managed accounts: one privileged account each, keyed
+  `pam:<system>/<account>` plus its DN and UPN, with its rotation schedule and last change.
+  Credential, request, session and change paths are refused; Description and
+  ReleaseNotificationEmail never leave the pull. Built from BeyondTrust's public API reference;
+  not yet run against an instance.
 - **`sailpoint`** (SailPoint Identity Security Cloud, v2025 API). Config: `tenant` (the name
   before `.api.identitynow.com`), then `clientId` and `clientSecret` (a personal access token;
   the secret by reference) or `accessToken` (a reference to a command that prints a token). The

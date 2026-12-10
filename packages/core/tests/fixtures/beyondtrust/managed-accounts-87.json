@@ -1,0 +1,3 @@
+[ { "ManagedAccountID": 1042, "ManagedSystemID": 87, "AccountName": "root", "DomainName": null, "DistinguishedName": null, "UserPrincipalName": null, "SAMAccountName": null,
+    "Description": "Local root", "AutoManagementFlag": true, "ChangeFrequencyType": "xdays", "ChangeFrequencyDays": 30,
+    "LastChangeDate": "2026-10-20T23:30:00Z", "NextChangeDate": "2026-11-19T23:30:00Z", "IsChanging": false, "ChangeState": 0, "WorkgroupID": 3, "ApiEnabled": false, "ReleaseNotificationEmail": "ops@contoso.example" } ]

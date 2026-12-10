@@ -126,7 +126,7 @@ ${accountCards(e)}
 <section id="about" aria-labelledby="about-h">
   <p class="eyebrow">Run it yourself</p>
   <h2 id="about-h">The same commands, on your exports</h2>
-  <p class="sub">Every source here was read from exported pages. Nine of the eleven sources can also be pulled live, read-only, with credentials passed by reference. See the <a href="https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources">docs</a>, one page per source.</p>
+  <p class="sub">Every source here was read from exported pages. Ten of the twelve sources can also be pulled live, read-only, with credentials passed by reference. See the <a href="https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources">docs</a>, one page per source.</p>
   <pre>nhi sync entra:contoso --from entra-export
 nhi sync safeguard:prod --from safeguard-export
 nhi sync scim:iga --from iga-export

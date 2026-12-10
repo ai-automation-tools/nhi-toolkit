@@ -1,7 +1,8 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, csvMapper, cyberarkMapper, entraMapper, gcpMapper, githubMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, vaultMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, entraMapper, gcpMapper, githubMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, vaultMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
+import { beyondtrustLive } from "./beyondtrust-live.ts";
 import { cyberarkLive } from "./cyberark-live.ts";
 import { entraLive } from "./entra-live.ts";
 import { gcpLive } from "./gcp-live.ts";
@@ -36,6 +37,8 @@ export const CONNECTORS: Record<string, Connector> = {
   safeguard: { id: "safeguard", mapper: safeguardMapper, usage: "none", live: safeguardLive },
   // The Accounts list records no check-out; activities would, and aren't read.
   cyberark: { id: "cyberark", mapper: cyberarkMapper, usage: "none", live: cyberarkLive },
+  // Managed-account lists record no request or release.
+  beyondtrust: { id: "beyondtrust", mapper: beyondtrustMapper, usage: "none", live: beyondtrustLive },
   // ISC's account list keeps no record of use; account usage insights need a manage scope.
   sailpoint: { id: "sailpoint", mapper: sailpointMapper, usage: "none", live: sailpointLive },
   // Entities and AppRole secret IDs carry no record of use.

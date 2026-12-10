@@ -5,6 +5,7 @@ export * from "./correlate.ts";
 export * from "./mapper.ts";
 export * from "./ownership.ts";
 export * from "./sources/aws.ts";
+export * from "./sources/beyondtrust.ts";
 export * from "./sources/entra.ts";
 export * from "./sources/gcp.ts";
 export * from "./sources/github.ts";

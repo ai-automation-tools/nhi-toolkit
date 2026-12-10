@@ -13,6 +13,17 @@
       "verified": false
     },
     {
+      "id": "beyondtrust",
+      "name": "BeyondTrust Password Safe",
+      "category": "pam",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "none",
+      "verified": false
+    },
+    {
       "id": "csv",
       "name": "CSV export",
       "category": "file",
