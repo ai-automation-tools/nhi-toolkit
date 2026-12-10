@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- The Okta importer reads API-token metadata (`GET /api/v1/api-tokens` pages) as identities; this tool's v0.1 import writes their v0.2 kind `api-key`, and any other kind v0.1 lacks, as `other`.
 - `package.json` exports `scope-drift-trimmer/engine` (`src/engine.ts`), so the hub's `nhi mcp` can run the analyzer in-process.
 - `sdt analyze` reads an `nhi export`: the mappers' notes under `x["nhi-hub"]` and the earliest `syncs[].dataTime` as the data's time, so its findings match analyzing the same exports directly (a test pins it). `exported-at.json` handling moved to core.
 - `sdt analyze` also reads the inventory schema v0.2 draft (`packages/core`) and writes its output in the input's version, v0.2 fields unchanged. Any other `schemaVersion` still exits 2. Export imports still write v0.1.

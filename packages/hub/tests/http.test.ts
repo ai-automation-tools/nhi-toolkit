@@ -57,6 +57,24 @@ test("429 and 503 retry with Retry-After or backoff, at most MAX_TRIES times", a
   assert.equal(always.sleeps.length, MAX_TRIES - 1);
 });
 
+test("getLinked returns the Link rel=next URL among several links, or null", async () => {
+  const link = '<https://api.example.com/v1/logs?limit=2>; rel="self", <https://api.example.com/v1/logs?after=x>; rel="next"';
+  const { c } = client({
+    "GET https://api.example.com/v1/logs?limit=2": new Response("[1]", { headers: { link } }),
+    "GET https://api.example.com/v1/logs?after=x": new Response("[2]", { headers: { link: '<https://api.example.com/v1/logs?after=x>; rel="self"' } }),
+  });
+  assert.deepEqual(await c.getLinked("https://api.example.com/v1/logs?limit=2"), { body: [1], next: "https://api.example.com/v1/logs?after=x" });
+  assert.deepEqual(await c.getLinked("https://api.example.com/v1/logs?after=x"), { body: [2], next: null });
+});
+
+test("a 429 with only Okta's x-rate-limit-reset waits until that second", async () => {
+  const answers = [new Response("", { status: 429, headers: { "x-rate-limit-reset": "1000005" } }), Response.json([])];
+  let n = 0;
+  const { c, sleeps } = client({}, { fetch: async () => answers[n++], now: () => 1_000_000_000 });
+  assert.deepEqual(await c.get("https://api.example.com/v1/x"), []);
+  assert.deepEqual(sleeps, [5000]);
+});
+
 test("retryDelay reads seconds or a date, caps at 30 s, and jitters the backoff", () => {
   assert.equal(retryDelay(1, "3", () => 0.5, 0), 3000);
   assert.equal(retryDelay(1, new Date(10_000).toUTCString(), () => 0.5, 4_000), 6000);

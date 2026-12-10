@@ -2,6 +2,7 @@
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
 import { awsMapper, csvMapper, entraMapper, oktaMapper, safeguardMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { entraLive } from "./entra-live.ts";
+import { oktaLive } from "./okta-live.ts";
 import { safeguardLive } from "./safeguard-live.ts";
 import type { LiveSource } from "./live.ts";
 
@@ -18,7 +19,7 @@ export const CONNECTORS: Record<string, Connector> = {
   aws: { id: "aws", mapper: awsMapper, usage: "per-grant" },
   // Entra records sign-ins per app, not per permission.
   entra: { id: "entra", mapper: entraMapper, usage: "per-identity", live: entraLive },
-  okta: { id: "okta", mapper: oktaMapper, usage: "per-grant" },
+  okta: { id: "okta", mapper: oktaMapper, usage: "per-grant", live: oktaLive },
   // The csv mapper grades each record from what its csv-map.json maps.
   csv: { id: "csv", mapper: csvMapper, usage: "none" },
   scim: { id: "scim", mapper: scimMapper, usage: "none" },

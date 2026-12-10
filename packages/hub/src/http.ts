@@ -1,8 +1,8 @@
 // The only way a connector reaches the network (ADR-002): GET, plus the POSTs a connector lists
 // as reads (token endpoints); https to allowlisted hosts only; never a path the connector denies
-// (credential retrieval). A deadline per call, retry on 429 and 503 honouring Retry-After with
-// jittered backoff, and errors that never carry a header.
-import { InventoryError } from "@nhi-toolkit/core";
+// (credential retrieval). A deadline per call, retry on 429 and 503 honouring Retry-After (or
+// Okta's x-rate-limit-reset) with jittered backoff, and errors that never carry a header.
+import { InventoryError, type InputFile } from "@nhi-toolkit/core";
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -64,13 +64,19 @@ export class ReadOnlyClient {
     this.now = deps.now ?? Date.now;
   }
 
-  get(url: string, headers: Record<string, string> = {}): Promise<unknown> {
-    return this.send("GET", url, headers);
+  async get(url: string, headers: Record<string, string> = {}): Promise<unknown> {
+    return (await this.send("GET", url, headers)).body;
+  }
+
+  /** A GET that pages by Link header (RFC 8288): the body, and the rel="next" URL if there is one. */
+  async getLinked(url: string, headers: Record<string, string> = {}): Promise<{ body: unknown; next: string | null }> {
+    const res = await this.send("GET", url, headers);
+    return { body: res.body, next: /<([^>]+)>\s*;\s*rel="?next"?/.exec(res.headers.get("link") ?? "")?.[1] ?? null };
   }
 
   /** A POST that reads: only to a URL the connector lists in readPosts. */
-  post(url: string, body: string, headers: Record<string, string> = {}): Promise<unknown> {
-    return this.send("POST", url, headers, body);
+  async post(url: string, body: string, headers: Record<string, string> = {}): Promise<unknown> {
+    return (await this.send("POST", url, headers, body)).body;
   }
 
   private check(method: string, url: string): URL {
@@ -92,7 +98,7 @@ export class ReadOnlyClient {
     return u;
   }
 
-  private async send(method: "GET" | "POST", url: string, headers: Record<string, string>, body?: string): Promise<unknown> {
+  private async send(method: "GET" | "POST", url: string, headers: Record<string, string>, body?: string): Promise<{ body: unknown; headers: Headers }> {
     const u = this.check(method, url);
     const where = `${method} ${u.host}${u.pathname}`;
     for (let n = 1; ; n++) {
@@ -110,7 +116,10 @@ export class ReadOnlyClient {
       }
       if ((res.status === 429 || res.status === 503) && n < MAX_TRIES) {
         await res.body?.cancel();
-        await this.sleep(retryDelay(n, res.headers.get("retry-after"), this.random, this.now()));
+        // Okta sends no Retry-After, only the epoch second its window resets.
+        const reset = res.headers.get("x-rate-limit-reset");
+        const after = res.headers.get("retry-after") ?? (reset && /^\d+$/.test(reset) ? String(Math.max(0, Number(reset) - this.now() / 1000)) : null);
+        await this.sleep(retryDelay(n, after, this.random, this.now()));
         continue;
       }
       if (!res.ok) {
@@ -119,10 +128,23 @@ export class ReadOnlyClient {
       }
       const text = await res.text();
       try {
-        return JSON.parse(text);
+        return { body: JSON.parse(text), headers: res.headers };
       } catch {
         throw new HttpError(`${where} answered with something that isn't JSON`, res.status);
       }
     }
+  }
+}
+
+/** A page the sync can do without: on 403 or 404 it is skipped, with a warning. */
+export async function optional(warn: (m: string) => void, service: string, what: string, need: string, pull: () => Promise<InputFile[]>): Promise<InputFile[]> {
+  try {
+    return await pull();
+  } catch (e) {
+    if (e instanceof HttpError && (e.status === 403 || e.status === 404)) {
+      warn(`skipped ${what}: ${service} answered ${e.status} (needs ${need})`);
+      return [];
+    }
+    throw e;
   }
 }
