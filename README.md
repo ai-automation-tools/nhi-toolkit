@@ -35,9 +35,13 @@ to AI agents over a read-only MCP server. Credentials are passed by reference, n
 every connector is read-only, enforced in code; file mode stays the default.
 [ADR-002](docs/decisions/adr-002-live-inventory-hub.md) records the decision and the
 [roadmap](docs/ROADMAP.md) the build order. **Built so far:** [`packages/hub`](packages/hub/README.md)
-syncs AWS, Entra ID, Okta, SCIM 2.0 servers (IdentityIQ among them) and any system that can write a CSV from exported files into local snapshots and exports one inventory
-for the analyzers, shows what changed between syncs (`nhi diff`), and serves it all to AI agents
-over a read-only MCP server (`nhi mcp`). Live pulls and cross-source links are not built yet.
+syncs AWS, Entra ID, Okta, One Identity Safeguard, SCIM 2.0 servers (IdentityIQ among them) and
+any system that can write a CSV from exported files into local snapshots, and pulls Entra ID and
+Safeguard live, read-only. It links the same account across sources by exact keys (a vaulted
+account, its IGA record), takes each one's owner by source precedence, exports one inventory for
+the analyzers, shows what changed between syncs (`nhi diff`), and serves it all to AI agents over
+a read-only MCP server (`nhi mcp`). The live connectors are built from public vendor docs and
+fictional data, and haven't yet been run against a real tenant or appliance.
 
 ## 🧰 The analyzers
 
@@ -45,6 +49,8 @@ over a read-only MCP server (`nhi mcp`). Live pulls and cross-source links are n
 |:---|:---|:---|:---|
 | ✂️ [**Scope Drift Trimmer**](tools/scope-drift-trimmer/) | What was this identity granted, what did it use, how sure are we, and what's the trim? | `sdt analyze` | [README](tools/scope-drift-trimmer/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/scope-drift-trimmer/) |
 | 👻 [**GhostGrant**](tools/ghost-grant/) | We retired this agent. Are its credentials really dead, and do they stay dead? | `ghostgrant check` | [README](tools/ghost-grant/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) |
+| 🔐 [**Unvaulted Privileged**](tools/unvaulted-privileged/) | Which privileged identities hold a secret that no PAM vault holds? | `nhi-unvaulted` | [README](tools/unvaulted-privileged/README.md) |
+| 🧭 [**Orphan Owner**](tools/orphan-owner/) | Which identities have no owner, an owner who left, or sources that disagree on the owner? | `nhi-orphans` | [README](tools/orphan-owner/README.md) |
 
 They share the Agent Security Suite's [inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
 one copy of it in [`packages/core`](packages/core/), so one tool's output is the next one's input: Scope Drift Trimmer flags a dormant identity, you

@@ -20,7 +20,9 @@
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",
     "@nhi-toolkit/core": "*",
+    "orphan-owner": "*",
     "scope-drift-trimmer": "*",
+    "unvaulted-privileged": "*",
     "zod": "^4.2.0"
   },
   "devDependencies": {

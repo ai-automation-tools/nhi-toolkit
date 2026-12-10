@@ -103,11 +103,24 @@ function keysOf(user: Obj, emails: string[], map: ScimMap): string[] {
   return [...new Set(keys.filter((k): k is string => k !== null))];
 }
 
-function owner(user: Obj, path: string | undefined): Identity["owner"] | undefined {
+/**
+ * The owner the map's attribute names. A reference to a user in these pages adds that user's
+ * primary email and, when the server says the account is disabled, `active: false`: a leaver.
+ */
+function owner(user: Obj, path: string | undefined, users: Map<string, { resource: Obj }>): Identity["owner"] | undefined {
   if (!path) return undefined;
   const v = attribute(user, path);
   const name = isObj(v) ? (get(v, "displayName") ?? get(v, "value")) : v;
-  return typeof name === "string" && name !== "" ? { name } : null;
+  if (typeof name !== "string" || name === "") return null;
+  const ref = isObj(v) && typeof get(v, "value") === "string" ? users.get(get(v, "value") as string)?.resource : undefined;
+  if (!ref) return { name };
+  const emails = ((get(ref, "emails") as unknown[] | undefined) ?? []).filter(isObj);
+  const email = get(emails.find((e) => get(e, "primary") === true) ?? emails[0] ?? {}, "value");
+  return {
+    name: typeof get(ref, "displayName") === "string" ? (get(ref, "displayName") as string) : name,
+    ...(typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && { email }),
+    ...(get(ref, "active") === false && { active: false }),
+  };
 }
 
 export const scimMapper: Mapper = {
@@ -143,7 +156,7 @@ export const scimMapper: Mapper = {
       }));
       const emails = ((get(u, "emails") as unknown[] | undefined) ?? []).map((e) => get(e, "value")).filter((e): e is string => typeof e === "string");
       const active = get(u, "active");
-      const who = owner(u, map.owner);
+      const who = owner(u, map.owner, users);
       const used = map.lastUsedAt ? attribute(u, map.lastUsedAt) : undefined;
       out.push({
         id: `${map.platform}:${uid}`,

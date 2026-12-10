@@ -20,7 +20,8 @@ test("NHIs only, by the mapped attribute, with owner, status, group grants and e
     ["identityiq:8a00f5", "service-account", "disabled"],
   ]);
   const [payroll, rpa, ldap] = ids;
-  assert.deepEqual(payroll.owner, { name: "Jane Doe" });
+  assert.deepEqual(payroll.owner, { name: "Jane Doe", email: "jane.doe@example.com" }, "a referenced owner gains their email");
+  assert.deepEqual(ids.find((i) => i.id === "identityiq:8a00f5")!.owner, { name: "Alex Smith", email: "alex.smith@example.com", active: false }, "an owner disabled in the IGA is a leaver");
   assert.equal(rpa.owner, null, "a mapped owner attribute left empty is none on record");
   assert.deepEqual(payroll.correlationKeys, ["email:svc-payroll-batch@example.com"]);
   assert.deepEqual(payroll.grants, [{ id: "group/g-100", resource: "identityiq:group/Finance Admins", permission: "member", usageKnown: false }]);

@@ -15,7 +15,7 @@
       "userName": "asmith",
       "displayName": "Alex Smith",
       "userType": "Contractor",
-      "active": true,
+      "active": false,
       "meta": {
         "resourceType": "User",
         "created": "2024-01-15T09:00:00Z",

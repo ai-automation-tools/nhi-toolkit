@@ -76,13 +76,21 @@ test("search, get, grants and credentials read the newest snapshot of every sour
   assert.deepEqual([missing.isError, missing.text], [true, "no identity nope:1"]);
 });
 
-test("findings and run_analyzer run Scope Drift Trimmer over the inventory", async () => {
+test("findings and run_analyzer run every analyzer over the inventory", async () => {
   const { call } = await connect({ home: seeded() });
   const run = await call("run_analyzer", { analyzer: "scope-drift-trimmer" });
   assert.match(run.json.summary, /^sdt /);
+  let highs = run.json.counts.high;
+  for (const analyzer of ["unvaulted-privileged", "orphan-owner"]) {
+    const r = await call("run_analyzer", { analyzer });
+    assert.equal(r.json.analyzer, analyzer);
+    highs += r.json.counts.high;
+  }
   const high = await call("list_findings", { severity: "high" });
-  assert.equal(high.json.total, run.json.counts.high);
-  assert.ok(high.json.items.every((f: { severity: string; ruleId: string }) => f.severity === "high" && f.ruleId.startsWith("scope-drift-trimmer/")));
+  assert.equal(high.json.total, highs, "list_findings is every analyzer's findings");
+  assert.ok(high.json.items.every((f: { severity: string }) => f.severity === "high"));
+  const all = await call("list_findings", { limit: 200 });
+  assert.ok(all.json.items.some((f: { ruleId: string }) => f.ruleId.startsWith("orphan-owner/")), "orphan-owner's findings are listed too");
 });
 
 test("--instance limits every tool to the sources named", async () => {
