@@ -115,7 +115,10 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   accounts and keys. Needs `iam.serviceAccounts.list`, `iam.serviceAccountKeys.list` and
   `resourcemanager.projects.getIamPolicy` (Security Reviewer has them), plus Activity Analysis
   Viewer for last use; without the last two the sync goes on with a `Note:`. Signing and
-  token-minting calls are refused. Built from Google's public docs; not yet run against a project.
+  token-minting calls are refused. With `scope` (`organizations/<n>` or `folders/<n>`) it also reads
+  Cloud Asset `searchAllIamPolicies` for roles on the organisation, folders and single resources
+  (`cloudasset.assets.searchAllIamPolicies`, in Security Reviewer). Built from Google's public docs;
+  not yet run against a project.
 - **`github`** (GitHub REST API, github.com). Config: `org` and `token`, a reference to a command
   that prints a token (`cmd:gh auth token`, or a script that mints a GitHub App installation
   token, which is the only kind that can list fine-grained tokens). Reads the org's app

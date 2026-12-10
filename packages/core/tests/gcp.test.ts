@@ -20,7 +20,14 @@ test("service accounts, their roles, keys and Policy Analyzer's last authenticat
   // Used recently: per-role use is unknown. Never used: every role judged over the observed 266 days.
   assert.deepEqual(billing.grants!.map((g) => [g.permission, g.access, g.usageKnown]), [
     ["roles/bigquery.dataEditor", "write", false], ["roles/storage.objectViewer", "read", false],
+    ["roles/compute.viewer", "read", false], ["roles/storage.objectAdmin", "admin", false],
   ]);
+  // Cloud Asset search: roles on a folder and a bucket; the project-level result is skipped.
+  assert.deepEqual(billing.grants!.slice(2).map((g) => [g.id, g.resource]), [
+    ["folders/200000000002/roles/compute.viewer", "gcp:folders/200000000002"],
+    ["storage.googleapis.com/projects/_/buckets/contoso-invoices/roles/storage.objectAdmin", "gcp:storage.googleapis.com/projects/_/buckets/contoso-invoices"],
+  ]);
+  assert.deepEqual(etl.grants!.map((g) => [g.id, g.access]), [["contoso-prod/roles/storage.objectViewer", "read"], ["organizations/100000000001/roles/resourcemanager.organizationAdmin", "admin"]]);
   assert.deepEqual(deployer.grants, [{ id: "contoso-prod/roles/owner", resource: "gcp:projects/contoso-prod", permission: "roles/owner", access: "admin", lastUsedAt: null, usageKnown: true, observationDays: 266 }]);
   assert.equal(etl.grants![0].usageKnown, false);
   // The disabled key is dropped; the live one never expires and was never used.

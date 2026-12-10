@@ -1,0 +1,12 @@
+{
+  "results": [
+    { "resource": "//cloudresourcemanager.googleapis.com/organizations/100000000001", "assetType": "cloudresourcemanager.googleapis.com/Organization", "organization": "organizations/100000000001",
+      "policy": { "bindings": [ { "role": "roles/resourcemanager.organizationAdmin", "members": ["serviceAccount:old-etl@contoso-prod.iam.gserviceaccount.com"] } ] } },
+    { "resource": "//cloudresourcemanager.googleapis.com/folders/200000000002", "assetType": "cloudresourcemanager.googleapis.com/Folder", "folders": ["folders/200000000002"], "organization": "organizations/100000000001",
+      "policy": { "bindings": [ { "role": "roles/compute.viewer", "members": ["serviceAccount:svc-billing@contoso-prod.iam.gserviceaccount.com", "serviceAccount:someone-else@other-proj.iam.gserviceaccount.com"] } ] } },
+    { "resource": "//storage.googleapis.com/projects/_/buckets/contoso-invoices", "assetType": "storage.googleapis.com/Bucket", "project": "projects/300000000003",
+      "policy": { "bindings": [ { "role": "roles/storage.objectAdmin", "members": ["serviceAccount:svc-billing@contoso-prod.iam.gserviceaccount.com"] } ] } },
+    { "resource": "//cloudresourcemanager.googleapis.com/projects/300000000003", "assetType": "cloudresourcemanager.googleapis.com/Project", "project": "projects/300000000003",
+      "policy": { "bindings": [ { "role": "roles/owner", "members": ["serviceAccount:legacy-deployer@contoso-prod.iam.gserviceaccount.com"] } ] } }
+  ]
+}
