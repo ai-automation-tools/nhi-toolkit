@@ -54,6 +54,7 @@ fictional data, and haven't yet been run against a real tenant or appliance.
 | ⏳ [**Credential Age**](tools/credential-age/) | Which secrets are too old, never expire, or were never used? | `nhi-credential-age` | [README](tools/credential-age/README.md) |
 | 🪪 [**Prefer Federated**](tools/prefer-federated/) | Which identities sign in with a static secret where federation would do? | `nhi-prefer-federated` | [README](tools/prefer-federated/README.md) |
 | 🧩 [**Third-Party App**](tools/third-party-app/) | Which vendor apps can administer or write to your tenant or org, and which are unused? | `nhi-third-party` | [README](tools/third-party-app/README.md) |
+| 📈 [**Drift**](tools/drift/) | What access did an identity gain since the last sync? | `nhi-drift` | [README](tools/drift/README.md) |
 
 They share the Agent Security Suite's [inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
 one copy of it in [`packages/core`](packages/core/), so one tool's output is the next one's input: Scope Drift Trimmer flags a dormant identity, you

@@ -81,7 +81,7 @@ test("findings and run_analyzer run every analyzer over the inventory", async ()
   const run = await call("run_analyzer", { analyzer: "scope-drift-trimmer" });
   assert.match(run.json.summary, /^sdt /);
   let highs = run.json.counts.high;
-  for (const analyzer of ["unvaulted-privileged", "orphan-owner", "credential-age", "prefer-federated", "third-party-app"]) {
+  for (const analyzer of ["unvaulted-privileged", "orphan-owner", "credential-age", "prefer-federated", "third-party-app", "drift"]) {
     const r = await call("run_analyzer", { analyzer });
     assert.equal(r.json.analyzer, analyzer);
     highs += r.json.counts.high;
@@ -153,4 +153,21 @@ test("the MCP process loads no connector, HTTP client, secret resolver, sync or 
     const src = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
     assert.doesNotMatch(src, /writeSnapshot\(|writeFileSync|child_process/, f);
   }
+});
+
+test("drift compares each source's newest two snapshots", async () => {
+  const home = seeded();
+  const { call: first } = await connect({ home });
+  const none = await first("run_analyzer", { analyzer: "drift" });
+  assert.deepEqual([none.json.counts.high, none.json.notes], [0, ["No source has two snapshots yet: sync one again to see drift."]]);
+  const doc: Inventory = buildSnapshot("aws:demo", pages("aws"), new Date("2026-12-11T00:00:00Z"));
+  const i = doc.identities.find((x) => x.status === "active")!;
+  i.grants = [...(i.grants ?? []), { id: "policy/AdministratorAccess", resource: "arn:aws:iam::aws:policy/AdministratorAccess", permission: "AdministratorAccess", access: "admin" }];
+  writeSnapshot(home, "aws:demo", doc);
+  const { call } = await connect({ home });
+  const run = await call("run_analyzer", { analyzer: "drift" });
+  assert.equal(run.json.counts.high, 1);
+  assert.deepEqual(Object.keys(run.json.summary), ["aws:demo"]);
+  const found = await call("list_findings", { identityId: i.id, severity: "high" });
+  assert.ok(found.json.items.some((f: { ruleId: string }) => f.ruleId === "drift/admin-grant"));
 });
