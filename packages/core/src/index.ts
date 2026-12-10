@@ -6,6 +6,7 @@ export * from "./sources/aws.ts";
 export * from "./sources/entra.ts";
 export * from "./sources/csv.ts";
 export * from "./sources/okta.ts";
+export * from "./sources/safeguard.ts";
 export * from "./sources/scim.ts";
 export * from "./schema.ts";
 export * from "./secrets.ts";

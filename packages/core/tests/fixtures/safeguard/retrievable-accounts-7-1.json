@@ -1,0 +1,16 @@
+[
+  {
+    "AccountId": 101,
+    "AccountName": "svc-sql",
+    "Asset": {
+      "Id": 11,
+      "Name": "contoso.example"
+    },
+    "DomainName": "contoso.example",
+    "AccountType": "Directory",
+    "IpRestrictions": [
+      "10.0.50.0/24"
+    ],
+    "AccountDisabled": false
+  }
+]

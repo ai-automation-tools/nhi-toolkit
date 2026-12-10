@@ -1,7 +1,8 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, csvMapper, entraMapper, oktaMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, csvMapper, entraMapper, oktaMapper, safeguardMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { entraLive } from "./entra-live.ts";
+import { safeguardLive } from "./safeguard-live.ts";
 import type { LiveSource } from "./live.ts";
 
 export interface Connector {
@@ -21,4 +22,5 @@ export const CONNECTORS: Record<string, Connector> = {
   // The csv mapper grades each record from what its csv-map.json maps.
   csv: { id: "csv", mapper: csvMapper, usage: "none" },
   scim: { id: "scim", mapper: scimMapper, usage: "none" },
+  safeguard: { id: "safeguard", mapper: safeguardMapper, usage: "none", live: safeguardLive },
 };

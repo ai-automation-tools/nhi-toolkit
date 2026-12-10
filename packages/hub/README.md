@@ -59,6 +59,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   sign-in report (needs Entra ID P1 or P2) and `AgentIdentity.Read.All` adds Entra Agent ID. Without
   either of the last two the sync goes on and prints a `Note:` naming what it skipped. Built from
   Microsoft's public docs and fictional pages; not yet run against a tenant.
+- **`safeguard`** (One Identity Safeguard for Privileged Passwords, web API v4). Config: `appliance`,
+  then `accessToken` (a reference to a command that prints a Safeguard user token, e.g. a
+  certificate login through safeguard-ps's `Connect-Safeguard … -NoSessionVariable`), or
+  `username` and `password` (the rSTS resource-owner grant, off by default on an appliance).
+  The Auditor role is enough. Every read names its fields, so a RetrievableAccounts page can't
+  carry an `ApiKey`; one that does stops the sync. A self-signed appliance certificate needs
+  `NODE_EXTRA_CA_CERTS`. Built from One Identity's public `safeguard-ps` source; not yet run
+  against an appliance.
 - **A sync writes nothing** when a page isn't the connector's, a value looks like a raw secret, or
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.
