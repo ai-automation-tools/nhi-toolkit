@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- `package.json` exports `scope-drift-trimmer/engine` (`src/engine.ts`), so the hub's `nhi mcp` can run the analyzer in-process.
 - `sdt analyze` reads an `nhi export`: the mappers' notes under `x["nhi-hub"]` and the earliest `syncs[].dataTime` as the data's time, so its findings match analyzing the same exports directly (a test pins it). `exported-at.json` handling moved to core.
 - `sdt analyze` also reads the inventory schema v0.2 draft (`packages/core`) and writes its output in the input's version, v0.2 fields unchanged. Any other `schemaVersion` still exits 2. Export imports still write v0.1.
 - The AWS, Entra and Okta importers moved to the suite's `packages/core/src/sources/` as `awsMapper`, `entraMapper` and `oktaMapper` behind core's `Mapper` interface (the old `Adapter`; `extensions` is now `notes`, returning `SourceNotes`), so the hub can use the same mappings. `AwsRecommendation` and `OKTA_WRITE_EVENTS` come from core; `DEFAULT_WINDOW_DAYS` is `AWS_WINDOW_DAYS`. Output is unchanged.

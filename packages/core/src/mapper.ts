@@ -33,6 +33,8 @@ export interface Mapper {
   notes?(files: InputFile[], asOf?: Date): SourceNotes;
   /** The times the pages themselves record for when their data was taken, as ISO 8601 UTC. */
   dataTimes?(files: InputFile[]): string[];
+  /** Why the pages are not the whole source (e.g. a page missing), or null when they are. */
+  missing?(files: InputFile[]): string | null;
 }
 
 /** The `x` key a multi-source inventory (the hub's snapshots and export) keeps mapper notes under, as `x[NOTES_KEY].notes`. */

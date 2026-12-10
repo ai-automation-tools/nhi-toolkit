@@ -1,10 +1,11 @@
 import { strict as assert } from "node:assert";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { validateInventory, type Identity, type Inventory } from "@nhi-toolkit/core";
+import { analyze } from "scope-drift-trimmer/engine";
 import { main } from "../src/main.ts";
 import { KEEP, snapshots } from "../src/store.ts";
 
@@ -134,4 +135,49 @@ test("list with no snapshots exits 1, and usage errors exit 2", () => {
 
 test("tests run with outbound connections blocked", async () => {
   await assert.rejects(async () => fetch("https://example.com"), /network blocked by test/);
+});
+
+test("diff compares the last two snapshots, or the ones named, and needs two", () => {
+  const s = sandbox();
+  assert.match(s.run(["diff", "aws:demo"]).err, /diff needs two snapshots of aws:demo; it has 0/);
+  s.run(["sync", "aws:demo", "--from", s.fixture("aws")], new Date("2026-12-01T00:00:00Z"));
+  s.run(["sync", "aws:demo", "--from", s.fixture("aws")], new Date("2026-12-02T00:00:00Z"));
+  const r = s.run(["diff", "aws:demo"]);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.out, "aws:demo: 2026-12-01T00-00-00-000Z -> 2026-12-02T00-00-00-000Z");
+  const j = JSON.parse(s.run(["diff", "aws:demo", "2026-12-01T00-00-00-000Z", "2026-12-02T00-00-00-000Z", "--json"]).out);
+  assert.deepEqual([j.identities.added, j.partial], [[], false]);
+  assert.match(s.run(["diff", "aws:demo", "nope"]).err, /no snapshot nope for aws:demo/);
+});
+
+test("a csv source syncs through its map, and the planted problem reaches the analyzer", () => {
+  const s = sandbox();
+  const csv = fileURLToPath(new URL("../../core/tests/fixtures/csv/", import.meta.url));
+  const r = s.run(["sync", "csv:erp", "--from", csv]);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /^csv:erp: 4 identities, 4 grants, 0 credentials/);
+  const out = join(s.dir, "erp.json");
+  s.run(["export", "--out", out]);
+  const { findings } = analyze({ name: "erp.json", content: readFileSync(out, "utf8") }, { now: NOW });
+  const critical = findings.filter((f) => f.severity === "critical");
+  assert.deepEqual(critical.map((f) => [f.identityId, f.ruleId]), [["legacy-erp:svc-invoice-export", "scope-drift-trimmer/dormant-privileged-identity"]]);
+  assert.ok(findings.some((f) => f.identityId === "legacy-erp:bot-ticket-sync" && f.severity === "high"));
+  assert.deepEqual(JSON.parse(s.run(["list", "--orphans", "--json"]).out).map((i: Identity) => i.id), ["legacy-erp:svc-invoice-export"]);
+});
+
+test("a scim source syncs, finds the ownerless bot, and a missing page makes a partial sync that reports no removals", () => {
+  const s = sandbox();
+  const scim = fileURLToPath(new URL("../../core/tests/fixtures/scim/", import.meta.url));
+  const r = s.run(["sync", "scim:iiq", "--from", scim], new Date("2026-12-01T00:00:00Z"));
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /^scim:iiq: 3 identities, 3 grants, 0 credentials/);
+  assert.deepEqual(JSON.parse(s.run(["list", "--owner", "none", "--json"]).out).map((i: Identity) => i.id), ["identityiq:8a00f3"]);
+
+  const partial = join(s.dir, "partial");
+  cpSync(scim, partial, { recursive: true });
+  rmSync(join(partial, "users-2.json"));
+  const p = s.run(["sync", "scim:iiq", "--from", partial], new Date("2026-12-02T00:00:00Z"));
+  assert.match(p.out, /Partial: users: 3 of 5 read \(a page is missing\)/);
+  const d = JSON.parse(s.run(["diff", "scim:iiq", "--json"]).out);
+  assert.deepEqual([d.partial, d.identities.removed], [true, []]);
 });

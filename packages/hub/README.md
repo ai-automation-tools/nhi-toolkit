@@ -1,29 +1,62 @@
 # nhi: the inventory hub
 
 `@nhi-toolkit/hub`, CLI `nhi`. It syncs non-human identities from the systems that know them into
-local snapshots and serves them to people and to the analyzers. File mode only so far: you export
-a source's pages and `nhi sync` reads the folder. Live pulls, links across sources and the MCP
-server come next ([roadmap](../../docs/ROADMAP.md), [ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)).
+local snapshots and serves them to people, to the analyzers and to AI agents over MCP. File mode
+only so far: you export a source's pages and `nhi sync` reads the folder. Live pulls and links
+across sources come next ([roadmap](../../docs/ROADMAP.md), [ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors: aws, entra, okta
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors: aws, entra, okta, csv, scim
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
+nhi diff entra:contoso                         # what changed since the sync before
 sdt analyze estate.json
+nhi mcp                                        # MCP over stdio, read-only, for AI agents
 ```
+
+To give an agent the inventory, add `nhi mcp` as a stdio MCP server, for example
+`claude mcp add nhi -- nhi mcp --instance entra:contoso`. Its tools: `list_sources`,
+`search_identities`, `get_identity`, `get_linked`, `list_grants`, `list_credentials`,
+`find_orphans`, `list_findings`, `diff_snapshots` and `run_analyzer` (Scope Drift Trimmer), plus
+the resource `schema://agent-inventory`. Nothing can sync, write or reach the network.
+An MCP client sends what it reads to its model provider: the inventory holds no secrets, but
+a list of unowned, privileged accounts is sensitive, so serve only the sources you'd paste there.
 
 - **Snapshots** go to `$NHI_HOME/snapshots/<connector>/<name>/<syncedAt>.json` (default
   `~/.nhi`), append-only, the last 30 per instance. Folders are created `0700` and files `0600`;
   on Windows the user profile's ACL is the boundary.
 - **The export folder** holds the same pages the [Scope Drift Trimmer export scripts](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html)
   write, `exported-at.json` included. The data's time is the earliest a page records.
+- **A `csv` source** is any system without an API: one row per account (or per account and
+  right) plus a `csv-map.json` that names the columns, e.g.
+  `{"csvMap": 1, "platform": "legacy-erp", "observationDays": 90, "columns": {"id": "Account", "displayName": "Name", "ownerEmail": "Owner Email", "permission": "Right", "access": "Level", "grantLastUsedAt": "Right Last Used"}}`.
+  Fields: `id`, `displayName` (both required), `kind`, `status`, `ownerName`, `ownerEmail`,
+  `ownerTeam`, `createdAt`, `lastUsedAt`, `resource`, `permission`, `access`, `grantLastUsedAt`.
+  Unmapped columns are never read. Grant use is judged only with `grantLastUsedAt` and
+  `observationDays`; a mapped owner left empty means none on record. Example:
+  [`packages/core/tests/fixtures/csv/`](../core/tests/fixtures/csv/).
+- **A `scim` source** is SCIM 2.0 `/Users` (and `/Groups`) list-response pages, saved one file
+  per page, plus a `scim-map.json` that says which users are NHIs and who owns them, e.g.
+  `{"scimMap": 1, "platform": "identityiq", "nhi": {"attribute": "userType", "kinds": {"RPA/Bots": "bot", "Service": "service-account"}}, "owner": "urn:ietf:params:scim:schemas:sailpoint:1.0:User:administrator"}`.
+  An extension attribute is `<schema URN>:<attribute>`; check yours at `/scim/v2/Schemas`. Group
+  membership becomes grants (SCIM keeps no use record). If the pages hold fewer users or groups
+  than `totalResults`, the sync is stored as partial (`Partial: …`), and `nhi diff` won't report
+  removals from it. Example: [`packages/core/tests/fixtures/scim/`](../core/tests/fixtures/scim/).
 - **A sync writes nothing** when a page isn't the connector's, a value looks like a raw secret, or
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.
   Records from different sources are never merged.
+- **`diff`** lists `+` added, `-` removed and `~` changed identities, grants and credentials
+  (grants and credentials as `<identity>#<id>`). Use times (`lastUsedAt`) are only counted, and a
+  partial sync never reports a removal. Name two snapshots to compare others.
+- **`mcp`** reads snapshots only. `--instance` (repeatable) limits it to the sources named.
+  Lists come in pages of 50 (up to 200 with `limit`, and shorter when a page would pass about
+  50 KB) with `truncated` and `nextOffset`. A string in a response that looks like a secret is
+  replaced with `[redacted: looks like a secret]`. Every call is logged to
+  `$NHI_HOME/mcp-audit.log`, and nothing but protocol reaches stdout.
 - **Exit codes:** 0 ok, 1 nothing matched, 2 bad usage or an invalid input.
 
-Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/store.ts` (the
+Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/diff.ts` (two snapshots compared), `src/mcp.ts` (the MCP server), `src/store.ts` (the
 snapshot folder), `src/view.ts` (the current view), `src/connectors.ts` (connector ids and their
 usage grade). Tests run with outbound connections blocked.

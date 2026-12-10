@@ -1,0 +1,80 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+  ],
+  "totalResults": 5,
+  "startIndex": 1,
+  "itemsPerPage": 3,
+  "Resources": [
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:sailpoint:1.0:User"
+      ],
+      "id": "8a00f1",
+      "userName": "jdoe",
+      "displayName": "Jane Doe",
+      "userType": "Employee",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2024-01-15T09:00:00Z",
+        "location": "https://iiq.example.com/identityiq/scim/v2/Users/8a00f1"
+      },
+      "emails": [
+        {
+          "value": "jane.doe@example.com",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "urn:ietf:params:scim:schemas:sailpoint:1.0:User": {}
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:sailpoint:1.0:User"
+      ],
+      "id": "8a00f2",
+      "userName": "svc-payroll-batch",
+      "displayName": "Payroll batch service",
+      "userType": "Service",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2024-01-15T09:00:00Z",
+        "location": "https://iiq.example.com/identityiq/scim/v2/Users/8a00f2"
+      },
+      "emails": [
+        {
+          "value": "svc-payroll-batch@example.com",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "urn:ietf:params:scim:schemas:sailpoint:1.0:User": {
+        "administrator": {
+          "value": "8a00f1",
+          "displayName": "Jane Doe"
+        }
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:sailpoint:1.0:User"
+      ],
+      "id": "8a00f3",
+      "userName": "rpa-invoice-bot",
+      "displayName": "Invoice RPA bot",
+      "userType": "RPA/Bots",
+      "active": true,
+      "meta": {
+        "resourceType": "User",
+        "created": "2025-03-02T10:00:00Z",
+        "location": "https://iiq.example.com/identityiq/scim/v2/Users/8a00f3"
+      },
+      "urn:ietf:params:scim:schemas:sailpoint:1.0:User": {}
+    }
+  ]
+}

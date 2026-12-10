@@ -30,7 +30,8 @@ Trimmer was folded in with its history.
 - **Read-only, always.** Analyzers stay offline: they read inventory JSON and draft. Only
   `packages/hub` may pull inventory over the network (file mode only so far), by ADR-002's connector rules:
   GET only plus listed read POSTs, credentials by reference, never a secret value. GhostGrant's
-  liveness probes are the one other network use.
+  liveness probes are the one other network use. `nhi mcp` (`packages/hub/src/mcp.ts`) reads
+  snapshots only: it never imports a connector or the sync code, and a test holds it to that.
 - **Install and verify from the root.** `npm install`, `npm run lint`, `npm test` and
   `npm run build` run every workspace (npm workspaces, one root `package-lock.json`). All three pass
   before a PR opens. To run one tool: `npm test -w tools/<tool>`.

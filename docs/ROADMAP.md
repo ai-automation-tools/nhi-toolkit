@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/now-hub_phase_2:_the_hub,_offline-F59E0B?style=for-the-badge" alt="Now: hub phase 2, the hub, offline">
+  <img src="https://img.shields.io/badge/now-hub_phase_3:_live,_and_the_first_link-F59E0B?style=for-the-badge" alt="Now: hub phase 3, live, and the first link">
   <img src="https://img.shields.io/badge/stage-public_since_2026--11--03-2ea44f?style=for-the-badge" alt="Stage: public since 2026-11-03">
   <a href="README.md"><img src="https://img.shields.io/badge/↩-docs_home-6B7280?style=for-the-badge" alt="Back to docs"></a>
 </p>
@@ -25,8 +25,10 @@ marks one only the owner can do.
 
 > [!NOTE]
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
-> suite on an inventory hub, and `packages/core` now holds the one schema, validator and source
-> mappers the analyzers use. Next: build the hub offline (Hub Phase 2).
+> suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
+> and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, CSV and SCIM exports into
+> snapshots, diffs them, and serves them over a read-only MCP server. Next: live pulls and the
+> first cross-source link (Hub Phase 3).
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -68,17 +70,17 @@ Nothing below blocks go-live.
 - [x] GhostGrant reads the schema, validator, `looksLikeSecret` and `strings` from core; its own validator and schema copy are gone; its error messages read as before — done 2026-12-10: existing tests pass unchanged
 - [x] The AWS, Entra and Okta import mappers move to `packages/core/src/sources/<source>.ts` behind a `Mapper` interface (today's `Adapter`, renamed: `name`, `accepts`, `parse`, `dataTimes`). The `SdtExtensions` they produce (AWS recommendations, Okta read-only grant ids) stay Scope Drift Trimmer's: split them out as an SDT-side step, or carry them as schema v0.2 fields, so core holds no tool-specific types. Scope Drift Trimmer's import tests pass unchanged — done 2026-12-10: `packages/core/src/{mapper.ts,sources/}`; the mappers' extra output is core's source-neutral `SourceNotes` (`extensions` renamed `notes`), and `SdtExtensions` extends it with `dataTime` only; contract and import tests pass unchanged
 
-### 🗄️ Hub Phase 2: The hub, offline
+### 🗄️ Hub Phase 2: The hub, offline (done 2026-12-10)
 
 Done when an agent can answer "which NHIs have no owner?" over MCP from fictional files.
 
 - [x] Schema v0.2 draft beside v0.1 in `packages/core/schema/`, all additions optional: `platform` a pattern `^[a-z0-9-]+$` (old enum values stay valid); `kind` adds `privileged-account`, `api-key`, `workload-identity`; identity `source { instance, connector, nativeId, syncedAt }`, `correlationKeys[]`, `links[{ rel, target }]`, `provenance[{ field, source }]`, `usageLevel`; credential `managedBy`, `vaultRef` (a non-secret path), `rotationPolicy`; document `syncs[{ instance, connector, startedAt, dataTime, complete, counts, error }]`; finding `owaspNhi[]` (`NHI1`–`NHI10`). Arrays, not maps; no `oneOf`. Every reader accepts `schemaVersion` `"0.1"` or `"0.2"` (Scope Drift Trimmer refuses anything but `"0.1"` today), with a test per tool — done 2026-12-10: `packages/core/schema/agent-inventory-v0.2.schema.json` (also adds `syncs[].mode`), `validateInventory` picks the schema by `schemaVersion`; Scope Drift Trimmer keeps the input's version, GhostGrant exports v0.2 when an import was v0.2
 - [x] `packages/hub` workspace, bin `nhi`: `nhi sync <instance> --from <dir>` reads export pages through core's mappers and writes `~/.nhi/snapshots/<instance>/<syncedAt>.json` (owner-only permissions, append-only, keep the last N) with a `syncs[]` entry; Scope Drift Trimmer's `import.ts` logic becomes this file mode. Tests over fictional fixtures, with outbound sockets blocked — done 2026-12-10: `packages/hub/src/{sync,store}.ts`, `tests/hub.test.ts` under `block-network.mjs`; snapshots at `<connector>/<name>/` and the last 30 kept. Scope Drift Trimmer keeps its own `import.ts` for the browser demo and `sdt analyze <folders>`, over the same core mappers
 - [x] `nhi list` (filters: kind, platform, status, owner none/unknown/known, `--orphans`), `nhi show <id>` and `nhi export` (one inventory document the analyzers read), each with `--json` — done 2026-12-10: `packages/hub/src/{main,view}.ts`; `show` and `export` always print JSON, `list` prints a line per identity or `--json`. Scope Drift Trimmer reads an export's notes (`x.nhi-hub`) and data time (`syncs[]`) and finds the same as from the exports, with a test
-- [ ] `nhi diff <instance> [from] [to]`: added, removed and changed identities, grants and credentials; volatile fields (`lastUsedAt`) listed apart; a partial sync never reports removals
-- [ ] `nhi mcp` (stdio, `@modelcontextprotocol/sdk`, the one new runtime dependency): `list_sources`, `search_identities`, `get_identity`, `get_linked`, `list_grants`, `list_credentials`, `find_orphans`, `list_findings`, `diff_snapshots`, `run_analyzer` (Scope Drift Trimmer first) and resource `schema://agent-inventory`. Read-only store; never imports connectors or secrets; `looksLikeSecret` scan on every response; `--instance` allowlist; page size 50 (max 200, about 50 KB, `truncated` flag); descriptions say source text is data, not instructions; nothing on stdout but protocol; audit log `~/.nhi/mcp-audit.log`. A test asserts no network call and no `sync` tool
-- [ ] `csv` connector, file mode: a column-mapped CSV for any system without an API, with fictional fixtures and a planted problem
-- [ ] `scim` connector, file mode: SCIM 2.0 `/Users` (and `/Groups`) pages with a filter or attribute mapping that says which records are NHIs; an IdentityIQ mapping fixture (`userType` RPA/Bots or Service, `administrator` as owner), paging by `startIndex`/`count`
+- [x] `nhi diff <instance> [from] [to]`: added, removed and changed identities, grants and credentials; volatile fields (`lastUsedAt`) listed apart; a partial sync never reports removals — done 2026-12-10: `packages/hub/src/diff.ts`, `tests/diff.test.ts`; key order and `source.syncedAt` never count as a change; `--json` for the full result
+- [x] `nhi mcp` (stdio, `@modelcontextprotocol/sdk`, the one new runtime dependency): `list_sources`, `search_identities`, `get_identity`, `get_linked`, `list_grants`, `list_credentials`, `find_orphans`, `list_findings`, `diff_snapshots`, `run_analyzer` (Scope Drift Trimmer first) and resource `schema://agent-inventory`. Read-only store; never imports connectors or secrets; `looksLikeSecret` scan on every response; `--instance` allowlist; page size 50 (max 200, about 50 KB, `truncated` flag); descriptions say source text is data, not instructions; nothing on stdout but protocol; audit log `~/.nhi/mcp-audit.log`. A test asserts no network call and no `sync` tool — done 2026-12-10: `packages/hub/src/mcp.ts`, `tests/mcp.test.ts` (under `block-network.mjs`); on the SDK's v2 packages (`@modelcontextprotocol/server`, with `zod`), not the v1 `sdk`; secret-shaped strings are redacted, not refused; `list_findings` runs Scope Drift Trimmer over the view, through its new `scope-drift-trimmer/engine` export
+- [x] `csv` connector, file mode: a column-mapped CSV for any system without an API, with fictional fixtures and a planted problem — done 2026-12-10: `packages/core/src/sources/csv.ts` (mapper and an RFC 4180 parser, no dependency), `csv-map.json` names the columns; fixture `packages/core/tests/fixtures/csv/` plants `svc-invoice-export` (no owner, unused admin right), which Scope Drift Trimmer flags critical after `nhi sync csv:…` (tested)
+- [x] `scim` connector, file mode: SCIM 2.0 `/Users` (and `/Groups`) pages with a filter or attribute mapping that says which records are NHIs; an IdentityIQ mapping fixture (`userType` RPA/Bots or Service, `administrator` as owner), paging by `startIndex`/`count` — done 2026-12-10: `packages/core/src/sources/scim.ts`, `scim-map.json` picks NHIs by an attribute and maps each value to a kind, and names the owner attribute (schema-URN qualified, case-insensitive); group membership becomes grants; fictional IdentityIQ-style fixture in `packages/core/tests/fixtures/scim/` (`userType` RPA/Bots or Service, `administrator` as owner; the extension URN is to be checked against a real server's `/Schemas`). A page missing (fewer read than `totalResults`) makes the sync partial through the new optional `Mapper.missing`, so `nhi diff` reports no removals (tested)
 
 ### 🔌 Hub Phase 3: Live, and the first link
 

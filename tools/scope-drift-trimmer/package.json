@@ -8,6 +8,9 @@
   "bin": {
     "sdt": "dist/src/cli.js"
   },
+  "exports": {
+    "./engine": "./src/engine.ts"
+  },
   "files": [
     "dist"
   ],
