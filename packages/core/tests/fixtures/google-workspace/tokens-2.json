@@ -1,0 +1,5 @@
+{ "kind": "admin#directory#tokenList", "etag": "\"fake-etag-2\"", "items": [
+  { "kind": "admin#directory#token", "etag": "\"fake-etag-t3\"", "clientId": "111111111111-fakeexportapp.apps.googleusercontent.com", "displayText": "Acme Drive Export",
+    "anonymous": false, "nativeApp": false, "userKey": "104000000000000000002",
+    "scopes": ["https://www.googleapis.com/auth/admin.directory.user"] }
+] }

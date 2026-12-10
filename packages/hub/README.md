@@ -8,7 +8,7 @@ passed by reference, and records of the same account in different sources are li
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, sailpoint, vault, kubernetes, scim, github, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, sailpoint, vault, kubernetes, scim, github, google-workspace, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -93,6 +93,15 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   never-expiring credentials with their last-used day; an answer holding secret data stops the
   sync. A single Secret, configmaps and token minting are refused. The ClusterRole it needs is in
   `src/kubernetes-live.ts`. Built from the Kubernetes API reference; not yet run against a cluster.
+- **`google-workspace`** (Admin SDK). Config: `accessToken` by reference (an admin's, or a service
+  account's with domain-wide delegation) and `customer` (default `my_customer`). Reads user ids only,
+  then each user's OAuth grants (`tokens`) and app-specific passwords (`asps`), and six months of
+  Reports token activity, cut to time and client. Grants fold into one third-party `oauth-app` per
+  client with the union of scopes and its last call; each app password is an `api-key` owned by its
+  user, with its own last use. Needs `admin.directory.user.readonly`, `admin.directory.user.security`
+  and, for last use, `admin.reports.audit.readonly`; the security scope also reaches backup codes,
+  so `verificationCodes` is refused. Domain-wide delegation grants have no API and aren't read.
+  Built from Google's Admin SDK reference; not yet run against a domain.
 - **`sailpoint`** (SailPoint Identity Security Cloud, v2025 API). Config: `tenant` (the name
   before `.api.identitynow.com`), then `clientId` and `clientSecret` (a personal access token;
   the secret by reference) or `accessToken` (a reference to a command that prints a token). The

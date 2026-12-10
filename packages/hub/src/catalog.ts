@@ -11,6 +11,7 @@ export const LABELS: Record<string, { name: string; category: "cloud" | "directo
   github: { name: "GitHub", category: "devops", verified: false },
   kubernetes: { name: "Kubernetes", category: "cloud", verified: false },
   okta: { name: "Okta", category: "directory", verified: false },
+  "google-workspace": { name: "Google Workspace", category: "directory", verified: false },
   csv: { name: "CSV export", category: "file", verified: false },
   scim: { name: "SCIM 2.0", category: "iga", verified: false },
   safeguard: { name: "One Identity Safeguard", category: "pam", verified: false },

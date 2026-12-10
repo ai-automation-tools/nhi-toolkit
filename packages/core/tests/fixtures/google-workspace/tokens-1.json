@@ -1,0 +1,8 @@
+{ "kind": "admin#directory#tokenList", "etag": "\"fake-etag-1\"", "items": [
+  { "kind": "admin#directory#token", "etag": "\"fake-etag-t1\"", "clientId": "111111111111-fakeexportapp.apps.googleusercontent.com", "displayText": "Acme Drive Export",
+    "anonymous": false, "nativeApp": false, "userKey": "104000000000000000001",
+    "scopes": ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/userinfo.email"] },
+  { "kind": "admin#directory#token", "etag": "\"fake-etag-t2\"", "clientId": "222222222222-fakecalendar.apps.googleusercontent.com", "displayText": "Contoso Calendar Sync",
+    "anonymous": false, "nativeApp": false, "userKey": "104000000000000000001",
+    "scopes": ["https://www.googleapis.com/auth/calendar.readonly"] }
+] }
