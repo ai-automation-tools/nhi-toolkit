@@ -67,6 +67,17 @@
       "verified": false
     },
     {
+      "id": "google-workspace",
+      "name": "Google Workspace",
+      "category": "directory",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "per-identity",
+      "verified": false
+    },
+    {
       "id": "vault",
       "name": "HashiCorp Vault",
       "category": "pam",

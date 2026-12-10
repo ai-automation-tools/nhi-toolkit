@@ -1,0 +1,10 @@
+{ "kind": "admin#reports#activities", "items": [
+  { "kind": "admin#reports#activity", "id": { "time": "2026-11-01T09:00:00.000Z", "uniqueQualifier": "-1", "applicationName": "token", "customerId": "C0fake00" },
+    "actor": { "email": "dana.owner@contoso.example", "profileId": "104000000000000000001" },
+    "events": [ { "type": "auth", "name": "activity", "parameters": [
+      { "name": "client_id", "value": "222222222222-fakecalendar.apps.googleusercontent.com" }, { "name": "app_name", "value": "Contoso Calendar Sync" },
+      { "name": "api_name", "value": "calendar" }, { "name": "method_name", "value": "calendar.events.list" } ] } ] },
+  { "kind": "admin#reports#activity", "id": { "time": "2026-10-01T09:00:00.000Z", "uniqueQualifier": "-2", "applicationName": "token", "customerId": "C0fake00" },
+    "actor": { "email": "dana.owner@contoso.example", "profileId": "104000000000000000001" },
+    "events": [ { "type": "auth", "name": "authorize", "parameters": [ { "name": "client_id", "value": "111111111111-fakeexportapp.apps.googleusercontent.com" } ] } ] }
+] }

@@ -1,0 +1,3 @@
+{ "kind": "admin#directory#asps", "etag": "\"fake-etag-a\"", "items": [
+  { "kind": "admin#directory#asp", "etag": "\"fake-etag-a1\"", "codeId": 7, "name": "old scanner", "creationTime": "1600000000000", "lastTimeUsed": "0", "userKey": "dana.owner@contoso.example" }
+] }

@@ -1,6 +1,6 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, vaultMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, vaultMapper, workspaceMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
 import { beyondtrustLive } from "./beyondtrust-live.ts";
 import { cyberarkLive } from "./cyberark-live.ts";
@@ -12,6 +12,7 @@ import { oktaLive } from "./okta-live.ts";
 import { safeguardLive } from "./safeguard-live.ts";
 import { sailpointLive } from "./sailpoint-live.ts";
 import { vaultLive } from "./vault-live.ts";
+import { workspaceLive } from "./workspace-live.ts";
 import type { LiveSource } from "./live.ts";
 
 export interface Connector {
@@ -31,6 +32,8 @@ export const CONNECTORS: Record<string, Connector> = {
   gcp: { id: "gcp", mapper: gcpMapper, usage: "per-identity", live: gcpLive },
   // Tokens and SSO credentials carry their last use; a deploy key, its one grant's.
   github: { id: "github", mapper: githubMapper, usage: "per-grant", live: githubLive },
+  // Reports token activity gives each app's last call, not which scope it used.
+  "google-workspace": { id: "google-workspace", mapper: workspaceMapper, usage: "per-identity", live: workspaceLive },
   // Legacy token Secrets carry the day they were last used; projected tokens nothing.
   kubernetes: { id: "kubernetes", mapper: kubernetesMapper, usage: "none", live: kubernetesLive },
   okta: { id: "okta", mapper: oktaMapper, usage: "per-grant", live: oktaLive },
