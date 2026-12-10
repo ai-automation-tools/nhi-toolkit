@@ -1,0 +1,5 @@
+{ "request_id": "r1", "data": {
+  "id": "6f1c0000-0000-4000-8000-000000000001", "name": "billing-worker", "policies": ["billing-read", "default"],
+  "metadata": { "team": "billing", "owner": "dana@contoso.example" }, "disabled": false,
+  "creation_time": "2025-02-01T09:00:00Z", "last_update_time": "2025-02-01T09:00:00Z", "bucket_key_hash": "1775",
+  "aliases": [ { "id": "a1", "mount_type": "kubernetes", "mount_path": "auth/kubernetes/", "mount_accessor": "auth_kubernetes_1a2b", "name": "billing/billing-worker" } ] } }

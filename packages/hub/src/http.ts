@@ -9,8 +9,8 @@ export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 export interface HttpPolicy {
   /** Exact host names this instance may call. */
   hosts: readonly string[];
-  /** Full URLs (no query) a POST may go to because it reads, such as a token endpoint. */
-  readPosts?: readonly string[];
+  /** Full URLs (no query) a POST may go to because it reads, such as a token endpoint; a RegExp is matched whole against origin + path. */
+  readPosts?: readonly (string | RegExp)[];
   /** Paths that hand out credentials; refused whatever the method. */
   denyPaths: readonly RegExp[];
   /** Per call, in ms. */
@@ -91,7 +91,8 @@ export class ReadOnlyClient {
     if (u.username || u.password) throw new HttpError(`refused ${method} ${where}: credentials in the URL`, null);
     if (!this.policy.hosts.includes(u.hostname)) throw new HttpError(`refused ${method} ${where}: host not allowed for this instance`, null);
     if (this.policy.denyPaths.some((re) => re.test(u.pathname))) throw new HttpError(`refused ${method} ${where}: a credential-retrieval path`, null);
-    if (method === "POST" && !(this.policy.readPosts ?? []).includes(`${u.origin}${u.pathname}`)) {
+    const target = `${u.origin}${u.pathname}`;
+    if (method === "POST" && !(this.policy.readPosts ?? []).some((r) => (typeof r === "string" ? r === target : new RegExp(`^(?:${r.source})$`).test(target)))) {
       throw new HttpError(`refused POST ${where}: not a listed read`, null);
     }
     if (method !== "GET" && method !== "POST") throw new HttpError(`refused ${method} ${where}: read-only`, null);

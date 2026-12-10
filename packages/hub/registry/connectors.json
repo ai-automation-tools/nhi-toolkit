@@ -56,6 +56,17 @@
       "verified": false
     },
     {
+      "id": "vault",
+      "name": "HashiCorp Vault",
+      "category": "pam",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "none",
+      "verified": false
+    },
+    {
       "id": "entra",
       "name": "Microsoft Entra ID",
       "category": "directory",

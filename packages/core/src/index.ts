@@ -14,6 +14,7 @@ export * from "./sources/cyberark.ts";
 export * from "./sources/sailpoint.ts";
 export * from "./sources/safeguard.ts";
 export * from "./sources/scim.ts";
+export * from "./sources/vault.ts";
 export * from "./schema.ts";
 export * from "./secrets.ts";
 export type * from "./types.ts";

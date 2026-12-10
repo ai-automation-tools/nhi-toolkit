@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- *Hub Phase 4* HashiCorp Vault connector, file and live: machine-login identity entities and AppRole roles with their secret IDs' accessor metadata. The read-only client now accepts a pattern for read-only POSTs (Vault's accessor lookup).
 - *Hub Phase 4* GitHub: a fine-grained token with selected repositories gets one grant per repository it reaches (`pat-repositories-<id>.json`); `apiUrl` points the live pull at a GitHub Enterprise Server.
 - *Hub Phase 4* Analyzers `human-use` (NHI10: a person signed in through an identity built for unattended use; the Entra mapper tags `interactive-use:<date>` from the sign-in report's delegated-client record) and `reuse` (NHI9: a vaulted account several workloads retrieve, a credential fingerprint on several identities). Both run in `nhi mcp`.
 - *Hub* Docs: one page per source on the docs site, an install page, and Codex and Antigravity setup for `nhi mcp` (nhi-toolkit-site, same branch). The hub README and the hub demo no longer say only some sources pull live.

@@ -8,7 +8,7 @@ passed by reference, and records of the same account in different sources are li
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, sailpoint, scim, github, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, sailpoint, vault, scim, github, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -85,6 +85,13 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   Reads every account (the list can't be filtered on `isMachine`) and keeps only machine
   accounts, then their entitlements and owners. Password, token and OAuth-client paths are
   refused. Built from SailPoint's public OpenAPI specs; not yet run against a tenant.
+- **`vault`** (HashiCorp Vault). Config: `address` (`https://<host>[:port]`) and `token` by
+  reference; optional `namespace` and `approleMounts` (else read from `sys/auth`). Reads identity
+  entities whose every alias is a machine login (AppRole, Kubernetes, JWT, cert, a cloud), and every
+  AppRole role with its secret IDs' accessor metadata (creation and expiry; the accessor is the
+  fingerprint). Policies become grants; `root` is admin. Alias names, role IDs and secret IDs are
+  never read; the accessor lookup is the only POST. A least-privilege policy is in
+  `src/vault-live.ts`. Built from Vault's public API docs; not yet run against a Vault.
 - **`gcp`** (Google Cloud). Config: `projects` (project ids) and `accessToken`, a reference to a
   command that prints a token, usually `cmd:gcloud auth print-access-token`; no key file is read.
   Per project it reads the service accounts, their user-managed keys, the project's IAM policy

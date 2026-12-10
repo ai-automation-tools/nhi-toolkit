@@ -15,6 +15,7 @@ export const LABELS: Record<string, { name: string; category: "cloud" | "directo
   safeguard: { name: "One Identity Safeguard", category: "pam", verified: false },
   cyberark: { name: "CyberArk Privilege Cloud", category: "pam", verified: false },
   sailpoint: { name: "SailPoint Identity Security Cloud", category: "iga", verified: false },
+  vault: { name: "HashiCorp Vault", category: "pam", verified: false },
 };
 
 export function connectorCatalog() {
