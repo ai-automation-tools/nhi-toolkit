@@ -263,3 +263,11 @@ test("no rule calls a usageKnown: false grant unused in an Okta import", () => {
   const again = analyze({ name: "out.json", content: JSON.stringify(okta.document) }, { now: NOW });
   assert.deepEqual(again.findings.map((f) => [f.id, f.evidence, f.remediation]), okta.findings.map((f) => [f.id, f.evidence, f.remediation]), "re-analysis keeps the narrowing");
 });
+
+test("an Okta API token, a v0.2 api-key kind, is written as kind other in the v0.1 import", () => {
+  const tokens = [{ id: "00Tfakeapitoken001", name: "ci-deploy", userId: "00u1fake", created: "2025-06-01T00:00:00.000Z", expiresAt: "2026-12-01T00:00:00.000Z", tokenWindow: "P30D" }];
+  const doc = run([{ name: "api-tokens-1.json", content: JSON.stringify(tokens) }]).document;
+  assert.equal(validateInventory(doc), null);
+  assert.deepEqual(doc.identities.map((i) => [i.id, i.kind]), [["okta:api-token/00Tfakeapitoken001", "other"]]);
+  assert.equal("usageLevel" in doc.identities[0], false);
+});

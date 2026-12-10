@@ -51,7 +51,7 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   never written anywhere; a config holding a value is refused. Every call goes through one
   read-only client (`src/http.ts`): GET, plus the token POSTs a connector lists; https to the
   instance's hosts only; never a credential-retrieval path; a 30 s deadline; 429 and 503 retried
-  (Retry-After, jittered backoff, 5 tries); errors carry no header. `nhi mcp` never loads any of it.
+  (Retry-After or Okta's `x-rate-limit-reset`, jittered backoff, 5 tries); errors carry no header. `nhi mcp` never loads any of it.
 - **Live connectors:** `entra` (Microsoft Graph). Config: `tenantId`, then `clientId` and
   `clientSecret` (a reference) for an app registration, or `accessToken` (a reference, e.g.
   `cmd:az account get-access-token --resource https://graph.microsoft.com --query accessToken -o tsv`).
@@ -67,6 +67,16 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   carry an `ApiKey`; one that does stops the sync. A self-signed appliance certificate needs
   `NODE_EXTRA_CA_CERTS`. Built from One Identity's public `safeguard-ps` source; not yet run
   against an appliance.
+- **`okta`** (Okta management API). Config: `domain` (e.g. `acme.okta.com`), then `accessToken`
+  (a reference to a command that prints an OAuth access token from a service app granted
+  `okta.clients.read`, `okta.appGrants.read`, `okta.logs.read` and `okta.apiTokens.read`) or
+  `apiToken` (a reference to an SSWS API token, ideally a Read-Only Administrator's). It reads what
+  the export recipe saves (service apps, their scope grants, 90 days of System Log for them, in
+  queries of 40 apps) plus API-token metadata, which becomes `api-key` identities owned by the
+  admin who made them, with no use record (Okta keeps none). Without the log or token scopes the
+  sync goes on with a `Note:`; without the log no grant is judged. `credentials/secrets` and
+  `lifecycle/newSecret` are refused. Built from Okta's public API reference; not yet run against
+  an org.
 - **Linked, not merged:** the current view links records from different sources that share an
   exact key (`vaulted-by` a PAM record, `governed-by` an IGA record, else `same-as`) and gives each
   linked group one owner, by precedence: the IGA's, then the PAM's, then the directory's own.

@@ -8,7 +8,7 @@
 // sign-in report (Entra ID P1 or P2); AgentIdentity.Read.All for Agent ID. Without the last two,
 // the sync goes on and says what it skipped.
 import { InventoryError, type InputFile } from "@nhi-toolkit/core";
-import { HttpError, type HttpPolicy, type ReadOnlyClient } from "./http.ts";
+import { optional, type HttpPolicy, type ReadOnlyClient } from "./http.ts";
 import type { InstanceConfig, LiveSource } from "./live.ts";
 
 const GRAPH = "https://graph.microsoft.com";
@@ -41,19 +41,6 @@ async function collection(client: ReadOnlyClient, url: string, headers: Record<s
 }
 
 const valuesOf = (files: InputFile[]) => files.flatMap((f) => ((JSON.parse(f.content) as { value?: Record<string, unknown>[] }).value ?? []));
-
-/** A page the sync can do without: on 403 or 404 it is skipped, with a warning. */
-async function optional(warn: (m: string) => void, what: string, need: string, pull: () => Promise<InputFile[]>): Promise<InputFile[]> {
-  try {
-    return await pull();
-  } catch (e) {
-    if (e instanceof HttpError && (e.status === 403 || e.status === 404)) {
-      warn(`skipped ${what}: Graph answered ${e.status} (needs ${need})`);
-      return [];
-    }
-    throw e;
-  }
-}
 
 export const entraLive: LiveSource = {
   policy(config): HttpPolicy {
@@ -96,9 +83,9 @@ export const entraLive: LiveSource = {
     for (const app of valuesOf(apps)) {
       pages.push(...await collection(client, `${GRAPH}/v1.0/applications/${encodeURIComponent(String(app.id))}/federatedIdentityCredentials`, h, `federated-credentials-${String(app.id)}`));
     }
-    pages.push(...await optional(warn, "sign-in activity", "AuditLog.Read.All and Entra ID P1 or P2", () =>
+    pages.push(...await optional(warn, "Graph", "sign-in activity", "AuditLog.Read.All and Entra ID P1 or P2", () =>
       collection(client, `${GRAPH}/beta/reports/servicePrincipalSignInActivities`, h, "sign-in-activity")));
-    const agents = await optional(warn, "Agent ID agent identities", "AgentIdentity.Read.All", () =>
+    const agents = await optional(warn, "Graph", "Agent ID agent identities", "AgentIdentity.Read.All", () =>
       collection(client, `${GRAPH}/beta/servicePrincipals/microsoft.graph.agentIdentity?$select=${AGENT_SELECT}`, h, "agent-identities"));
     pages.push(...agents);
     const listed = new Set(valuesOf(sps).map((s) => String(s.id)));

@@ -17,9 +17,13 @@ export type InstanceConfig = Record<string, unknown>;
 export interface LiveSource {
   /** Checks the instance's config, naming a missing field, and returns its HTTP policy. */
   policy(config: InstanceConfig): HttpPolicy;
-  /** Fetches the pages. `secret` resolves an env:/cmd: reference at call time; `warn` reports a page skipped. */
-  pull(client: ReadOnlyClient, config: InstanceConfig, secret: (ref: string) => Promise<string>, warn: (message: string) => void): Promise<InputFile[]>;
+  /**
+   * Fetches the pages. `secret` resolves an env:/cmd: reference at call time; `warn` reports a
+   * page skipped; `now` ends any time window the pull asks for.
+   */
+  pull(client: ReadOnlyClient, config: InstanceConfig, secret: (ref: string) => Promise<string>, warn: (message: string) => void, now: Date): Promise<InputFile[]>;
 }
+
 
 export const CONFIG_FILE = "config.json";
 
@@ -47,6 +51,6 @@ export async function pullSnapshot(
   if (!connector.live) throw new InventoryError(`the ${id} connector reads files only so far; pass --from <folder>`);
   const client = new ReadOnlyClient(connector.live.policy(config), deps);
   const warnings: string[] = [];
-  const pages = await connector.live.pull(client, config, (ref) => resolveSecret(ref, deps), (m) => warnings.push(m));
+  const pages = await connector.live.pull(client, config, (ref) => resolveSecret(ref, deps), (m) => warnings.push(m), now);
   return { doc: buildSnapshot(instance, pages, now, "live", deps.connectors), calls: client.calls.length, warnings };
 }

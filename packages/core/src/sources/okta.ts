@@ -7,6 +7,9 @@
 // https://developer.okta.com/docs/api/openapi/okta-management/management/tags/systemlog/other/listlogevents
 // https://developer.okta.com/docs/reference/api/event-types/
 // https://developer.okta.com/docs/reference/system-log-query/ ("System Log data older than 90 days isn't returned")
+// https://developer.okta.com/docs/api/openapi/okta-management/management/tags/apitoken/other/listapitokens
+//   (active tokens' metadata only; checked 2026-12-10: no token value and no last-used field, and the
+//   reference names the field `name` while its example says `tokenName`, so both are read)
 // Okta documents neither which LogEvent field names the OAuth client nor where a token's scopes
 // sit, and says debugData keys "aren't guaranteed to be stable". So events are matched to an app
 // by actor id, the scopes are read from debugData.grantedScopes, and the evidence says both are
@@ -41,11 +44,17 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
-type Kind = "client" | "grant" | "event";
+type Kind = "client" | "grant" | "event" | "token";
+/** `_links.self.href`; the API token reference spells the object `_link` in one place. */
+const selfHref = (o: Obj) => {
+  const l = isObj(o._links) ? o._links : isObj(o._link) ? o._link : {};
+  return isObj(l.self) ? str(l.self.href) : "";
+};
 function kindOf(o: Obj): Kind | null {
   if (typeof o.client_id === "string" && typeof o.application_type === "string") return "client";
   if (typeof o.scopeId === "string" && typeof o.issuer === "string") return "grant";
   if (typeof o.eventType === "string" && typeof o.published === "string" && typeof o.uuid === "string") return "event";
+  if (typeof o.id === "string" && (typeof o.tokenWindow === "string" || /\/api\/v1\/api-tokens\//.test(selfHref(o)))) return "token";
   return null;
 }
 
@@ -76,7 +85,7 @@ function read(files: InputFile[], asOf: Date) {
   // Client-credentials apps only: other OAuth apps act for people, and people are out of scope.
   const clients = all.filter((i) => i.kind === "client" && i.o.application_type === "service");
 
-  return clients.map(({ file, o: client }) => {
+  const apps = clients.map(({ file, o: client }) => {
     const appId = str(client.client_id);
     const sources = new Set([file, ...logFiles]);
     const mine = events.filter((e) => isObj(e.o.actor) && (e.o.actor.id === appId || e.o.actor.alternateId === appId));
@@ -123,6 +132,27 @@ function read(files: InputFile[], asOf: Date) {
     };
     return { identity, sources: [...sources].sort(), readOnly };
   });
+
+  // An API token acts as the admin who made it, with that admin's roles, which aren't read here;
+  // Okta records no last use, so the token's own usage grade is none.
+  const tokens = all.filter((i) => i.kind === "token").map(({ file, o }) => {
+    const created = isoTime(o.created, file);
+    const identity: Identity = {
+      id: `okta:api-token/${str(o.id)}`,
+      kind: "api-key",
+      platform: "okta",
+      displayName: str(o.name) || str(o.tokenName) || str(o.id),
+      owner: str(o.userId) ? { name: str(o.userId) } : null,
+      // The list holds active tokens only.
+      status: "active",
+      createdAt: created,
+      credentials: [{ id: str(o.id), type: "api-key", location: "platform", createdAt: created, expiresAt: isoTime(o.expiresAt, file) }],
+      grants: [],
+      usageLevel: "none",
+    };
+    return { identity, sources: [file], readOnly: [] as string[] };
+  });
+  return [...apps, ...tokens];
 }
 
 export const oktaMapper: Mapper = {
