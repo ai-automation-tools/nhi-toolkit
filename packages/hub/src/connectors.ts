@@ -1,11 +1,12 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, csvMapper, cyberarkMapper, entraMapper, oktaMapper, safeguardMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, csvMapper, cyberarkMapper, entraMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
 import { cyberarkLive } from "./cyberark-live.ts";
 import { entraLive } from "./entra-live.ts";
 import { oktaLive } from "./okta-live.ts";
 import { safeguardLive } from "./safeguard-live.ts";
+import { sailpointLive } from "./sailpoint-live.ts";
 import type { LiveSource } from "./live.ts";
 
 export interface Connector {
@@ -28,4 +29,6 @@ export const CONNECTORS: Record<string, Connector> = {
   safeguard: { id: "safeguard", mapper: safeguardMapper, usage: "none", live: safeguardLive },
   // The Accounts list records no check-out; activities would, and aren't read.
   cyberark: { id: "cyberark", mapper: cyberarkMapper, usage: "none", live: cyberarkLive },
+  // ISC's account list keeps no record of use; account usage insights need a manage scope.
+  sailpoint: { id: "sailpoint", mapper: sailpointMapper, usage: "none", live: sailpointLive },
 };

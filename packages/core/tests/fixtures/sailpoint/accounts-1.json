@@ -1,0 +1,25 @@
+[
+  {
+    "id": "2c9180858a1b00000000000000000001", "name": "svc-sql", "created": "2025-03-01T09:00:00Z", "modified": "2026-10-01T09:00:00Z",
+    "sourceId": "2c9180858a1b0000000000000000a001", "sourceName": "Active Directory", "isMachine": true,
+    "nativeIdentity": "CN=svc-sql,OU=Service Accounts,DC=contoso,DC=example",
+    "attributes": { "sAMAccountName": "svc-sql", "objectSid": "S-1-5-21-1004336348-1177238915-682003330-1601", "userPrincipalName": "svc-sql@contoso.example" },
+    "authoritative": false, "disabled": false, "locked": false, "systemAccount": false, "uncorrelated": false, "manuallyCorrelated": false,
+    "hasEntitlements": true,
+    "ownerIdentity": { "type": "IDENTITY", "id": "2c9180858a1b0000000000000000b001", "name": "Dana Owner" }
+  },
+  {
+    "id": "2c9180858a1b00000000000000000002", "name": "jdoe", "created": "2024-06-01T09:00:00Z",
+    "sourceId": "2c9180858a1b0000000000000000a001", "sourceName": "Active Directory", "isMachine": false,
+    "nativeIdentity": "CN=Jane Doe,OU=Staff,DC=contoso,DC=example",
+    "authoritative": false, "disabled": false, "locked": false, "systemAccount": false, "uncorrelated": false, "manuallyCorrelated": false,
+    "hasEntitlements": true
+  },
+  {
+    "id": "2c9180858a1b00000000000000000003", "name": "SVC_ETL", "created": "2025-08-15T12:00:00Z",
+    "sourceId": "2c9180858a1b0000000000000000a002", "sourceName": "Snowflake", "isMachine": true,
+    "nativeIdentity": "SVC_ETL",
+    "authoritative": false, "disabled": false, "locked": true, "systemAccount": false, "uncorrelated": true, "manuallyCorrelated": false,
+    "hasEntitlements": false
+  }
+]

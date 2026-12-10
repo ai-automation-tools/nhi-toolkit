@@ -1,0 +1,6 @@
+[
+  { "id": "2c9180858a1b0000000000000000e001", "name": "Domain Admins", "attribute": "memberOf", "value": "CN=Domain Admins,CN=Users,DC=contoso,DC=example", "privileged": true,
+    "source": { "type": "SOURCE", "id": "2c9180858a1b0000000000000000a001", "name": "Active Directory" }, "created": "2025-03-02T09:00:00Z" },
+  { "id": "2c9180858a1b0000000000000000e002", "name": "SQL-Readers", "attribute": "memberOf", "value": "CN=SQL-Readers,OU=Groups,DC=contoso,DC=example", "privileged": false,
+    "source": { "type": "SOURCE", "id": "2c9180858a1b0000000000000000a001", "name": "Active Directory" } }
+]

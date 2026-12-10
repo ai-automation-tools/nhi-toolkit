@@ -1,0 +1,4 @@
+[
+  { "id": "2c9180858a1b0000000000000000e003", "name": "Report-Writers", "attribute": "memberOf", "value": "CN=Report-Writers,OU=Groups,DC=contoso,DC=example", "privileged": false,
+    "source": { "type": "SOURCE", "id": "2c9180858a1b0000000000000000a001", "name": "Active Directory" } }
+]
