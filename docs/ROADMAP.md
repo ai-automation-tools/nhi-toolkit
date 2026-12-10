@@ -27,10 +27,10 @@ marks one only the owner can do.
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
 > suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
 > and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, One Identity Safeguard,
-> CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta and AWS live (read-only, credentials by
+> CyberArk Privilege Cloud, CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta, AWS and CyberArk live (read-only, credentials by
 > reference), links records across sources by exact keys, takes owners by precedence, diffs, and
-> serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta and AWS
-> pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: CyberArk.
+> serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta, AWS and
+> CyberArk pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: SailPoint ISC.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -106,7 +106,8 @@ File mode first for every connector; each meets ADR-002's definition of done.
 - [ ] Okta API service integrations (`/integrations/api/v1/api-services`, `okta.oauthIntegrations.read`): add once the reference says whether an instance's `id` is the client's `client_id`, so it joins its service app instead of doubling it
 - [x] AWS connector, live through `@aws-sdk/client-iam` (no hand-rolled SigV4), SecurityAudit policy; `GetAccountAuthorizationDetails`, `RoleLastUsed` via `GetRole`; never `GenerateCredentialReport` (it overwrites the account's stored report). *Done 2026-12-10: roles only, as the mapper has always read AWS; each attached or inline policy is a grant graded from its Allow statements; service-linked roles skipped; an SDK middleware refuses every IAM command but the two reads. `GetAccessKeyLastUsed` moved to the next item, since access keys belong to IAM users.*
 - [ ] AWS IAM users that are NHIs, and their access keys (`ListAccessKeys`, `GetAccessKeyLastUsed`): first a rule for which users count (no console password, a naming or tag convention the owner sets), since a user can be a person
-- [ ] CyberArk Privilege Cloud connector: `Accounts` per Safe and discovered accounts (the free "unvaulted" signal); handle both `lastModifiedTime` and `lastModifiedDateTime`; usage `proxy`
+- [x] CyberArk Privilege Cloud connector: `Accounts` per Safe and discovered accounts (the free "unvaulted" signal); handle both `lastModifiedTime` and `lastModifiedDateTime`; usage `proxy`. *Done 2026-12-10, vaulted accounts only: each Accounts list entry is a privileged account with a `pam:<address>/<userName>` key, its Safe as a tag, and whether the CPM manages its secret; one list across all Safes the service user can see (List accounts is enough). Usage is `none`: the list records no check-out. `secretManagement.lastModifiedTime` is when the management settings changed, not a rotation, so it isn't read. Discovered accounts moved to the next item.*
+- [ ] CyberArk discovered accounts (the "unvaulted" signal): CyberArk has moved discovery to its new Discovery service and its reference to the Identity Protection docs, which couldn't be read on 2026-12-10; the Gen 2 `DiscoveredAccounts` shape is known only from community code. Build once the vendor's reference can be read, reading `lastModifiedDateTime` there
 - [ ] SailPoint ISC connector: `/accounts/v1` with `isMachine`; machine-identity endpoints only when present
 - [ ] GCP connector: service accounts and keys, Policy Analyzer last-authentication (day granularity)
 - [ ] GitHub connector: org installations, fine-grained PATs (GitHub App token only), deploy keys, SSO credential authorizations

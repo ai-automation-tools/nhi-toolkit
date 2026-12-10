@@ -1,0 +1,22 @@
+{
+  "value": [
+    {
+      "categoryModificationTime": 1717200000,
+      "platformId": "UnixSSHKeys",
+      "safeId": "Linux-Root",
+      "id": "14_7",
+      "name": "Operating System-UnixSSHKeys-db01.example.com-root",
+      "address": "db01.example.com",
+      "userName": "root",
+      "secretType": "key",
+      "secretManagement": {
+        "automaticManagementEnabled": true,
+        "lastModifiedTime": 1762300800
+      },
+      "createdTime": 1717200000,
+      "safeName": "Linux-Root",
+      "platformAccountProperties": {}
+    }
+  ],
+  "count": 3
+}
