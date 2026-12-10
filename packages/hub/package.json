@@ -23,6 +23,7 @@
     "@modelcontextprotocol/server": "^2.5.0",
     "@nhi-toolkit/core": "*",
     "credential-age": "*",
+    "drift": "*",
     "orphan-owner": "*",
     "prefer-federated": "*",
     "scope-drift-trimmer": "*",
