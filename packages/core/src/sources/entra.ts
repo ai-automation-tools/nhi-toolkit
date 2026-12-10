@@ -107,6 +107,9 @@ function read(files: InputFile[], asOf: Date) {
     sps.set(str(i.o.id), before ? { ...i, o: { ...before.o, ...i.o } } : i);
   }
   const apps = new Map(of("app").map((i) => [str(i.o.appId), i]));
+  // The tenant's own: an app registration exists only in the tenant that publishes the app, so the
+  // owners of service principals that have one. Unknown when no application page was exported.
+  const home = new Set([...sps.values()].filter(({ o }) => apps.has(str(o.appId))).map(({ o }) => str(o.appOwnerOrganizationId)).filter(Boolean));
   const fics = of("fic");
   const signIns = new Map(of("signIn").map((i) => [str(i.o.appId), i]));
   const since = asOf.getTime() - ENTRA_WINDOW_DAYS * DAY;
@@ -184,6 +187,9 @@ function read(files: InputFile[], asOf: Date) {
         ...(creds.length ? { credentials: creds } : {}),
         grants,
         ...(str(sp.appId) && { correlationKeys: [correlationKey("appid", str(sp.appId))!] }),
+        ...(home.size && str(sp.appOwnerOrganizationId) && !home.has(str(sp.appOwnerOrganizationId)) && {
+          tags: ["third-party", `publisher:${str(sp.appOwnerOrganizationId)}`, ...(isObj(sp.verifiedPublisher) && str(sp.verifiedPublisher.verifiedPublisherId) ? ["verified-publisher"] : [])],
+        }),
       };
       return { identity, sources: [...sources].sort() };
     });

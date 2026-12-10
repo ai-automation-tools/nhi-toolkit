@@ -57,7 +57,8 @@ function installation(i: Obj, file: string): Identity {
     grants: Object.entries(isObj(i.permissions) ? i.permissions : {}).map(([p, level]): Grant => ({
       id: `permission/${p}`, resource: scope, permission: `${p}:${str(level)}`, ...(ACCESS[str(level)] && { access: ACCESS[str(level)] }), usageKnown: false,
     })),
-    tags: [`app:${str(i.app_slug)}`, `repositories:${str(i.repository_selection)}`],
+    // GitHub's installation list doesn't name an app's owner, so an app the org built itself counts too.
+    tags: [`app:${str(i.app_slug)}`, `repositories:${str(i.repository_selection)}`, "third-party"],
     usageLevel: "none",
   };
 }
