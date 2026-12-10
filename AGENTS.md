@@ -29,7 +29,7 @@ Trimmer was folded in with its history.
   `@nhi-toolkit/core`; never vendor a copy. Core stays browser-safe (no Node built-ins in `src/`),
   because the demos load it as-is.
 - **Read-only, always.** Analyzers stay offline: they read inventory JSON and draft. Only
-  `packages/hub` may pull inventory over the network (file mode only so far), by ADR-002's connector rules:
+  `packages/hub` may pull inventory over the network, by ADR-002's connector rules:
   GET only plus listed read POSTs, credentials by reference, never a secret value. GhostGrant's
   liveness probes are the one other network use. `nhi mcp` (`packages/hub/src/mcp.ts`) reads
   snapshots only: it never imports a connector or the sync code, and a test holds it to that.

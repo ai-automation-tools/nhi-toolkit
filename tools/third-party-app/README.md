@@ -12,6 +12,8 @@ NHI Top 10: NHI3, vulnerable third-party NHI. It reads identities their connecto
   The publisher's tenant id and a verified publisher are named.
 - **GitHub:** every app installation. GitHub's list doesn't name an app's owner, so an app the
   org built itself counts too.
+- **Okta:** an API service integration from the Okta Integration Network, named by its publisher.
+- **Google Workspace:** every OAuth app users granted access to, with how many users granted it.
 
 | Rule | Severity | When |
 |:---|:---|:---|

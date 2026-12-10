@@ -1,0 +1,4 @@
+[
+  { "name": "infra-config", "full_name": "contoso/infra-config", "archived": false },
+  { "name": "website", "full_name": "contoso/website", "archived": true }
+]

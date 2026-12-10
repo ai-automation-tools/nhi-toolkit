@@ -2,7 +2,7 @@
 
 `@nhi-toolkit/hub`, CLI `nhi`. It syncs non-human identities from the systems that know them into
 local snapshots and serves them to people, to the analyzers and to AI agents over MCP. Every
-connector reads a folder of exported pages; eight also pull live, read-only, with credentials
+connector reads a folder of exported pages; fifteen also pull live, read-only, with credentials
 passed by reference, and records of the same account in different sources are linked, never merged
 ([ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)). User docs: [install](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-install.html)
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
@@ -169,8 +169,9 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   installations, fine-grained tokens with access to it, SSO-authorised credentials and every
   repository's deploy keys; each part the token can't read is skipped with a `Note:`.
   `token_last_eight`, public key text and billing details are dropped in the pull; Actions
-  secrets and variables are refused. Built from GitHub's public OpenAPI description; not yet
-  run against an org.
+  secrets and variables are refused. A deploy key on an archived repository is tagged
+  `target-archived`. Built from GitHub's public OpenAPI description, and run against a real org
+  on github.com on 2026-12-10.
 - **`okta`** (Okta management API). Config: `domain` (e.g. `acme.okta.com`), then `accessToken`
   (a reference to a command that prints an OAuth access token from a service app granted
   `okta.clients.read`, `okta.appGrants.read`, `okta.logs.read`, `okta.apiTokens.read` and

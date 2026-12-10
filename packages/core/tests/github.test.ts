@@ -54,3 +54,13 @@ test("tokens without org.json, or a deploy-keys page without its repo, are refus
   assert.equal(githubMapper.accepts([]), true);
   assert.equal(githubMapper.accepts([{ id: 1 }]), false);
 });
+
+test("a deploy key on an archived repository is tagged target-archived", () => {
+  const dir = new URL("./fixtures/github/", import.meta.url);
+  const read = (name: string) => ({ name, content: readFileSync(new URL(name, dir), "utf8") });
+  const archivedRepos = { name: "repositories.json", content: JSON.stringify([{ name: "infra-config", full_name: "contoso/infra-config", archived: true }]) };
+  const keys = githubMapper.parse([read("org.json"), read("deploy-keys-infra-config.json"), archivedRepos]);
+  assert.deepEqual(keys.map((k) => k.tags?.includes("target-archived")), [true, true]);
+  const live = githubMapper.parse([read("org.json"), read("deploy-keys-infra-config.json"), read("repositories.json")]);
+  assert.deepEqual(live.map((k) => k.tags?.includes("target-archived")), [false, false]);
+});

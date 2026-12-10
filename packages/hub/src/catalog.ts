@@ -8,7 +8,7 @@ export const LABELS: Record<string, { name: string; category: "cloud" | "directo
   aws: { name: "AWS IAM", category: "cloud", verified: false },
   entra: { name: "Microsoft Entra ID", category: "directory", verified: false },
   gcp: { name: "Google Cloud", category: "cloud", verified: false },
-  github: { name: "GitHub", category: "devops", verified: false },
+  github: { name: "GitHub", category: "devops", verified: true },
   kubernetes: { name: "Kubernetes", category: "cloud", verified: false },
   okta: { name: "Okta", category: "directory", verified: false },
   "one-identity-manager": { name: "One Identity Manager", category: "iga", verified: false },

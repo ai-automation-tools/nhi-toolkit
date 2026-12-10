@@ -1,10 +1,11 @@
 // Long-lived secrets on non-human identities (OWASP NHI7): a secret not created or rotated
 // within the age limit, a long-lived key with no expiry, and a secret never used since it was
 // issued. A secret a vault rotates on a schedule (rotationPolicy not "manual…") is left to the
-// vault. Ages count from rotatedAt, else createdAt; a secret with neither is not judged.
+// vault. Ages count from rotatedAt, else createdAt; a secret with neither is not judged. A secret
+// whose target is archived (tag target-archived) outlived its use and is reported for removal.
 import type { Credential, Finding, Identity, Inventory } from "@nhi-toolkit/core";
 
-export const RULES = { old: "credential-age/too-old", noExpiry: "credential-age/no-expiry", unused: "credential-age/never-used" } as const;
+export const RULES = { old: "credential-age/too-old", noExpiry: "credential-age/no-expiry", unused: "credential-age/never-used", retired: "credential-age/target-archived" } as const;
 export const DEFAULT_MAX_AGE_DAYS = 90;
 /** A secret this old and never used is reported; younger ones may just be new. */
 const UNUSED_GRACE_DAYS = 30;
@@ -18,7 +19,7 @@ export interface Options { now?: Date; maxAgeDays?: number }
 export interface Result {
   findings: Finding[];
   notes: string[];
-  summary: { secrets: number; vaultRotated: number; undated: number; tooOld: number; noExpiry: number; neverUsed: number };
+  summary: { secrets: number; vaultRotated: number; undated: number; tooOld: number; noExpiry: number; neverUsed: number; targetArchived: number };
 }
 
 const vaultRotated = (c: Credential) => !!c.rotationPolicy && !c.rotationPolicy.startsWith("manual");
@@ -28,7 +29,7 @@ export function analyze(doc: Inventory, opts: Options = {}): Result {
   const now = opts.now ?? new Date();
   const max = opts.maxAgeDays ?? DEFAULT_MAX_AGE_DAYS;
   const findings: Finding[] = [];
-  const summary = { secrets: 0, vaultRotated: 0, undated: 0, tooOld: 0, noExpiry: 0, neverUsed: 0 };
+  const summary = { secrets: 0, vaultRotated: 0, undated: 0, tooOld: 0, noExpiry: 0, neverUsed: 0, targetArchived: 0 };
   const add = (i: Identity, c: Credential, rule: string, severity: Finding["severity"], title: string, evidence: string, remediation: string) =>
     findings.push({ id: `${rule}:${i.id}#${c.id}`, identityId: i.id, ruleId: rule, severity, title, evidence, remediation, status: "open", references: [OWASP], owaspNhi: ["NHI7"] });
 
@@ -38,6 +39,11 @@ export function analyze(doc: Inventory, opts: Options = {}): Result {
       summary.secrets++;
       if (vaultRotated(c)) { summary.vaultRotated++; continue; }
       const what = `${c.type} ${c.id} on "${i.displayName}"`;
+      if (i.tags?.includes("target-archived")) {
+        summary.targetArchived++;
+        add(i, c, RULES.retired, "low", `A ${c.type} on "${i.displayName}" outlived what it was for`, `The ${what} opens a target that is archived.`,
+          `Delete the ${c.type} on "${i.displayName}" and the secret holding its other half; its target is archived.`);
+      }
       if (LONG_LIVED.has(c.type) && !c.expiresAt) {
         summary.noExpiry++;
         add(i, c, RULES.noExpiry, "low", `A ${c.type} on "${i.displayName}" never expires`, `The ${what} has no expiry date.`,

@@ -27,7 +27,7 @@ test("old, unexpiring and unused secrets; vault-rotated, expired, revoked and un
     [RULES.unused, "aws:user/svc-unused", "medium"],
   ]);
   assert.match(r.findings[1].evidence!, /issued 2024-01-01, 1039 days ago; the limit is 90/);
-  assert.deepEqual(r.summary, { secrets: 5, vaultRotated: 1, undated: 1, tooOld: 1, noExpiry: 1, neverUsed: 1 });
+  assert.deepEqual(r.summary, { secrets: 5, vaultRotated: 1, undated: 1, tooOld: 1, noExpiry: 1, neverUsed: 1, targetArchived: 0 });
   assert.deepEqual(r.notes, ["1 secret(s) carry no creation or rotation date, so their age isn't judged."]);
   assert.equal(validateInventory({ ...d, findings: r.findings }), null);
   assert.deepEqual(analyze(d, { now: NOW, maxAgeDays: 2000 }).findings.map((f) => f.ruleId), [RULES.noExpiry, RULES.unused]);
@@ -39,4 +39,12 @@ test("over core's GitHub pages: the deploy key nobody used since 2020 and the to
   const r = analyze(doc(ids), { now: NOW });
   assert.ok(r.findings.some((f) => f.ruleId === RULES.unused && f.identityId === "github:deploy-key/infra-config/62"));
   assert.ok(r.findings.some((f) => f.ruleId === RULES.noExpiry && f.identityId === "github:pat/7001"));
+});
+
+test("a secret whose target is archived is reported for removal", () => {
+  const i = { id: "github:deploy-key/old-site/9", kind: "other", platform: "github", displayName: "old-site: publish", status: "active",
+    tags: ["deploy-key", "target-archived"], credentials: [{ id: "deploy-key/9", type: "ssh-key", createdAt: "2026-11-20T00:00:00Z", lastUsedAt: "2026-11-21T00:00:00Z" }] };
+  const r = analyze({ schemaVersion: "0.2", generatedAt: NOW.toISOString(), producer: { name: "t", version: "0" }, identities: [i] } as never, { now: NOW });
+  assert.deepEqual(r.findings.map((f) => [f.ruleId, f.severity]), [[RULES.retired, "low"]]);
+  assert.equal(r.summary.targetArchived, 1);
 });
