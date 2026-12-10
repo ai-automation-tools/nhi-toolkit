@@ -47,3 +47,19 @@ test("a service principal carries its appId as an exact key", () => {
   const sp = entraMapper.parse(files(), AS_OF).find((i) => i.displayName === "svc-invoice-export")!;
   assert.deepEqual(sp.correlationKeys, ["appid:5e5e0000-0000-4000-8000-0000000000e1"]);
 });
+
+test("a service principal published by another tenant is tagged third-party, with its publisher", () => {
+  const page = (name: string, value: unknown[]) => ({ name, content: JSON.stringify({ value }) });
+  const own = "0f0e0d0c-0000-4000-8000-00000000c0de";
+  const vendor = "7a7a7a7a-0000-4000-8000-0000000000aa";
+  const ids = entraMapper.parse([
+    page("service-principals-1.json", [
+      { id: "sp-own", appId: "app-own", displayName: "svc-own", appOwnerOrganizationId: own, servicePrincipalType: "Application" },
+      { id: "sp-vendor", appId: "app-vendor", displayName: "SaaS Sync", appOwnerOrganizationId: vendor, servicePrincipalType: "Application", verifiedPublisher: { verifiedPublisherId: "1234567", displayName: "Vendor Ltd" } },
+    ]),
+    page("applications-1.json", [{ id: "a-own", appId: "app-own", displayName: "svc-own", passwordCredentials: [], keyCredentials: [] }]),
+  ], AS_OF);
+  assert.deepEqual(ids.map((i) => [i.displayName, i.tags]), [["svc-own", undefined], ["SaaS Sync", ["third-party", `publisher:${vendor}`, "verified-publisher"]]]);
+  const noApps = entraMapper.parse([page("service-principals-1.json", [{ id: "sp-vendor", appId: "app-vendor", displayName: "SaaS Sync", appOwnerOrganizationId: vendor, servicePrincipalType: "Application" }])], AS_OF);
+  assert.equal(noApps[0].tags, undefined, "with no application page, whose tenant is home isn't known");
+});

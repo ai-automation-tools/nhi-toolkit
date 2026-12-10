@@ -26,6 +26,7 @@
     "orphan-owner": "*",
     "prefer-federated": "*",
     "scope-drift-trimmer": "*",
+    "third-party-app": "*",
     "unvaulted-privileged": "*",
     "zod": "^4.2.0"
   },
