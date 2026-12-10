@@ -1,0 +1,4 @@
+{ "request_id": "r2", "data": {
+  "id": "6f1c0000-0000-4000-8000-000000000002", "name": "pat-leaver", "policies": ["admin"], "metadata": {}, "disabled": false,
+  "creation_time": "2024-06-01T09:00:00Z", "last_update_time": "2024-06-01T09:00:00Z", "bucket_key_hash": "2a2a",
+  "aliases": [ { "id": "a2", "mount_type": "oidc", "mount_path": "auth/oidc/", "mount_accessor": "auth_oidc_3c4d", "name": "pat.leaver@contoso.example" } ] } }
