@@ -48,8 +48,16 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: source/package-lock.json
 
-      # Never publish a catalog its builder wouldn't write. The builders have no dependencies to install.
+      # Scope Drift Trimmer's builder imports its engine, which imports @nhi-toolkit/core: install the
+      # workspaces first. --ignore-scripts: nothing here needs a package's install script.
+      - name: Install
+        working-directory: source
+        run: npm ci --ignore-scripts
+
+      # Never publish a catalog its builder wouldn't write.
       - name: Every tool's registry/ is current
         working-directory: source
         run: |

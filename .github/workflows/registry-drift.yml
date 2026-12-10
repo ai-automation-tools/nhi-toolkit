@@ -30,6 +30,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
+      # Scope Drift Trimmer's builder imports @nhi-toolkit/core through its engine.
+      - run: npm ci --ignore-scripts
       # Pages takes a minute or two to rebuild after a publish.
       - name: Wait for Pages after a publish
         if: github.event_name == 'workflow_run'
