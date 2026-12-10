@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- Roadmap: new NHI tools now arrive only through this roadmap. The suite roadmap routine `nhi-toolkit-roadmap` works it weekly, queues ideas the org pipeline hands off under a new *New tools* section and builds each as `tools/<name>/`; the pipeline no longer folds repos into the suite.
 - *Hub Phase 2* `packages/hub`, CLI `nhi`: `nhi sync <connector>:<name> --from <folder>` reads AWS, Entra ID or Okta export pages through core's mappers into a schema v0.2 snapshot under `~/.nhi/snapshots/` (owner-only, append-only, last 30 kept; nothing written on a foreign page, a secret-shaped value or a schema failure); `nhi list` with filters and `--orphans`, `nhi show` and `nhi export` read the newest snapshot of every source. Core gains `EXPORT_TIME_FILE`/`exportedAt` and `NOTES_KEY`. Tests run with outbound connections blocked.
 - *Hub Phase 2* Schema v0.2 draft in `packages/core/schema/`, beside v0.1 and unpublished: `platform` is a pattern, three new `kind`s, identity `source`, `correlationKeys`, `links`, `provenance` and `usageLevel`, credential `managedBy`, `vaultRef` and `rotationPolicy`, document `syncs`, finding `owaspNhi`, all optional. Core's validator picks the schema by `schemaVersion`, and both analyzers read 0.1 and 0.2.
 - *Hub Phase 1* The AWS, Entra and Okta mappers moved from Scope Drift Trimmer to `packages/core/src/sources/`, behind core's `Mapper` interface; what they read that the schema can't hold yet is core's source-neutral `SourceNotes`. Hub Phase 1 is done.
