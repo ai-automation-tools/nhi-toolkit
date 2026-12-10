@@ -130,7 +130,7 @@ GhostGrant group. In those pages `ghostgrant` means `node dist/cli.js` here unti
 | [**Manifest format**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-manifest.html) | The manifest's fields, what gets rejected, and where records and alerts are kept |
 | [**Checks and alerts**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-checks.html) | `check --mock` and `--live`, piping tokens, what each provider answers, the re-check windows, flip alerts, exit codes and the Cronsole schedules |
 | [**Reports**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-reports.html) | `report` as text and `--json`, and what each verdict means |
-| [**Suite inventories**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html) | `import`, `export --format inventory`, fingerprint pairing and handing the export to ASCC |
+| [**Suite inventories**](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html) | `import`, `export --format inventory` and fingerprint pairing |
 
 To run it unattended, import the Cronsole templates
 [**Daily Credential Re-check**](https://cronsole.ai-automation-tools.dev/#/t/ghost-grant-recheck) and
@@ -158,7 +158,6 @@ To run it unattended, import the Cronsole templates
 | Repo | How it relates |
 |:---|:---|
 | [**ai-automation-tools**](https://github.com/ai-automation-tools) | The org this lives in. Its other tools are listed on the profile page. |
-| [**AI Security Command Center**](https://github.com/ai-automation-tools/ai-security-command-center) | The suite's enforcing tool: a Claude Code hook that asks Cedar policy before each tool call. `ascc inventory --import` reads GhostGrant's inventory export, so the retired identities you check here show up in its inventory. See [Use it with ASCC](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html#use-it-with-ascc). |
 
 ---
 
