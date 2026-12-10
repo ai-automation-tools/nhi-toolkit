@@ -6,7 +6,7 @@ only so far: you export a source's pages and `nhi sync` reads the folder. Live p
 across sources come next ([roadmap](../../docs/ROADMAP.md), [ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors: aws, entra, okta
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; connectors: aws, entra, okta, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -26,6 +26,14 @@ the resource `schema://agent-inventory`. Nothing can sync, write or reach the ne
   on Windows the user profile's ACL is the boundary.
 - **The export folder** holds the same pages the [Scope Drift Trimmer export scripts](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html)
   write, `exported-at.json` included. The data's time is the earliest a page records.
+- **A `csv` source** is any system without an API: one row per account (or per account and
+  right) plus a `csv-map.json` that names the columns, e.g.
+  `{"csvMap": 1, "platform": "legacy-erp", "observationDays": 90, "columns": {"id": "Account", "displayName": "Name", "ownerEmail": "Owner Email", "permission": "Right", "access": "Level", "grantLastUsedAt": "Right Last Used"}}`.
+  Fields: `id`, `displayName` (both required), `kind`, `status`, `ownerName`, `ownerEmail`,
+  `ownerTeam`, `createdAt`, `lastUsedAt`, `resource`, `permission`, `access`, `grantLastUsedAt`.
+  Unmapped columns are never read. Grant use is judged only with `grantLastUsedAt` and
+  `observationDays`; a mapped owner left empty means none on record. Example:
+  [`packages/core/tests/fixtures/csv/`](../core/tests/fixtures/csv/).
 - **A sync writes nothing** when a page isn't the connector's, a value looks like a raw secret, or
   the result fails the schema.
 - **The view** (`list`, `show`, `export`) is the newest snapshot of every instance, concatenated.

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { validateInventory, type Identity, type Inventory } from "@nhi-toolkit/core";
+import { analyze } from "scope-drift-trimmer/engine";
 import { main } from "../src/main.ts";
 import { KEEP, snapshots } from "../src/store.ts";
 
@@ -147,4 +148,19 @@ test("diff compares the last two snapshots, or the ones named, and needs two", (
   const j = JSON.parse(s.run(["diff", "aws:demo", "2026-12-01T00-00-00-000Z", "2026-12-02T00-00-00-000Z", "--json"]).out);
   assert.deepEqual([j.identities.added, j.partial], [[], false]);
   assert.match(s.run(["diff", "aws:demo", "nope"]).err, /no snapshot nope for aws:demo/);
+});
+
+test("a csv source syncs through its map, and the planted problem reaches the analyzer", () => {
+  const s = sandbox();
+  const csv = fileURLToPath(new URL("../../core/tests/fixtures/csv/", import.meta.url));
+  const r = s.run(["sync", "csv:erp", "--from", csv]);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /^csv:erp: 4 identities, 4 grants, 0 credentials/);
+  const out = join(s.dir, "erp.json");
+  s.run(["export", "--out", out]);
+  const { findings } = analyze({ name: "erp.json", content: readFileSync(out, "utf8") }, { now: NOW });
+  const critical = findings.filter((f) => f.severity === "critical");
+  assert.deepEqual(critical.map((f) => [f.identityId, f.ruleId]), [["legacy-erp:svc-invoice-export", "scope-drift-trimmer/dormant-privileged-identity"]]);
+  assert.ok(findings.some((f) => f.identityId === "legacy-erp:bot-ticket-sync" && f.severity === "high"));
+  assert.deepEqual(JSON.parse(s.run(["list", "--orphans", "--json"]).out).map((i: Identity) => i.id), ["legacy-erp:svc-invoice-export"]);
 });

@@ -1,0 +1,6 @@
+Account,Name,Type,State,Owner,Owner Email,Created,Last Login,System,Right,Level,Right Last Used,Password
+svc-invoice-export,Invoice export job,service-account,Active,,,2024-03-01,2026-05-20,erp:finance,invoice.export,admin,,(not exported)
+svc-report-reader,"Reports reader, nightly",service-account,Active,Finance Ops,finance-ops@example.com,2025-01-10,2026-11-04,erp:reports,reports.read,read,2026-11-01,(not exported)
+bot-ticket-sync,"Ticket ""sync"" bot",bot,Active,Platform team,platform@example.com,2025-06-01,2026-11-03,erp:tickets,tickets.update,write,2026-10-30,(not exported)
+bot-ticket-sync,"Ticket ""sync"" bot",bot,Active,Platform team,platform@example.com,2025-06-01,2026-11-03,erp:tickets,tickets.admin,admin,,(not exported)
+svc-old-backup,Old backup account,service-account,Disabled,Platform team,platform@example.com,2023-02-01,2025-08-01,,,,,(not exported)

@@ -1,0 +1,19 @@
+{
+  "csvMap": 1,
+  "platform": "legacy-erp",
+  "observationDays": 90,
+  "columns": {
+    "id": "Account",
+    "displayName": "Name",
+    "kind": "Type",
+    "status": "State",
+    "ownerTeam": "Owner",
+    "ownerEmail": "Owner Email",
+    "createdAt": "Created",
+    "lastUsedAt": "Last Login",
+    "resource": "System",
+    "permission": "Right",
+    "access": "Level",
+    "grantLastUsedAt": "Right Last Used"
+  }
+}
