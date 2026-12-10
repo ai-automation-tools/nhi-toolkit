@@ -1,0 +1,4 @@
+{ "totalSize": 2, "done": true, "records": [
+  { "attributes": { "type": "ConnectedApplication" }, "Id": "0H4FAKE0000000001", "Name": "Contoso Data Loader", "CreatedDate": "2021-03-01T10:00:00.000+0000", "OptionsAllowAdminApprovedUsersOnly": true },
+  { "attributes": { "type": "ConnectedApplication" }, "Id": "0H4FAKE0000000002", "Name": "Old Survey Sync", "CreatedDate": "2019-06-01T10:00:00.000+0000", "OptionsAllowAdminApprovedUsersOnly": false }
+] }

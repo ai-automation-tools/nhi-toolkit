@@ -8,7 +8,7 @@ passed by reference, and records of the same account in different sources are li
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
 
 ```sh
-nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, delinea, sailpoint, vault, kubernetes, scim, github, google-workspace, slack, csv
+nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, delinea, sailpoint, vault, kubernetes, scim, github, google-workspace, slack, salesforce, csv
 nhi list --orphans                             # no owner recorded, or none on record
 nhi show "azure-entra:sp/…"                    # one identity as JSON
 nhi export --out estate.json                   # one schema v0.2 inventory for the analyzers
@@ -120,6 +120,15 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   accounts and those ISC recommends as machine or agent (tagged `unclassified`), then their
   entitlements and owners. Password, token and OAuth-client paths are
   refused. Built from SailPoint's public OpenAPI specs; not yet run against a tenant.
+- **`salesforce`** (one org). Config: `instance` (the My Domain, `https://<domain>.my.salesforce.com`),
+  then `clientId` and `clientSecret` by reference (client credentials; the run-as user is API Only)
+  or `accessToken`. Runs fixed SOQL queries only: users whose profile or a permission set is API Only,
+  or whose license is Salesforce Integration; their permission sets; connected apps; and OAuth token
+  use (app, user, last used; never a token value). Each user is a service account graded admin, read
+  or other from its system permissions, with its last login and its manager as owner; each app has
+  its token holders and last use. Needs View Setup and Configuration; token use needs Customize
+  Application and is skipped with a note without it. Object permissions aren't read. Built from
+  Salesforce's REST and Object Reference docs; not yet run against an org.
 - **`slack`** (one workspace). Config: `token` by reference, an admin's user token with `users:read`
   and, for the install log, `admin`. Reads bot users from `users.list` (people are dropped unread)
   and the app install log from `team.integrationLogs`. Each app is one identity: its latest granted

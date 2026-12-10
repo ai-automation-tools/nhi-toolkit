@@ -109,7 +109,7 @@ test("sync refuses a bad instance, an unknown connector, a foreign page and a se
   const s = sandbox();
   assert.match(s.run(["sync", "entra", "--from", s.fixture("entra")]).err, /instance must be <connector>:<name>/);
   assert.match(s.run(["sync", "../x:y", "--from", s.fixture("entra")]).err, /instance must be/);
-  assert.match(s.run(["sync", "teams:demo", "--from", s.fixture("entra")]).err, /no connector "teams"; the hub has: aws, entra, gcp, github, google-workspace, kubernetes, okta, slack/);
+  assert.match(s.run(["sync", "teams:demo", "--from", s.fixture("entra")]).err, /no connector "teams"; the hub has: aws, entra, gcp, github, google-workspace, kubernetes, okta, salesforce, slack/);
   assert.match(s.run(["sync", "aws:demo", "--from", s.fixture("entra")]).err, /not a aws page this hub reads/);
 
   const dir = join(s.dir, "leaky");

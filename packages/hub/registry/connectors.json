@@ -155,6 +155,17 @@
       "verified": false
     },
     {
+      "id": "salesforce",
+      "name": "Salesforce",
+      "category": "devops",
+      "modes": [
+        "file",
+        "live"
+      ],
+      "usage": "per-identity",
+      "verified": false
+    },
+    {
       "id": "scim",
       "name": "SCIM 2.0",
       "category": "iga",

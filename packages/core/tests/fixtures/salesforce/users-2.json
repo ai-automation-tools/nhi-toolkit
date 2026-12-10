@@ -1,0 +1,6 @@
+{ "totalSize": 1, "done": true, "records": [
+  { "attributes": { "type": "User" }, "Id": "005FAKE0000000003", "Username": "pat.person@contoso.example.sf", "Name": "Pat Person", "IsActive": true,
+    "CreatedDate": "2020-01-01T09:00:00.000+0000", "LastLoginDate": "2026-11-04T08:00:00.000+0000", "UserType": "Standard", "Manager": null,
+    "Profile": { "attributes": { "type": "Profile" }, "Name": "Standard User", "PermissionsApiUserOnly": false, "PermissionsModifyAllData": false, "PermissionsViewAllData": false,
+      "UserLicense": { "attributes": { "type": "UserLicense" }, "MasterLabel": "Salesforce" } } }
+] }

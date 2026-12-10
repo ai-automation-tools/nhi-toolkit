@@ -1,6 +1,6 @@
 // Every source the hub can sync, by connector id: the core mapper that reads its pages and the
 // best usage grade the source can give (ADR-002), and, for a connector that can pull live, how.
-import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, delineaMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, safeguardMapper, sailpointMapper, scimMapper, slackMapper, vaultMapper, workspaceMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
+import { awsMapper, beyondtrustMapper, csvMapper, cyberarkMapper, delineaMapper, entraMapper, gcpMapper, githubMapper, kubernetesMapper, oktaMapper, safeguardMapper, sailpointMapper, salesforceMapper, scimMapper, slackMapper, vaultMapper, workspaceMapper, type Mapper, type UsageLevel } from "@nhi-toolkit/core";
 import { awsLive } from "./aws-live.ts";
 import { beyondtrustLive } from "./beyondtrust-live.ts";
 import { cyberarkLive } from "./cyberark-live.ts";
@@ -12,6 +12,7 @@ import { kubernetesLive } from "./kubernetes-live.ts";
 import { oktaLive } from "./okta-live.ts";
 import { safeguardLive } from "./safeguard-live.ts";
 import { sailpointLive } from "./sailpoint-live.ts";
+import { salesforceLive } from "./salesforce-live.ts";
 import { slackLive } from "./slack-live.ts";
 import { vaultLive } from "./vault-live.ts";
 import { workspaceLive } from "./workspace-live.ts";
@@ -40,6 +41,8 @@ export const CONNECTORS: Record<string, Connector> = {
   kubernetes: { id: "kubernetes", mapper: kubernetesMapper, usage: "none", live: kubernetesLive },
   okta: { id: "okta", mapper: oktaMapper, usage: "per-grant", live: oktaLive },
   // Slack keeps no last use for an app or a bot token.
+  // Last login per user, last token use per app.
+  salesforce: { id: "salesforce", mapper: salesforceMapper, usage: "per-identity", live: salesforceLive },
   slack: { id: "slack", mapper: slackMapper, usage: "none", live: slackLive },
   // The csv mapper grades each record from what its csv-map.json maps.
   csv: { id: "csv", mapper: csvMapper, usage: "none" },
