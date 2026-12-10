@@ -27,7 +27,9 @@ test("installations, fine-grained tokens, SSO credentials and deploy keys", () =
   const pat = by["github:pat/7001"];
   assert.deepEqual([pat.owner, pat.lastUsedAt, pat.credentials![0].type], [{ name: "pat-leaver" }, "2026-10-30T12:00:00.000Z", "personal-access-token"]);
   assert.deepEqual(pat.grants!.map((g) => [g.resource, g.permission]), [
-    ["github:org/contoso", "members:read"], ["github:org/contoso/repos (selected)", "contents:write"], ["github:org/contoso/repos (selected)", "metadata:read"],
+    ["github:org/contoso", "members:read"],
+    ["github:repos/contoso/release-tools", "contents:write"], ["github:repos/contoso/release-tools", "metadata:read"],
+    ["github:repos/contoso/website", "contents:write"], ["github:repos/contoso/website", "metadata:read"],
   ]);
   assert.deepEqual(by["github:sso/3301"].grants!.map((g) => [g.permission, g.access]), [["repo", "write"], ["admin:org", "admin"]]);
   assert.deepEqual([by["github:sso/3302"].lastUsedAt, by["github:sso/3302"].credentials![0].type], [null, "ssh-key"]);

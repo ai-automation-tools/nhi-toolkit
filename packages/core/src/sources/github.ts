@@ -4,6 +4,8 @@
 //   [ { token_id, token_name, ... } ]   GET /orgs/{org}/personal-access-tokens (GitHub App tokens only)
 //   [ { credential_id, ... } ]          GET /orgs/{org}/credential-authorizations (SAML SSO orgs)
 //   deploy-keys-<repo>.json             GET /repos/{org}/{repo}/keys (the page names its repository)
+//   pat-repositories-<id>.json          GET /orgs/{org}/personal-access-tokens/{id}/repositories (a token
+//                                       with selected repositories; the page names the token's id)
 // Shapes from GitHub's public OpenAPI description (github.com/github/rest-api-description,
 // descriptions/ghec; read 2026-12-10).
 //
@@ -22,13 +24,15 @@ const str = (v: unknown) => (typeof v === "string" ? v : typeof v === "number" ?
 const arr = (doc: unknown, test: (o: Obj) => boolean) => Array.isArray(doc) && doc.length > 0 && doc.every((o) => isObj(o) && test(o));
 
 const DEPLOY_KEYS = /^deploy-keys-([A-Za-z0-9._-]+)\.json$/i;
-type Kind = "org" | "installations" | "pats" | "sso" | "deploy-keys" | "empty";
+const PAT_REPOS = /^pat-repositories-(\d+)\.json$/i;
+type Kind = "org" | "installations" | "pats" | "sso" | "deploy-keys" | "repos" | "empty";
 
 function kindOf(doc: unknown): Kind | null {
   if (Array.isArray(doc) && doc.length === 0) return "empty";
   if (isObj(doc) && doc.type === "Organization" && typeof doc.login === "string") return "org";
   if (isObj(doc) && Array.isArray(doc.installations)) return "installations";
   if (arr(doc, (o) => "token_id" in o && "token_name" in o)) return "pats";
+  if (arr(doc, (o) => "full_name" in o && "name" in o && !("key" in o))) return "repos";
   if (arr(doc, (o) => "credential_id" in o && "credential_type" in o)) return "sso";
   if (arr(doc, (o) => "read_only" in o && "title" in o)) return "deploy-keys";
   return null;
@@ -63,13 +67,12 @@ function installation(i: Obj, file: string): Identity {
   };
 }
 
-function pat(t: Obj, org: string, file: string): Identity {
+function pat(t: Obj, org: string, file: string, reach?: string[]): Identity {
   const perms = isObj(t.permissions) ? t.permissions : {};
-  const where: Record<string, string> = {
-    organization: `github:org/${org}`,
-    repository: t.repository_selection === "all" ? `github:org/${org}/repos` : `github:org/${org}/repos (selected)`,
-    other: `github:org/${org}`,
-  };
+  // A token with selected repositories names each one when its repositories page was pulled.
+  const repos = t.repository_selection === "all" ? [`github:org/${org}/repos`]
+    : reach ? reach.map((r) => `github:repos/${org}/${r}`) : [`github:org/${org}/repos (selected)`];
+  const where: Record<string, string[]> = { organization: [`github:org/${org}`], repository: repos, other: [`github:org/${org}`] };
   const lastUsedAt = time(t.token_last_used_at, file);
   return {
     id: `github:pat/${str(t.id)}`,
@@ -84,10 +87,10 @@ function pat(t: Obj, org: string, file: string): Identity {
       id: `pat/${str(t.token_id)}`, type: "personal-access-token", location: "unknown",
       ...(t.token_expires_at ? { expiresAt: isoTime(t.token_expires_at, file) } : {}), lastUsedAt,
     }],
-    grants: Object.entries(where).flatMap(([group, resource]) =>
+    grants: Object.entries(where).flatMap(([group, resources]) => resources.flatMap((resource) =>
       Object.entries(isObj(perms[group]) ? (perms[group] as Obj) : {}).map(([p, level]): Grant => ({
-        id: `${group}/${p}`, resource, permission: `${p}:${str(level)}`, ...(ACCESS[str(level)] && { access: ACCESS[str(level)] }), usageKnown: false,
-      }))),
+        id: `${group}/${p}${resources.length > 1 || resource.startsWith("github:repos/") ? `@${resource.slice(resource.lastIndexOf("/") + 1)}` : ""}`, resource, permission: `${p}:${str(level)}`, ...(ACCESS[str(level)] && { access: ACCESS[str(level)] }), usageKnown: false,
+      })))),
     tags: [`repositories:${str(t.repository_selection)}`, "fine-grained"],
     usageLevel: "per-identity",
   };
@@ -156,9 +159,16 @@ function read(files: InputFile[]): Identity[] {
   if (orgs.size > 1) throw new InventoryError(`a github folder holds one organisation (found ${[...orgs].join(", ")})`);
   const needOrg = pages.some((p) => p.kind === "pats" || p.kind === "sso" || p.kind === "deploy-keys");
   if (needOrg && !org) throw new InventoryError("a github folder with tokens, SSO credentials or deploy keys needs org.json (GET /orgs/{org}), so it says which organisation");
+  const reach = new Map<string, string[]>();
+  for (const { f, doc, kind } of pages) {
+    if (kind !== "repos") continue;
+    const id = PAT_REPOS.exec(f.name)?.[1];
+    if (!id) throw new InventoryError(`${f.name}: a token's repositories page is named pat-repositories-<token id>.json, so it says whose they are`);
+    reach.set(id, (doc as Obj[]).map((r) => str(r.name)).filter((n) => /^[A-Za-z0-9._-]+$/.test(n)));
+  }
   return pages.flatMap(({ f, doc, kind }) => {
     if (kind === "installations") return ((doc as Obj).installations as unknown[]).filter(isObj).map((i) => installation(i, f.name));
-    if (kind === "pats") return (doc as Obj[]).map((t) => pat(t, org, f.name));
+    if (kind === "pats") return (doc as Obj[]).map((t) => pat(t, org, f.name, reach.get(str(t.id))));
     if (kind === "sso") return (doc as Obj[]).map((c) => sso(c, org, f.name));
     if (kind === "deploy-keys") {
       const repo = DEPLOY_KEYS.exec(f.name)?.[1];
