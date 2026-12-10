@@ -9,6 +9,10 @@
 // Viewer (roles/policyanalyzer.activityAnalysisViewer) with the Policy Analyzer API enabled.
 // Without the last two the sync goes on with a note. No key file is ever read: the token comes
 // from a command, usually gcloud.
+// Optional "scope": "organizations/<n>" or "folders/<n>" also reads, through Cloud Asset
+// searchAllIamPolicies (cloudasset.assets.searchAllIamPolicies on that scope, in Security Reviewer
+// too), every role granted to a service account on the organisation, folders and single resources
+// under it; only service-account members are kept. Without the permission it goes on with a note.
 import { InventoryError, type InputFile } from "@nhi-toolkit/core";
 import { optional, type HttpPolicy, type ReadOnlyClient } from "./http.ts";
 import type { InstanceConfig, LiveSource } from "./live.ts";
@@ -16,6 +20,8 @@ import type { InstanceConfig, LiveSource } from "./live.ts";
 const IAM = "https://iam.googleapis.com/v1";
 const CRM = "https://cloudresourcemanager.googleapis.com/v1";
 const PA = "https://policyanalyzer.googleapis.com/v1";
+const CA = "https://cloudasset.googleapis.com/v1";
+const SCOPE = /^(organizations|folders)\/\d+$/;
 const MAX_PAGES = 1000;
 const PROJECT = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 const EMAIL = /^[a-z0-9-]+@[a-z0-9.-]+$/;
@@ -56,8 +62,9 @@ export const gcpLive: LiveSource = {
   policy(config): HttpPolicy {
     const ps = projects(config);
     if (config.accessToken === undefined) throw new InventoryError("gcp config: accessToken (e.g. \"cmd:gcloud auth print-access-token\") is required");
+    if (config.scope !== undefined && !(typeof config.scope === "string" && SCOPE.test(config.scope))) throw new InventoryError("gcp config: scope is organizations/<number> or folders/<number>");
     return {
-      hosts: ["iam.googleapis.com", "cloudresourcemanager.googleapis.com", "policyanalyzer.googleapis.com"],
+      hosts: ["iam.googleapis.com", "cloudresourcemanager.googleapis.com", "policyanalyzer.googleapis.com", ...(config.scope ? ["cloudasset.googleapis.com"] : [])],
       readPosts: ps.map(policyUrl),
       // Key creation and upload are POSTs, refused anyway; signing and token minting are named here.
       denyPaths: [/:(signBlob|signJwt|generateAccessToken|generateIdToken)/i],
@@ -90,6 +97,18 @@ export const gcpLive: LiveSource = {
           (await pages(client, `${PA}/projects/${p}/locations/global/activityTypes/${type}/activities:query`, h))
             .flatMap((d, i) => kept(`activities-${type}-${p}-${i + 1}.json`, d, "activities"))));
       }
+    }
+    if (typeof config.scope === "string") {
+      const scope = config.scope;
+      out.push(...await optional(warn, "Cloud Asset", `IAM policies under ${scope}`, "cloudasset.assets.searchAllIamPolicies", async () =>
+        (await pages(client, `${CA}/${scope}:searchAllIamPolicies?query=memberTypes%3AserviceAccount&pageSize=500`, h)).flatMap((d, i) => {
+          // Only service-account members are kept, as for the project policy.
+          const results = (Array.isArray(d.results) ? (d.results as Doc[]) : []).map((r) => ({
+            resource: r.resource, assetType: r.assetType,
+            policy: { bindings: ((r.policy as Doc | undefined)?.bindings as Doc[] | undefined ?? []).map((b) => ({ role: b.role, members: (Array.isArray(b.members) ? b.members : []).filter((m) => String(m).startsWith("serviceAccount:")) })).filter((b) => b.members.length) },
+          }));
+          return kept(`iam-search-${i + 1}.json`, { results }, "results");
+        })));
     }
     return out;
   },

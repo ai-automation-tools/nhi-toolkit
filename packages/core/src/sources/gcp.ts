@@ -4,6 +4,9 @@
 //   { keys: [...] }        GET iam/v1/projects/{p}/serviceAccounts/{email}/keys?keyTypes=USER_MANAGED
 //   { bindings: [...] }    POST cloudresourcemanager/v1/projects/{p}:getIamPolicy, saved as iam-policy-<p>.json
 //   { activities: [...] }  GET policyanalyzer/v1/projects/{p}/locations/global/activityTypes/{t}/activities:query
+//   { results: [...] }     GET cloudasset/v1/{scope}:searchAllIamPolicies?query=memberTypes:serviceAccount
+//                          (roles on the organisation, folders and single resources; project-level
+//                          results are skipped, since getIamPolicy already gives those by project id)
 // Google omits an empty list, so `{}` is an empty page. Shapes from Google's public IAM and Policy
 // Intelligence docs (docs.cloud.google.com/iam/docs/keys-list-get, …/service-accounts-list-edit,
 // …/policy-intelligence/docs/activity-analyzer-service-account-authentication; read 2026-12-10).
@@ -28,12 +31,13 @@ const POLICY = /^iam-policy-([a-z][a-z0-9-]{4,28}[a-z0-9])\.json$/i;
 const NEVER = "9999-12-31";
 const DAY = 86_400_000;
 
-function kindOf(doc: unknown): "accounts" | "keys" | "policy" | "activities" | "empty" | null {
+function kindOf(doc: unknown): "accounts" | "keys" | "policy" | "activities" | "search" | "empty" | null {
   if (isObj(doc) && Object.keys(doc).length === 0) return "empty";
   if (list(doc, "accounts")?.every((a) => typeof a.email === "string")) return "accounts";
   if (list(doc, "keys")?.every((k) => str(k.name).includes("/keys/"))) return "keys";
   if (list(doc, "bindings")) return "policy";
   if (list(doc, "activities")) return "activities";
+  if (list(doc, "results")?.every((r) => typeof r.resource === "string")) return "search";
   return null;
 }
 
@@ -57,7 +61,8 @@ interface Seen { at: string | null; days: number }
 function read(files: InputFile[]): Identity[] {
   const accounts: Obj[] = [];
   const keys = new Map<string, { k: Obj; file: string }[]>();
-  const roles = new Map<string, { project: string; role: string }[]>();
+  // `scope` is where the role is granted: a project id, or `organizations/1`, `folders/2`, a resource.
+  const roles = new Map<string, { scope: string; role: string }[]>();
   const seen = new Map<string, Seen>();
   for (const f of files) {
     const doc = readJson(f);
@@ -76,7 +81,19 @@ function read(files: InputFile[]): Identity[] {
       for (const b of list(doc, "bindings")!) {
         for (const m of Array.isArray(b.members) ? b.members : []) {
           const email = /^serviceAccount:(.+)$/.exec(str(m))?.[1];
-          if (email) roles.set(email, [...(roles.get(email) ?? []), { project, role: str(b.role) }]);
+          if (email) roles.set(email, [...(roles.get(email) ?? []), { scope: `projects/${project}`, role: str(b.role) }]);
+        }
+      }
+    } else if (kind === "search") {
+      for (const r of list(doc, "results")!) {
+        if (r.assetType === "cloudresourcemanager.googleapis.com/Project") continue;
+        const scope = str(r.resource).replace(/^\/\/cloudresourcemanager\.googleapis\.com\//, "").replace(/^\/\//, "");
+        // ponytail: an IAM condition on a binding is ignored, so a conditional grant reads as unconditional.
+        for (const b of isObj(r.policy) ? list(r.policy, "bindings") ?? [] : []) {
+          for (const m of Array.isArray(b.members) ? b.members : []) {
+            const email = /^serviceAccount:(.+)$/.exec(str(m))?.[1];
+            if (email) roles.set(email, [...(roles.get(email) ?? []), { scope, role: str(b.role) }]);
+          }
         }
       }
     } else if (kind === "activities") {
@@ -95,9 +112,9 @@ function read(files: InputFile[]): Identity[] {
     const use = seen.get(email);
     // Judged only when Policy Analyzer saw the account and it never authenticated.
     const usage: Partial<Grant> = use && use.at === null ? { lastUsedAt: null, usageKnown: true, observationDays: use.days } : { usageKnown: false };
-    const grants = (roles.get(email) ?? []).map(({ project, role }): Grant => {
+    const grants = (roles.get(email) ?? []).map(({ scope, role }): Grant => {
       const access = roleAccess(role);
-      return { id: `${project}/${role}`, resource: `gcp:projects/${project}`, permission: role, ...(access && { access }), ...usage };
+      return { id: `${scope.replace(/^projects\/(?=[^/]+$)/, "")}/${role}`, resource: `gcp:${scope}`, permission: role, ...(access && { access }), ...usage };
     });
     const credentials = (keys.get(email) ?? []).filter(({ k }) => k.disabled !== true).map(({ k, file: kf }): Credential => {
       const id = `key/${parts(str(k.name))?.[2] ?? ""}`;

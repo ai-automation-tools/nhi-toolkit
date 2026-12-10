@@ -65,3 +65,23 @@ test("signing and token minting, other hosts and other projects' policies are re
   assert.throws(() => gcpLive.policy({ projects: ["Contoso_Prod"], accessToken: "env:T" }), /projects/);
   assert.throws(() => gcpLive.policy({ projects: ["contoso-prod"] }), /accessToken/);
 });
+
+test("with a scope, Cloud Asset's IAM search adds roles on the organisation, folders and resources", async () => {
+  const r = routes();
+  const search = JSON.parse(readFileSync(new URL("iam-search-1.json", DIR), "utf8")) as { results: { policy: { bindings: { members: string[] }[] } }[] };
+  search.results[0].policy.bindings[0].members.push("user:dana.owner@contoso.example");
+  const url = "https://cloudasset.googleapis.com/v1/organizations/100000000001:searchAllIamPolicies?query=memberTypes%3AserviceAccount&pageSize=500";
+  r[`GET ${url}`] = search;
+  const rec = recordingFetch(r);
+  const { doc, warnings } = await pullSnapshot("gcp:prod", { ...CONFIG, scope: "organizations/100000000001" }, NOW, { fetch: rec.fetch, env: { GCP_TOKEN: TOKEN } });
+  assert.deepEqual([rec.unexpected, warnings], [[], []]);
+  const etl = doc.identities.find((i) => i.id.includes("old-etl"))!;
+  assert.deepEqual(etl.grants!.map((g) => g.resource), ["gcp:projects/contoso-prod", "gcp:organizations/100000000001"]);
+  assert.ok(!JSON.stringify(doc).includes("dana.owner"), "people in a searched policy are dropped");
+  assert.throws(() => gcpLive.policy({ ...CONFIG, scope: "organizations/../x" }), /scope/);
+
+  const r2 = routes();
+  r2[`GET ${url}`] = new Response("{}", { status: 403 });
+  const { warnings: w2 } = await pullSnapshot("gcp:prod", { ...CONFIG, scope: "organizations/100000000001" }, NOW, { fetch: recordingFetch(r2).fetch, env: { GCP_TOKEN: TOKEN } });
+  assert.match(w2[0], /skipped IAM policies under organizations\/100000000001: Cloud Asset answered 403/);
+});
