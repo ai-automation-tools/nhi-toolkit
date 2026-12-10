@@ -130,11 +130,13 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   run against an org.
 - **`okta`** (Okta management API). Config: `domain` (e.g. `acme.okta.com`), then `accessToken`
   (a reference to a command that prints an OAuth access token from a service app granted
-  `okta.clients.read`, `okta.appGrants.read`, `okta.logs.read` and `okta.apiTokens.read`) or
+  `okta.clients.read`, `okta.appGrants.read`, `okta.logs.read`, `okta.apiTokens.read` and
+  `okta.oauthIntegrations.read`) or
   `apiToken` (a reference to an SSWS API token, ideally a Read-Only Administrator's). It reads what
   the export recipe saves (service apps, their scope grants, 90 days of System Log for them, in
   queries of 40 apps) plus API-token metadata, which becomes `api-key` identities owned by the
-  admin who made them, with no use record (Okta keeps none). Without the log or token scopes the
+  admin who made them, with no use record (Okta keeps none), and API service integrations, which
+  become third-party apps with their granted scopes (folded into a listed service app with the same id). Without the log or token scopes the
   sync goes on with a `Note:`; without the log no grant is judged. `credentials/secrets` and
   `lifecycle/newSecret` are refused. Built from Okta's public API reference; not yet run against
   an org.

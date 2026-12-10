@@ -36,6 +36,7 @@ const routes = (): Record<string, unknown> => {
     [`GET ${O}/api/v1/apps/0oa1oktasvc00001/grants`]: page("grants-0oa1oktasvc00001.json"),
     [`GET ${logsUrl(DOMAIN, APPS, NOW)}`]: page("system-log.json").filter((e) => APPS.includes(String((e.actor as { id: string }).id))),
     [`GET ${O}/api/v1/api-tokens`]: API_TOKENS,
+    [`GET ${O}/integrations/api/v1/api-services?limit=200`]: [{ id: "0oa1fakeint000001", type: "acme_siem", name: "Acme SIEM", createdAt: "2026-03-01T00:00:00.000Z", createdBy: "00u1oktaadmin0001", grantedScopes: ["okta.logs.read"] }],
   };
   for (const id of APPS.slice(1)) r[`GET ${O}/api/v1/apps/${id}/grants`] = others.filter((g) => g.clientId === id);
   return r;
@@ -57,7 +58,7 @@ test("the live pull makes exactly the recorded GETs and builds what file mode bu
 
   const files: InputFile[] = readdirSync(DIR).filter((n) => n !== "exported-at.json").map((name) => ({ name, content: readFileSync(new URL(name, DIR), "utf8") }));
   const fileMode = oktaMapper.parse(files, NOW);
-  const apps = doc.identities.filter((i) => i.id.startsWith("okta:app/"));
+  const apps = doc.identities.filter((i) => i.id.startsWith("okta:app/") && !i.tags?.includes("third-party"));
   assert.deepEqual(
     apps.map((i) => [i.id, i.grants!.map((g) => [g.permission, g.lastUsedAt, g.usageKnown])]),
     fileMode.map((i) => [i.id, i.grants!.map((g) => [g.permission, g.lastUsedAt, g.usageKnown])]),
@@ -67,6 +68,8 @@ test("the live pull makes exactly the recorded GETs and builds what file mode bu
   const token = doc.identities.find((i) => i.id === "okta:api-token/00Tfakeapitoken001")!;
   assert.deepEqual([token.kind, token.displayName, token.owner?.name, token.usageLevel], ["api-key", "ci-deploy", "00u1oktaadmin0001", "none"]);
   assert.deepEqual(token.credentials, [{ id: "00Tfakeapitoken001", type: "api-key", location: "platform", createdAt: "2025-06-01T00:00:00.000Z", expiresAt: "2026-12-01T00:00:00.000Z" }]);
+  const siem = doc.identities.find((i) => i.id === "okta:app/0oa1fakeint000001")!;
+  assert.deepEqual([siem.tags, siem.grants!.map((g) => g.permission)], [["third-party", "integration:acme_siem", "publisher:Acme SIEM"], ["okta.logs.read"]]);
   assert.deepEqual(doc.syncs!.map((s) => [s.mode, s.complete]), [["live", true]]);
   assert.ok(!JSON.stringify(doc).includes(TOKEN), "the API token is not in the snapshot");
 });
