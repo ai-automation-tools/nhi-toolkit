@@ -20,6 +20,7 @@ const routes = (): Record<string, unknown> => ({
   [`GET ${O}`]: { login: "contoso", id: 1001, type: "Organization", billing_email: "billing@contoso.example", plan: { name: "enterprise" } },
   [`GET ${O}/installations?${P}`]: page("installations-1.json"),
   [`GET ${O}/personal-access-tokens?${P}`]: page("personal-access-tokens-1.json"),
+  [`GET ${O}/personal-access-tokens/7001/repositories?${P}`]: page("pat-repositories-7001.json"),
   [`GET ${O}/credential-authorizations?${P}`]: page("credential-authorizations-1.json"),
   [`GET ${O}/repos?type=all&${P}`]: [{ name: "infra-config" }, { name: "website" }],
   [`GET https://api.github.com/repos/contoso/infra-config/keys?${P}`]: page("deploy-keys-infra-config.json"),
@@ -59,4 +60,12 @@ test("secrets, variables and token minting, other hosts and every POST are refus
   await assert.rejects(client.get("https://uploads.github.com/orgs/contoso", {}), /host not allowed/);
   await assert.rejects(client.post(`${O}/installations`, "{}", {}), /POST/);
   assert.throws(() => githubLive.policy({ org: "contoso/../x", token: "env:T" }), /org/);
+});
+
+test("GitHub Enterprise Server: apiUrl sets the one host the pull may reach", async () => {
+  const client = new ReadOnlyClient(githubLive.policy({ ...CONFIG, apiUrl: "https://ghe.example.com/api/v3" }), { fetch: recordingFetch({}).fetch });
+  await assert.rejects(client.get("https://api.github.com/orgs/contoso", {}), /host not allowed/);
+  for (const bad of ["http://ghe.example.com/api/v3", "https://ghe.example.com/", "https://ghe.example.com/api/v3?x=1", "ghe.example.com"]) {
+    assert.throws(() => githubLive.policy({ ...CONFIG, apiUrl: bad }), /apiUrl/, bad);
+  }
 });
