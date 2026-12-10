@@ -109,7 +109,7 @@ test("sync refuses a bad instance, an unknown connector, a foreign page and a se
   const s = sandbox();
   assert.match(s.run(["sync", "entra", "--from", s.fixture("entra")]).err, /instance must be <connector>:<name>/);
   assert.match(s.run(["sync", "../x:y", "--from", s.fixture("entra")]).err, /instance must be/);
-  assert.match(s.run(["sync", "github:demo", "--from", s.fixture("entra")]).err, /no connector "github"; the hub has: aws, entra, gcp, okta/);
+  assert.match(s.run(["sync", "slack:demo", "--from", s.fixture("entra")]).err, /no connector "slack"; the hub has: aws, entra, gcp, github, okta/);
   assert.match(s.run(["sync", "aws:demo", "--from", s.fixture("entra")]).err, /not a aws page this hub reads/);
 
   const dir = join(s.dir, "leaky");
@@ -122,7 +122,7 @@ test("sync refuses a bad instance, an unknown connector, a foreign page and a se
   assert.match(r.err, /looks like a raw secret; nothing was written/);
   assert.doesNotMatch(r.err, /ghp_/);
   assert.deepEqual(snapshots(s.home, "entra:demo"), []);
-  assert.throws(() => readdirSync(join(s.home, "snapshots", "github")));
+  assert.throws(() => readdirSync(join(s.home, "snapshots", "slack")));
 });
 
 test("list with no snapshots exits 1, and usage errors exit 2", () => {

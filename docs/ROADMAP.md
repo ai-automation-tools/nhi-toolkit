@@ -27,10 +27,10 @@ marks one only the owner can do.
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
 > suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
 > and source mappers; `packages/hub` (`nhi`) syncs AWS, Entra ID, Okta, One Identity Safeguard,
-> CyberArk Privilege Cloud, SailPoint ISC, Google Cloud, CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta, AWS, CyberArk, SailPoint ISC and Google Cloud live (read-only, credentials by
+> CyberArk Privilege Cloud, SailPoint ISC, Google Cloud, GitHub, CSV and SCIM exports into snapshots, pulls Entra ID, Safeguard, Okta, AWS, CyberArk, SailPoint ISC, Google Cloud and GitHub live (read-only, credentials by
 > reference), links records across sources by exact keys, takes owners by precedence, diffs, and
 > serves it all over a read-only MCP server. Hub Phase 3 is done, demo at `/hub/`; Okta, AWS,
-> CyberArk, SailPoint ISC and Google Cloud pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: GitHub.
+> CyberArk, SailPoint ISC, Google Cloud and GitHub pull live too (Hub Phase 4). No live connector has yet run against a real tenant. Next: Tier 3 connectors and the analyzers.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
@@ -113,7 +113,8 @@ File mode first for every connector; each meets ADR-002's definition of done.
 - [ ] SailPoint ISC accounts ISC recommends as machine (`recommendation.type eq "MACHINE"`, which the list can filter): flag them as unclassified NHIs
 - [x] GCP connector: service accounts and keys, Policy Analyzer last-authentication (day granularity). *Done 2026-12-10, per project the instance names: service accounts, their user-managed keys (disabled ones dropped), the roles the project's IAM policy binds to them (people in the policy never reach a page), and Policy Analyzer's last authentication for accounts and keys. An account Policy Analyzer observed but never saw authenticate has every role judged unused over the observation period; use isn't known per role. The token comes from a `cmd:` (usually `gcloud auth print-access-token`); no key file is read. Roles are graded by name.*
 - [ ] GCP grants above the project (folder and organisation policies) and on single resources (Cloud Asset Inventory `searchAllIamPolicies`): the project policy alone misses both
-- [ ] GitHub connector: org installations, fine-grained PATs (GitHub App token only), deploy keys, SSO credential authorizations
+- [x] GitHub connector: org installations, fine-grained PATs (GitHub App token only), deploy keys, SSO credential authorizations. *Done 2026-12-10, for one org on github.com: app installations (a grant per permission), fine-grained tokens with access to the org (owner, last use, a grant per permission), SSO-authorised credentials (owner, last access, a grant per scope; `token_last_eight` never leaves the pull) and every repository's deploy keys (read or write, last use; the public key isn't kept). Each part goes on with a note when the token can't read it. The token comes from a `cmd:`; minting a GitHub App installation token is left to that command. A deploy key never used isn't judged unused: GitHub gives no observation window.*
+- [ ] GitHub: which repositories a fine-grained token with selected repositories reaches (`/orgs/{org}/personal-access-tokens/{id}/repositories`), and GitHub Enterprise Server (`apiUrl`)
 - [ ] Tier 3 connectors, one item each when reached: Delinea, BeyondTrust, HashiCorp Vault, Saviynt (once its docs can be read), One Identity Manager, Salesforce (verify the docs first), Slack, Google Workspace, Kubernetes
 - [ ] Analyzers, one folder each under `tools/`, every rule mapped to the OWASP NHI Top 10: `credential-age` (NHI7), `prefer-federated` (NHI4), `human-use` (NHI10), `reuse` (NHI9), `third-party-app` (NHI3), `drift` over `nhi diff`
 - [ ] Suite homepage sources grid: a workflow writes `registry/connectors.json` from `packages/hub/src/connectors/*` (name, tier, modes, usage grade, doc-built or tenant-verified) to `nhi-toolkit-site`, and the page draws it

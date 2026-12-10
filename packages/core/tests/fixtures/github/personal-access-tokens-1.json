@@ -1,0 +1,7 @@
+[
+  { "id": 7001, "owner": { "login": "pat-leaver", "id": 2002, "type": "User" }, "repository_selection": "subset",
+    "repositories_url": "https://api.github.com/organizations/1001/personal-access-tokens/7001/repositories",
+    "permissions": { "organization": { "members": "read" }, "repository": { "contents": "write", "metadata": "read" }, "other": {} },
+    "access_granted_at": "2025-09-01T00:00:00Z", "token_id": 8801, "token_name": "release-script", "token_expired": false,
+    "token_expires_at": null, "token_last_used_at": "2026-10-30T12:00:00Z" }
+]

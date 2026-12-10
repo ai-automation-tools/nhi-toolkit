@@ -7,6 +7,7 @@ export * from "./ownership.ts";
 export * from "./sources/aws.ts";
 export * from "./sources/entra.ts";
 export * from "./sources/gcp.ts";
+export * from "./sources/github.ts";
 export * from "./sources/csv.ts";
 export * from "./sources/okta.ts";
 export * from "./sources/cyberark.ts";
