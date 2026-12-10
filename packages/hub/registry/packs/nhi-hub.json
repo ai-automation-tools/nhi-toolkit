@@ -1,0 +1,127 @@
+{
+  "cronsoleCatalogVersion": "1.0",
+  "pack": {
+    "id": "nhi-hub",
+    "name": "NHI Toolkit: Inventory and Drift",
+    "description": "Syncs one source into the hub daily and reports the access it gained each week."
+  },
+  "templates": [
+    {
+      "schemaVersion": "1.0",
+      "id": "nhi-hub-sync",
+      "name": "NHI Toolkit: Daily Live Sync",
+      "description": "Runs `nhi sync <source>` once a day: a read-only live pull of one source (Entra ID, Okta, AWS, Google Cloud, GitHub, Safeguard, CyberArk or SailPoint ISC) into a new local snapshot, keeping the last 30. Its settings and credential references (env: or cmd:) come from NHI_HOME/config.json; in Cronsole set each referenced variable as a task secret. Nothing is written unless the whole snapshot is good, and it exits 2 when the pull failed, so notify on failure. Needs bash, Node 22.18 or newer, and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root.",
+      "runtime": "bash",
+      "os": "cross-platform",
+      "category": "monitoring",
+      "tags": [
+        "nhi",
+        "inventory",
+        "sync",
+        "identity"
+      ],
+      "icon": "RefreshCw",
+      "trigger": {
+        "kind": "schedule",
+        "cron": "15 5 * * *"
+      },
+      "commandTemplate": "bash -c \"NHI_HOME='{{homeDir}}' node '{{repoPath}}/packages/hub/dist/cli.js' sync '{{instance}}'\"",
+      "parameters": [
+        {
+          "key": "repoPath",
+          "label": "nhi-toolkit clone",
+          "type": "path",
+          "required": true,
+          "help": "Absolute path to your clone of ai-automation-tools/nhi-toolkit, with `npm install` and `npm run build` run at its root."
+        },
+        {
+          "key": "homeDir",
+          "label": "NHI home",
+          "type": "path",
+          "required": true,
+          "help": "Absolute path to the NHI_HOME holding config.json and the snapshots (by default the .nhi folder in your home folder). Every run must see the same one."
+        },
+        {
+          "key": "instance",
+          "label": "Source",
+          "type": "string",
+          "required": true,
+          "help": "The source as <connector>:<name>, for example entra:contoso, with its settings in NHI_HOME/config.json."
+        }
+      ],
+      "compatibleTargets": [
+        "cronsole-native",
+        "linux",
+        "macos"
+      ],
+      "execution": {
+        "timeoutSec": 900,
+        "retries": 0
+      },
+      "author": "ai-automation-tools",
+      "version": "0.1.0"
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "nhi-hub-drift",
+      "name": "NHI Toolkit: Weekly Access Drift",
+      "description": "Writes `nhi diff <source> --drift --json` to a file once a week: the access one source gained between its newest two snapshots (grants added or raised to write or admin, a new identity already holding admin, a new secret). It reads local snapshots only: no source call, no credential. It exits 3 when there is drift and 2 when the source has fewer than two snapshots, so notify on failure. Pair it with the daily sync. Needs bash, Node 22.18 or newer, and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root.",
+      "runtime": "bash",
+      "os": "cross-platform",
+      "category": "monitoring",
+      "tags": [
+        "nhi",
+        "inventory",
+        "drift",
+        "report"
+      ],
+      "icon": "TrendingUp",
+      "trigger": {
+        "kind": "schedule",
+        "cron": "0 7 * * 1"
+      },
+      "commandTemplate": "bash -c \"NHI_HOME='{{homeDir}}' node '{{repoPath}}/packages/hub/dist/cli.js' diff '{{instance}}' --drift --json > '{{outputFile}}'\"",
+      "parameters": [
+        {
+          "key": "repoPath",
+          "label": "nhi-toolkit clone",
+          "type": "path",
+          "required": true,
+          "help": "Absolute path to your clone of ai-automation-tools/nhi-toolkit, with `npm install` and `npm run build` run at its root."
+        },
+        {
+          "key": "homeDir",
+          "label": "NHI home",
+          "type": "path",
+          "required": true,
+          "help": "Absolute path to the NHI_HOME holding config.json and the snapshots (by default the .nhi folder in your home folder). Every run must see the same one."
+        },
+        {
+          "key": "instance",
+          "label": "Source",
+          "type": "string",
+          "required": true,
+          "help": "The source as <connector>:<name>, for example entra:contoso, with its settings in NHI_HOME/config.json."
+        },
+        {
+          "key": "outputFile",
+          "label": "Report file",
+          "type": "path",
+          "required": true,
+          "help": "Where the JSON goes, overwritten each run: the drift analyzer's findings and summary."
+        }
+      ],
+      "compatibleTargets": [
+        "cronsole-native",
+        "linux",
+        "macos"
+      ],
+      "execution": {
+        "timeoutSec": 120,
+        "retries": 0
+      },
+      "author": "ai-automation-tools",
+      "version": "0.1.0"
+    }
+  ]
+}

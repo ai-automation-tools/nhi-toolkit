@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import { validateInventory, type Identity, type Inventory } from "@nhi-toolkit/core";
 import { analyze } from "scope-drift-trimmer/engine";
 import { main } from "../src/main.ts";
-import { snapshots } from "../src/store.ts";
-import { KEEP } from "../src/write.ts";
+import { readSnapshot, snapshots } from "../src/store.ts";
+import { KEEP, writeSnapshot } from "../src/write.ts";
 
 // The mappers' fictional export fixtures, shared with Scope Drift Trimmer's tests.
 const FIXTURES = fileURLToPath(new URL("../../../tools/scope-drift-trimmer/tests/fixtures/", import.meta.url));
@@ -180,4 +180,19 @@ test("a scim source syncs, finds the ownerless bot, and a missing page makes a p
   assert.match(p.out, /Partial: users: 3 of 5 read \(a page is missing\)/);
   const d = JSON.parse(s.run(["diff", "scim:iiq", "--json"]).out);
   assert.deepEqual([d.partial, d.identities.removed], [true, []]);
+});
+
+test("diff --drift reports only access that grew, and exits 3 when there is some", () => {
+  const s = sandbox();
+  s.run(["sync", "aws:demo", "--from", s.fixture("aws")], new Date("2026-12-01T00:00:00Z"));
+  s.run(["sync", "aws:demo", "--from", s.fixture("aws")], new Date("2026-12-02T00:00:00Z"));
+  const same = s.run(["diff", "aws:demo", "--drift"]);
+  assert.deepEqual([same.code, same.out.split("\n").at(-1)], [0, "0 drift finding(s)"]);
+  const doc = readSnapshot(s.home, "aws:demo");
+  const i = doc.identities.find((x) => x.status === "active")!;
+  i.grants = [...(i.grants ?? []), { id: "policy/AdministratorAccess", resource: "arn:aws:iam::aws:policy/AdministratorAccess", permission: "AdministratorAccess", access: "admin" }];
+  writeSnapshot(s.home, "aws:demo", { ...doc, generatedAt: "2026-12-03T00:00:00.000Z" });
+  const grew = s.run(["diff", "aws:demo", "--drift", "--json"]);
+  assert.equal(grew.code, 3, grew.err);
+  assert.deepEqual(JSON.parse(grew.out).findings.map((f: { ruleId: string }) => f.ruleId), ["drift/admin-grant"]);
 });

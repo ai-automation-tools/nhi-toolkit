@@ -1,0 +1,60 @@
+{
+  "registryVersion": "1.0",
+  "templates": [
+    {
+      "id": "nhi-hub-drift",
+      "name": "NHI Toolkit: Weekly Access Drift",
+      "description": "Writes `nhi diff <source> --drift --json` to a file once a week: the access one source gained between its newest two snapshots (grants added or raised to write or admin, a new identity already holding admin, a new secret). It reads local snapshots only: no source call, no credential. It exits 3 when there is drift and 2 when the source has fewer than two snapshots, so notify on failure. Pair it with the daily sync. Needs bash, Node 22.18 or newer, and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root.",
+      "category": "monitoring",
+      "tags": [
+        "nhi",
+        "inventory",
+        "drift",
+        "report"
+      ],
+      "runtime": "bash",
+      "os": "cross-platform",
+      "compatibleTargets": [
+        "cronsole-native",
+        "linux",
+        "macos"
+      ],
+      "path": "templates/nhi-hub-drift.json",
+      "sha256": "9b2945a532c99282da6c3ddec29d043573b59dc0b6002b54dbb20fc24b05df45"
+    },
+    {
+      "id": "nhi-hub-sync",
+      "name": "NHI Toolkit: Daily Live Sync",
+      "description": "Runs `nhi sync <source>` once a day: a read-only live pull of one source (Entra ID, Okta, AWS, Google Cloud, GitHub, Safeguard, CyberArk or SailPoint ISC) into a new local snapshot, keeping the last 30. Its settings and credential references (env: or cmd:) come from NHI_HOME/config.json; in Cronsole set each referenced variable as a task secret. Nothing is written unless the whole snapshot is good, and it exits 2 when the pull failed, so notify on failure. Needs bash, Node 22.18 or newer, and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root.",
+      "category": "monitoring",
+      "tags": [
+        "nhi",
+        "inventory",
+        "sync",
+        "identity"
+      ],
+      "runtime": "bash",
+      "os": "cross-platform",
+      "compatibleTargets": [
+        "cronsole-native",
+        "linux",
+        "macos"
+      ],
+      "path": "templates/nhi-hub-sync.json",
+      "sha256": "45acb9dde8a8d8c0acdbeb7cf91e3fb9c278ba7e101860205b595ba48a07d08d"
+    }
+  ],
+  "packs": [
+    {
+      "id": "nhi-hub",
+      "name": "NHI Toolkit: Inventory and Drift",
+      "description": "Syncs one source into the hub daily and reports the access it gained each week.",
+      "templateIds": [
+        "nhi-hub-sync",
+        "nhi-hub-drift"
+      ],
+      "path": "packs/nhi-hub.json",
+      "sha256": "6fb57bea86698b551e890ea04efb34765a00ef3ea1a25e2d0786a30dd0660ada"
+    }
+  ]
+}

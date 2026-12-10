@@ -1,4 +1,4 @@
-# Publish the suite's Cronsole catalog, every tools/<tool>/registry/ merged into one, to the suite
+# Publish the suite's Cronsole catalog, every tools/<tool>/registry/ and packages/hub/registry/ merged into one, to the suite
 # homepage host, https://nhi-toolkit.ai-automation-tools.dev/registry/, on the merge that changes any of them.
 # The hub's source catalog, packages/hub/registry/connectors.json, goes beside it for the sources grid.
 #
@@ -62,7 +62,7 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
-          for b in tools/*/scripts/build-registry.ts; do
+          for b in tools/*/scripts/build-registry.ts packages/hub/scripts/build-registry.ts; do
             echo "::group::${b%/scripts/*}"
             (cd "${b%/scripts/*}" && node scripts/build-registry.ts --check)
             echo "::endgroup::"
@@ -114,8 +114,8 @@ jobs:
           import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
           const out = { registryVersion: "1.0", templates: [], packs: [] };
           const seen = new Set();
-          for (const tool of readdirSync("source/tools").sort()) {
-            const dir = `source/tools/${tool}/registry`;
+          const sources = [...readdirSync("source/tools").sort().map((t) => [t, `source/tools/${t}/registry`]), ["hub", "source/packages/hub/registry"]];
+          for (const [tool, dir] of sources) {
             if (!existsSync(`${dir}/index.json`)) continue;
             const index = JSON.parse(readFileSync(`${dir}/index.json`, "utf8"));
             for (const kind of ["templates", "packs"]) for (const e of index[kind] ?? []) {
@@ -131,7 +131,7 @@ jobs:
           writeFileSync("target/registry/index.json", `${JSON.stringify(out, null, 2)}\n`);
           EOF
 
-      # The sources grid. Its test in packages/hub fails CI when it's stale, so main's copy is current.
+      # The sources grid, written by the hub's builder (checked above), beside the catalog.
       - name: Add the hub's source catalog
         run: |
           set -euo pipefail
