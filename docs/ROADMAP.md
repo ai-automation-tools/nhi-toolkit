@@ -128,7 +128,7 @@ demo page and its docs-site pages. Picked before anything else.
 ### 📣 Publish
 
 - [ ] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` 🔒 Needs owner
-- [ ] After v0.2 is published, one roadmap item each in mcp-frisk and AI Security Command Center (`ascc inventory --import`) to accept it, and one in IIQ Toolkit to emit the format from its `orphans` tool 🔒 Needs owner
+- [ ] After v0.2 is published, one roadmap item in mcp-frisk to accept it, and one in IIQ Toolkit to emit the format from its `orphans` tool 🔒 Needs owner
 - [ ] npm release: `@nhi-toolkit/core` published (or bundled into each tool) before either analyzer ships to npm 🔒 Needs owner
 
 ### 🌱 Growth
