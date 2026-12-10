@@ -34,8 +34,9 @@ link the same account across systems, and serve the result to people, to the ana
 to AI agents over a read-only MCP server. Credentials are passed by reference, never stored;
 every connector is read-only, enforced in code; file mode stays the default.
 [ADR-002](docs/decisions/adr-002-live-inventory-hub.md) records the decision and the
-[roadmap](docs/ROADMAP.md) the build order. **Not built yet:** today the analyzers read what you
-export.
+[roadmap](docs/ROADMAP.md) the build order. **Built so far:** [`packages/hub`](packages/hub/README.md)
+syncs AWS, Entra ID and Okta from exported files into local snapshots and exports one inventory
+for the analyzers. Live pulls, cross-source links and the MCP server are not built yet.
 
 ## 🧰 The analyzers
 
@@ -70,7 +71,8 @@ Then run a tool from its folder, as its README shows: `cd tools/scope-drift-trim
 
 | Path | What it is |
 |:---|:---|
-| [`packages/core/`](packages/core/) | `@nhi-toolkit/core`: the one inventory schema, its validator, its types and the shared hygiene helpers. Browser-safe; every analyzer and demo imports it |
+| [`packages/core/`](packages/core/) | `@nhi-toolkit/core`: the inventory schema (v0.1, and the v0.2 draft), its validator, its types, the source mappers and the shared hygiene helpers. Browser-safe; every analyzer and demo imports it |
+| [`packages/hub/`](packages/hub/README.md) | `@nhi-toolkit/hub`, CLI `nhi`: sync sources into local snapshots, then list, show and export them. File mode only so far |
 | [`tools/<tool>/`](tools/) | One folder per analyzer: its own `package.json`, source, tests, demo page, docs, Cronsole catalog and `SECURITY.md` |
 | [`site/`](site/) | The demo index that links each tool's demo |
 | [`docs/`](docs/README.md) | The suite [roadmap](docs/ROADMAP.md) (the hub's), [changelog](docs/CHANGELOG.md) and [decisions](docs/decisions/adr-002-live-inventory-hub.md). Each analyzer keeps its own under `tools/<tool>/docs/` |

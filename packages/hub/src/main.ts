@@ -1,0 +1,125 @@
+// The `nhi` CLI's logic (src/cli.ts runs it). Read-only toward every source; writes only
+// snapshots under $NHI_HOME.
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { clean, InventoryError, type InputFile } from "@nhi-toolkit/core";
+import { CONNECTORS } from "./connectors.ts";
+import { nhiHome, writeSnapshot } from "./store.ts";
+import { buildSnapshot } from "./sync.ts";
+import { VERSION } from "./version.ts";
+import { currentView, filterIdentities, ownerState, type Filter, type OwnerState } from "./view.ts";
+
+const USAGE = `Usage: nhi sync <connector>:<name> --from <folder>
+       nhi list [--orphans] [--kind <k>] [--platform <p>] [--status <s>] [--owner none|unknown|known] [--json]
+       nhi show <identity id>
+       nhi export [--out <file>]
+       nhi --version
+
+  sync    reads a source's exported pages from a folder and stores a snapshot under
+          $NHI_HOME (default ~/.nhi). Connectors: ${Object.keys(CONNECTORS).join(", ")}.
+  list    the newest snapshot of every source, one identity a line. --orphans: no owner
+          recorded, or none on record.
+  show    one identity with its grants, credentials, links and source, as JSON.
+  export  the same view as one agent inventory (schema v0.2) for the analyzers.
+
+Exit codes: 0 ok, 1 nothing matched, 2 bad usage or an invalid input.`;
+
+const OWNER_STATES: OwnerState[] = ["none", "unknown", "known"];
+
+/** Every file directly in the folder, by name; the connector decides what it reads. */
+const readFolder = (dir: string): InputFile[] =>
+  readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && !e.name.startsWith("."))
+    .map((e) => e.name)
+    .sort()
+    .map((name) => ({ name, content: readFileSync(join(dir, name), "utf8") }));
+
+export function main(argv: string[], now = new Date(), env = process.env): number {
+  let args;
+  try {
+    args = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        from: { type: "string" },
+        out: { type: "string" },
+        json: { type: "boolean" },
+        orphans: { type: "boolean" },
+        kind: { type: "string" },
+        platform: { type: "string" },
+        status: { type: "string" },
+        owner: { type: "string" },
+        version: { type: "boolean", short: "v" },
+        help: { type: "boolean", short: "h" },
+      },
+    });
+  } catch (e) {
+    console.error(`${(e as Error).message}\n\n${USAGE}`);
+    return 2;
+  }
+  const { values: o, positionals: [cmd, ...rest] } = args;
+  if (o.version) return (console.log(`nhi ${VERSION}`), 0);
+  if (o.help) return (console.log(USAGE), 0);
+  const home = nhiHome(env);
+  try {
+    switch (cmd) {
+      case "sync": {
+        if (rest.length !== 1) break;
+        if (!o.from) {
+          console.error("nhi: live sync isn't built yet; export the pages and pass --from <folder>");
+          return 2;
+        }
+        const doc = buildSnapshot(rest[0], readFolder(o.from), now);
+        const path = writeSnapshot(home, rest[0], doc);
+        const c = doc.syncs![0].counts!;
+        console.log(`${rest[0]}: ${c.identities} identities, ${c.grants} grants, ${c.credentials} credentials`);
+        console.log(`Wrote ${path}`);
+        return 0;
+      }
+      case "list": {
+        if (rest.length !== 0) break;
+        if (o.owner !== undefined && !OWNER_STATES.includes(o.owner as OwnerState)) {
+          console.error(`--owner must be one of ${OWNER_STATES.join(", ")}`);
+          return 2;
+        }
+        const f: Filter = { kind: o.kind, platform: o.platform, status: o.status, owner: o.owner as OwnerState | undefined, orphans: o.orphans };
+        const found = filterIdentities(currentView(home, now).identities, f);
+        if (o.json) console.log(JSON.stringify(found, null, 2));
+        else for (const i of found) {
+          const owner = ownerState(i) === "known" ? (i.owner?.email ?? i.owner?.name ?? i.owner?.team ?? "known") : `owner ${ownerState(i)}`;
+          console.log([i.id, i.kind, i.status, owner, i.source?.instance ?? "-"].map(clean).join("  "));
+        }
+        return found.length ? 0 : 1;
+      }
+      case "show": {
+        if (rest.length !== 1) break;
+        const identity = currentView(home, now).identities.find((i) => i.id === rest[0]);
+        if (!identity) {
+          console.error(`nhi: no identity ${clean(rest[0])}`);
+          return 1;
+        }
+        // JSON escapes every control character, so hostile source text can't drive the terminal.
+        console.log(JSON.stringify(identity, null, 2));
+        return 0;
+      }
+      case "export": {
+        if (rest.length !== 0) break;
+        const text = `${JSON.stringify(currentView(home, now), null, 2)}\n`;
+        if (o.out) writeFileSync(o.out, text);
+        else process.stdout.write(text);
+        return 0;
+      }
+    }
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (e instanceof InventoryError || code === "ENOENT" || code === "ENOTDIR" || code === "EEXIST") {
+      console.error(`nhi: ${(e as Error).message}`);
+      return 2;
+    }
+    throw e;
+  }
+  console.error(USAGE);
+  return 2;
+}
+

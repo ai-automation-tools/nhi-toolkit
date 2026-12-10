@@ -27,7 +27,7 @@ const HELP = `ghostgrant ${version}
 Usage:
   ghostgrant decommission <manifest.yaml>   Record a retired agent's credentials to verify
   ghostgrant import <inventory.json>        Record every retired identity in an Agent Security
-                                            Suite inventory (schema v0.1)
+                                            Suite inventory (schema v0.1 or v0.2)
   ghostgrant check --mock                   Run every check that's due against canned responses
   ghostgrant check --live                   Run every check that's due, asking each provider with
                                             tokens read from stdin (one per line)

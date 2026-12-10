@@ -1,7 +1,6 @@
 // Platform-shaped draft changes. Strings only: nothing here sends or runs a draft.
-import type { AwsRecommendation } from "./inventory.ts";
 import { clean } from "@nhi-toolkit/core";
-import type { Grant, Identity } from "@nhi-toolkit/core";
+import type { AwsRecommendation, Grant, Identity } from "@nhi-toolkit/core";
 
 export const DRAFT_PREFIX = "DRAFT. A human reviews and runs this. Validate against the target environment first.";
 

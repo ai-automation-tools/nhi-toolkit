@@ -95,7 +95,7 @@ test("the validator names the first error by path", () => {
     patch(d);
     return validateInventory(d);
   };
-  assert.equal(bad((d) => (d.schemaVersion = "0.2")), 'inventory.schemaVersion must be "0.1"');
+  assert.equal(bad((d) => (d.schemaVersion = "0.9")), 'inventory.schemaVersion must be "0.1"');
   assert.equal(bad((d) => delete (d as Partial<typeof d>).producer), "inventory.producer is required");
   assert.equal(bad((d) => (d.extra = 1)), "inventory.extra is not allowed");
   assert.equal(bad((d) => (d.generatedAt = "yesterday")), "inventory.generatedAt must be a valid date-time");
@@ -276,4 +276,17 @@ test("report shows an imported credential by its fingerprint", async () => {
   assert.match(r.out, new RegExp(`github personal-access-token fingerprint ${FP}\\n`));
   const json = JSON.parse((await s.exec(["report", "Release-Bot-old", "--mock", "--json"])).out);
   assert.equal(json.credentials[0].fingerprint, FP);
+});
+
+test("a v0.2 inventory imports, and its identities export back as v0.2 with their fields", async () => {
+  const s = sandbox();
+  const [first, ...rest] = INVENTORY.identities;
+  const linked = { ...first, usageLevel: "per-identity", links: [{ rel: "same-as", target: "azure-entra:sp/9" }] };
+  const r = await s.exec(["import", s.write("inv.json", { ...INVENTORY, schemaVersion: "0.2", identities: [linked, ...rest] })]);
+  assert.equal(r.code, 0, r.err);
+  await s.exec(["check", "--mock"]);
+  const inv = await s.exported(["--mock"]);
+  assert.equal(inv.schemaVersion, "0.2");
+  assert.equal(validateInventory(inv), undefined);
+  assert.deepEqual(inv.identities.find((i) => i.id === linked.id)?.links, linked.links);
 });

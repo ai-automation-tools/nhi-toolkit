@@ -2,23 +2,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { analyze, failsAt } from "../src/engine.ts";
-import { awsAdapter } from "../src/aws.ts";
-import { entraAdapter } from "../src/entra.ts";
-import { EXPORT_TIME_FILE } from "../src/import.ts";
-import { oktaAdapter } from "../src/okta.ts";
-import { inventoryAdapter, InventoryError, type Adapter } from "../src/inventory.ts";
-import { validateInventory } from "@nhi-toolkit/core";
+import { EXPORT_TIME_FILE, importExports } from "../src/import.ts";
+import { inventoryAdapter, InventoryError } from "../src/inventory.ts";
+import { awsMapper, entraMapper, NOTES_KEY, oktaMapper, validateInventory, type Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "../src/version.ts";
 import { fixture } from "./helpers.ts";
 
 // The shared adapter contract: every adapter, on its committed fictional fixtures.
 // exported-at.json belongs to no adapter: src/import.ts reads it.
 const folder = (dir: string) => readdirSync(new URL(`./fixtures/${dir}/`, import.meta.url)).filter((n) => n !== EXPORT_TIME_FILE).map((n) => `${dir}/${n}`);
-const ADAPTERS: [Adapter, string[]][] = [
+const ADAPTERS: [Mapper, string[]][] = [
   [inventoryAdapter, ["estate.inventory.json"]],
-  [awsAdapter, folder("aws")],
-  [entraAdapter, folder("entra")],
-  [oktaAdapter, folder("okta")],
+  [awsMapper, folder("aws")],
+  [entraMapper, folder("entra")],
+  [oktaMapper, folder("okta")],
 ];
 
 for (const [adapter, files] of ADAPTERS) {
@@ -87,7 +84,7 @@ test("an empty inventory and an identity with no grants raise nothing", () => {
 
 test("malformed JSON, an unknown schema version and an invalid document are refused", () => {
   assert.throws(() => analyze(fixture("malformed.json")), (e) => e instanceof InventoryError && /not valid JSON/.test(e.message));
-  assert.throws(() => analyze(fixture("unknown-version.inventory.json")), (e) => e instanceof InventoryError && /unsupported schemaVersion "0.2"/.test(e.message));
+  assert.throws(() => analyze(fixture("unknown-version.inventory.json")), (e) => e instanceof InventoryError && /unsupported schemaVersion "0.9"/.test(e.message));
   assert.throws(
     () => analyze(fixture("invalid.inventory.json")),
     (e) => e instanceof InventoryError && e.message.includes("/identities/0/grants/0/access") && e.message.includes("#/$defs/grant/properties/access/enum"),
@@ -110,4 +107,33 @@ test("engine, rule and adapter modules import no Node built-ins (ADR-001)", () =
     assert.ok(!/from\s+["'](node:|fs|path|http|https|net|child_process)["']/.test(text), name);
     assert.ok(!/\b(fetch|XMLHttpRequest)\s*\(/.test(text), name);
   }
+});
+
+test("a v0.2 inventory is read, and the output stays v0.2 with its fields", () => {
+  const input = JSON.parse(fixture("estate.inventory.json").content);
+  const first = { ...input.identities[0], usageLevel: "per-grant", source: { instance: "entra:demo", connector: "entra" } };
+  const doc = { ...input, schemaVersion: "0.2", identities: [first, ...input.identities.slice(1)] };
+  const { document } = analyze({ name: "v02.json", content: JSON.stringify(doc) }, { now: new Date("2026-11-05T00:00:00Z") });
+  assert.equal(document.schemaVersion, "0.2");
+  assert.equal(validateInventory(document), null);
+  assert.deepEqual(document.identities[0], first);
+});
+
+test("a hub export (notes under x.nhi-hub, data time in syncs) gets the same findings as the exports", () => {
+  const files = ["okta", "aws"].flatMap((d) => readdirSync(new URL(`./fixtures/${d}/`, import.meta.url)).map((n) => fixture(`${d}/${n}`)));
+  const now = new Date("2026-12-10T00:00:00Z");
+  const direct = importExports(files, now);
+  const { dataTime, ...notes } = JSON.parse(direct.content).x["scope-drift-trimmer"];
+  const hub = {
+    ...JSON.parse(direct.content),
+    schemaVersion: "0.2",
+    generatedAt: now.toISOString(),
+    syncs: [{ instance: "okta:demo", connector: "okta", startedAt: now.toISOString(), dataTime, complete: true }],
+    x: { [NOTES_KEY]: { notes } },
+  };
+  const ids = (r: ReturnType<typeof analyze>) => r.findings.map((f) => f.id).sort();
+  const viaHub = analyze({ name: "hub.json", content: JSON.stringify(hub) }, { now });
+  assert.deepEqual(ids(viaHub), ids(analyze(files, { now })));
+  assert.ok(viaHub.findings.some((f) => f.ruleId.endsWith("narrower-permission-available")), "AWS recommendations reached the rules");
+  assert.equal(viaHub.document.x!["scope-drift-trimmer"] && (viaHub.document.x!["scope-drift-trimmer"] as { dataTime: string }).dataTime, dataTime);
 });

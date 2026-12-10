@@ -11,8 +11,9 @@
 // sit, and says debugData keys "aren't guaranteed to be stable". So events are matched to an app
 // by actor id, the scopes are read from debugData.grantedScopes, and the evidence says both are
 // inference.
-import { isoTime, readJson, type Adapter, type SdtExtensions } from "./inventory.ts";
-import type { Access, Grant, Identity, InputFile } from "@nhi-toolkit/core";
+import { isoTime, readJson } from "../json.ts";
+import type { Mapper, SourceNotes } from "../mapper.ts";
+import type { Access, Grant, Identity, InputFile } from "../types.ts";
 
 /** Okta keeps 90 days of System Log, so every Okta grant is judged over that window. */
 export const OKTA_WINDOW_DAYS = 90;
@@ -124,11 +125,11 @@ function read(files: InputFile[], asOf: Date) {
   });
 }
 
-export const oktaAdapter: Adapter = {
+export const oktaMapper: Mapper = {
   name: "okta",
   accepts: (doc) => docs(doc) !== null,
   parse: (files, asOf = new Date()) => read(files, asOf).map((r) => r.identity),
-  extensions(files, asOf = new Date()): SdtExtensions {
+  notes(files, asOf = new Date()): SourceNotes {
     const apps = read(files, asOf);
     const readOnly = apps.filter((a) => a.readOnly.length);
     return {

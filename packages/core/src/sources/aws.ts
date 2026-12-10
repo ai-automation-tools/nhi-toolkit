@@ -5,11 +5,12 @@
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetFindingRecommendation.html
 // https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetAnalyzer.html
 // https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetails.html
-import { InventoryError, isoTime, readJson, type Adapter, type AwsRecommendation, type SdtExtensions } from "./inventory.ts";
-import type { Access, Grant, Identity, InputFile } from "@nhi-toolkit/core";
+import { InventoryError, isoTime, readJson } from "../json.ts";
+import type { AwsRecommendation, Mapper, SourceNotes } from "../mapper.ts";
+import type { Access, Grant, Identity, InputFile } from "../types.ts";
 
 /** The window for last-accessed data when no analyzer configuration is given. */
-export const DEFAULT_WINDOW_DAYS = 90;
+export const AWS_WINDOW_DAYS = 90;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -73,7 +74,7 @@ function read(files: InputFile[]) {
   if (age === undefined && items.some((i) => i.kind === "finding")) {
     throw new InventoryError("Access Analyzer findings need the analyzer's window: add the output of aws accessanalyzer get-analyzer");
   }
-  const window = (age as number | undefined) ?? DEFAULT_WINDOW_DAYS;
+  const window = (age as number | undefined) ?? AWS_WINDOW_DAYS;
 
   const roles = new Map<string, Role>();
   const role = (arn: string, file: string): Role => {
@@ -154,7 +155,7 @@ function toIdentity(r: Role): Identity {
   };
 }
 
-export const awsAdapter: Adapter = {
+export const awsMapper: Mapper = {
   name: "aws",
   accepts: (doc) => docs(doc) !== null,
   parse: (files) => read(files).map(toIdentity),
@@ -165,7 +166,7 @@ export const awsAdapter: Adapter = {
       const k = kindOf(o);
       return isoTime(k === "finding" ? o.analyzedAt : k === "lastAccessed" ? o.JobCompletionDate : null, f.name);
     })).filter((t): t is string => t !== null),
-  extensions(files): SdtExtensions {
+  notes(files): SourceNotes {
     const roles = read(files);
     const recs = roles.filter((r) => r.recommendations.length);
     return {
