@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- `sdt analyze` reads an `nhi export`: the mappers' notes under `x["nhi-hub"]` and the earliest `syncs[].dataTime` as the data's time, so its findings match analyzing the same exports directly (a test pins it). `exported-at.json` handling moved to core.
 - `sdt analyze` also reads the inventory schema v0.2 draft (`packages/core`) and writes its output in the input's version, v0.2 fields unchanged. Any other `schemaVersion` still exits 2. Export imports still write v0.1.
 - The AWS, Entra and Okta importers moved to the suite's `packages/core/src/sources/` as `awsMapper`, `entraMapper` and `oktaMapper` behind core's `Mapper` interface (the old `Adapter`; `extensions` is now `notes`, returning `SourceNotes`), so the hub can use the same mappings. `AwsRecommendation` and `OKTA_WRITE_EVENTS` come from core; `DEFAULT_WINDOW_DAYS` is `AWS_WINDOW_DAYS`. Output is unchanged.
 - The inventory schema, its types, its validator, `readJson`, `isoTime` and `clean` moved to the suite's `packages/core` (`@nhi-toolkit/core`); `schemas/` is gone. The validator's enum and minimum messages now read `must be one of: …` and `must be at least …`. The demo loads core through an import map, and `npm run build` compiles it to `_site/core/`. Behaviour is otherwise unchanged; the keyword-coverage test moved with the validator.

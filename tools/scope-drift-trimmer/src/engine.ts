@@ -3,8 +3,8 @@
 import { exportAdapterFor, importExports } from "./import.ts";
 import { InventoryError, isoTime, parseInventory, type SdtExtensions } from "./inventory.ts";
 import { runRules, type RuleFinding } from "./rules.ts";
-import { formatSchemaError, validateInventory } from "@nhi-toolkit/core";
-import type { Finding, InputFile, Inventory, Severity } from "@nhi-toolkit/core";
+import { formatSchemaError, NOTES_KEY, validateInventory } from "@nhi-toolkit/core";
+import type { Finding, InputFile, Inventory, Severity, SourceNotes } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
 export const PRODUCER = "scope-drift-trimmer";
@@ -35,8 +35,13 @@ export function analyze(input: InputFile | InputFile[], opts: { now?: Date } = {
 function analyzeInventory(file: InputFile, now: Date, imported: boolean): Analysis {
   const input = parseInventory(file);
   const ext = (input.x?.[PRODUCER] ?? {}) as SdtExtensions;
-  const dataTime = new Date(Math.min(Date.parse(isoTime(ext.dataTime || input.generatedAt, file.name)!), now.getTime())).toISOString();
-  const ctx = { asOf: Date.parse(dataTime), source: file.name, sources: ext.sources, awsRecommendations: ext.awsRecommendations, oktaReadOnly: ext.oktaReadOnly };
+  // A hub export keeps the mappers' notes under its own key, and each source's data time in syncs.
+  const hub = ((input.x?.[NOTES_KEY] ?? {}) as { notes?: SourceNotes }).notes ?? {};
+  const notes = { ...hub, ...ext };
+  const synced = (input.syncs ?? []).map((x) => x.dataTime).filter((t): t is string => !!t).sort()[0];
+  const recorded = ext.dataTime || synced || input.generatedAt;
+  const dataTime = new Date(Math.min(Date.parse(isoTime(recorded, file.name)!), now.getTime())).toISOString();
+  const ctx = { asOf: Date.parse(dataTime), source: file.name, sources: notes.sources, awsRecommendations: notes.awsRecommendations, oktaReadOnly: notes.oktaReadOnly };
   const previous = new Map(
     (input.findings ?? []).filter((f) => f.ruleId.startsWith(`${PRODUCER}/`)).map((f) => [f.id, f]),
   );

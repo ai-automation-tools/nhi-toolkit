@@ -25,3 +25,15 @@ export function isoTime(v: unknown, file: string): string | null {
   if (typeof v !== "string" || Number.isNaN(ms)) throw new InventoryError(`${file}: unreadable timestamp ${JSON.stringify(v)}`);
   return new Date(ms).toISOString();
 }
+
+/**
+ * The file the Entra ID and Okta export scripts write, `{"exportedAt": "<ISO time>"}`, because
+ * neither platform's responses record when they were taken.
+ */
+export const EXPORT_TIME_FILE = "exported-at.json";
+
+/** The time an `exported-at.json` document records, or null when `doc` isn't one. */
+export const exportedAt = (doc: unknown): string | null => {
+  const v = typeof doc === "object" && doc !== null && !Array.isArray(doc) ? (doc as { exportedAt?: unknown }).exportedAt : undefined;
+  return typeof v === "string" && v !== "" ? v : null;
+};

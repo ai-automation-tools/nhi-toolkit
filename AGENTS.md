@@ -12,7 +12,8 @@ Trimmer was folded in with its history.
 
 | Part | Folder | Its own orders |
 |:---|:---|:---|
-| Core: the one schema, validator, types, hygiene helpers | `packages/core/` | This file |
+| Core: the schema, validator, types, source mappers, hygiene helpers | `packages/core/` | This file |
+| Hub: CLI `nhi`, snapshots, the current view | `packages/hub/` | This file; [`README.md`](packages/hub/README.md) |
 | Scope Drift Trimmer | `tools/scope-drift-trimmer/` | [`AGENTS.md`](tools/scope-drift-trimmer/AGENTS.md) |
 | GhostGrant | `tools/ghost-grant/` | [`AGENTS.md`](tools/ghost-grant/AGENTS.md) |
 
@@ -27,7 +28,7 @@ Trimmer was folded in with its history.
   `@nhi-toolkit/core`; never vendor a copy. Core stays browser-safe (no Node built-ins in `src/`),
   because the demos load it as-is.
 - **Read-only, always.** Analyzers stay offline: they read inventory JSON and draft. Only
-  `packages/hub` (once it exists) pulls inventory over the network, by ADR-002's connector rules:
+  `packages/hub` may pull inventory over the network (file mode only so far), by ADR-002's connector rules:
   GET only plus listed read POSTs, credentials by reference, never a secret value. GhostGrant's
   liveness probes are the one other network use.
 - **Install and verify from the root.** `npm install`, `npm run lint`, `npm test` and

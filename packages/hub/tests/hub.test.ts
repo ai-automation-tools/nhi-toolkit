@@ -1,0 +1,137 @@
+import { strict as assert } from "node:assert";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { validateInventory, type Identity, type Inventory } from "@nhi-toolkit/core";
+import { main } from "../src/main.ts";
+import { KEEP, snapshots } from "../src/store.ts";
+
+// The mappers' fictional export fixtures, shared with Scope Drift Trimmer's tests.
+const FIXTURES = fileURLToPath(new URL("../../../tools/scope-drift-trimmer/tests/fixtures/", import.meta.url));
+const NOW = new Date("2026-12-10T00:00:00Z");
+
+function sandbox() {
+  const dir = mkdtempSync(join(tmpdir(), "nhi-hub-"));
+  const env = { NHI_HOME: join(dir, "home") };
+  const run = (args: string[], now = NOW) => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const log = console.log, error = console.error, write = process.stdout.write;
+    console.log = (...a: unknown[]) => void out.push(a.join(" "));
+    console.error = (...a: unknown[]) => void err.push(a.join(" "));
+    process.stdout.write = ((s: string) => (out.push(s), true)) as typeof process.stdout.write;
+    try {
+      const code = main(args, now, env);
+      return { code, out: out.join("\n"), err: err.join("\n") };
+    } finally {
+      Object.assign(console, { log, error });
+      process.stdout.write = write;
+    }
+  };
+  return { dir, home: env.NHI_HOME, run, fixture: (name: string) => join(FIXTURES, name) };
+}
+
+test("sync stores a schema-valid v0.2 snapshot with its source, usage grade and sync record", () => {
+  const s = sandbox();
+  const r = s.run(["sync", "entra:demo", "--from", s.fixture("entra")]);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /^entra:demo: \d+ identities, \d+ grants, \d+ credentials/);
+  const [name] = snapshots(s.home, "entra:demo");
+  assert.equal(name, "2026-12-10T00-00-00-000Z");
+  const doc = JSON.parse(readFileSync(join(s.home, "snapshots", "entra", "demo", `${name}.json`), "utf8")) as Inventory;
+  assert.equal(validateInventory(doc), null);
+  assert.equal(doc.schemaVersion, "0.2");
+  assert.deepEqual(doc.syncs!.map((x) => [x.instance, x.mode, x.complete, x.dataTime]), [["entra:demo", "file", true, "2026-11-05T00:00:00.000Z"]]);
+  for (const i of doc.identities) {
+    assert.equal(i.source?.instance, "entra:demo");
+    assert.equal(i.usageLevel, "per-identity");
+  }
+  if (process.platform !== "win32") {
+    assert.equal(statSync(join(s.home, "snapshots", "entra", "demo")).mode & 0o777, 0o700);
+    assert.equal(statSync(join(s.home, "snapshots", "entra", "demo", `${name}.json`)).mode & 0o777, 0o600);
+  }
+});
+
+test("list, show and export read the newest snapshot of every instance", () => {
+  const s = sandbox();
+  assert.equal(s.run(["sync", "entra:demo", "--from", s.fixture("entra")]).code, 0);
+  assert.equal(s.run(["sync", "aws:demo", "--from", s.fixture("aws")]).code, 0);
+  const list = s.run(["list", "--json"]);
+  assert.equal(list.code, 0, list.err);
+  const ids = JSON.parse(list.out) as Identity[];
+  assert.deepEqual([...new Set(ids.map((i) => i.source?.instance))].sort(), ["aws:demo", "entra:demo"]);
+
+  const one = ids[0];
+  const shown = s.run(["show", one.id]);
+  assert.equal(shown.code, 0);
+  assert.deepEqual(JSON.parse(shown.out), one);
+  assert.equal(s.run(["show", "nope:1"]).code, 1);
+
+  const out = join(s.dir, "all.json");
+  assert.equal(s.run(["export", "--out", out]).code, 0);
+  const all = JSON.parse(readFileSync(out, "utf8")) as Inventory;
+  assert.equal(validateInventory(all), null);
+  assert.equal(all.identities.length, ids.length);
+  assert.equal(all.syncs!.length, 2);
+});
+
+test("list filters, and exits 1 when nothing matches", () => {
+  const s = sandbox();
+  s.run(["sync", "aws:demo", "--from", s.fixture("aws")]);
+  const ids = JSON.parse(s.run(["list", "--json"]).out) as Identity[];
+  const platform = s.run(["list", "--platform", "aws", "--json"]);
+  assert.equal(JSON.parse(platform.out).length, ids.length);
+  assert.equal(s.run(["list", "--platform", "okta"]).code, 1);
+  const orphans = JSON.parse(s.run(["list", "--orphans", "--json"]).out || "[]") as Identity[];
+  assert.ok(orphans.every((i) => !i.owner));
+  assert.equal(s.run(["list", "--owner", "maybe"]).code, 2);
+  const text = s.run(["list"]);
+  assert.equal(text.out.split("\n").length, ids.length);
+  assert.ok(text.out.split("\n").every((line) => / {2}aws:demo$/.test(line)));
+});
+
+test("the newest snapshot wins, and only the last KEEP are kept", () => {
+  const s = sandbox();
+  for (let d = 0; d < KEEP + 2; d++) {
+    assert.equal(s.run(["sync", "aws:demo", "--from", s.fixture("aws")], new Date(Date.UTC(2026, 11, 1, 0, 0, d))).code, 0);
+  }
+  const names = snapshots(s.home, "aws:demo");
+  assert.equal(names.length, KEEP);
+  assert.equal(names.at(-1), "2026-12-01T00-00-31-000Z");
+  assert.equal(names[0], "2026-12-01T00-00-02-000Z");
+});
+
+test("sync refuses a bad instance, an unknown connector, a foreign page and a secret, writing nothing", () => {
+  const s = sandbox();
+  assert.match(s.run(["sync", "entra", "--from", s.fixture("entra")]).err, /instance must be <connector>:<name>/);
+  assert.match(s.run(["sync", "../x:y", "--from", s.fixture("entra")]).err, /instance must be/);
+  assert.match(s.run(["sync", "gcp:demo", "--from", s.fixture("entra")]).err, /no connector "gcp"; the hub has: aws, entra, okta/);
+  assert.match(s.run(["sync", "aws:demo", "--from", s.fixture("entra")]).err, /not a aws page this hub reads/);
+  assert.match(s.run(["sync", "aws:demo"]).err, /live sync isn't built yet/);
+
+  const dir = join(s.dir, "leaky");
+  cpSync(s.fixture("entra"), dir, { recursive: true });
+  const sp = join(dir, "service-principals.json");
+  const token = `ghp_${"FAKE".repeat(9)}`;
+  writeFileSync(sp, readFileSync(sp, "utf8").replace(/"displayName": "([^"]*)"/g, `"displayName": "${token}"`));
+  const r = s.run(["sync", "entra:demo", "--from", dir]);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /looks like a raw secret; nothing was written/);
+  assert.doesNotMatch(r.err, /ghp_/);
+  assert.deepEqual(snapshots(s.home, "entra:demo"), []);
+  assert.throws(() => readdirSync(join(s.home, "snapshots", "gcp")));
+});
+
+test("list with no snapshots exits 1, and usage errors exit 2", () => {
+  const s = sandbox();
+  assert.equal(s.run(["list"]).code, 1);
+  assert.equal(s.run([]).code, 2);
+  assert.equal(s.run(["frob"]).code, 2);
+  assert.equal(s.run(["--version"]).code, 0);
+});
+
+test("tests run with outbound connections blocked", async () => {
+  await assert.rejects(async () => fetch("https://example.com"), /network blocked by test/);
+});

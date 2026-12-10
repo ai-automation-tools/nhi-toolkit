@@ -34,3 +34,6 @@ export interface Mapper {
   /** The times the pages themselves record for when their data was taken, as ISO 8601 UTC. */
   dataTimes?(files: InputFile[]): string[];
 }
+
+/** The `x` key a multi-source inventory (the hub's snapshots and export) keeps mapper notes under, as `x[NOTES_KEY].notes`. */
+export const NOTES_KEY = "nhi-hub";

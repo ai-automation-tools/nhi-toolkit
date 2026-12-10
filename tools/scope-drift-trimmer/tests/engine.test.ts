@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { analyze, failsAt } from "../src/engine.ts";
-import { EXPORT_TIME_FILE } from "../src/import.ts";
+import { EXPORT_TIME_FILE, importExports } from "../src/import.ts";
 import { inventoryAdapter, InventoryError } from "../src/inventory.ts";
-import { awsMapper, entraMapper, oktaMapper, validateInventory, type Mapper } from "@nhi-toolkit/core";
+import { awsMapper, entraMapper, NOTES_KEY, oktaMapper, validateInventory, type Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "../src/version.ts";
 import { fixture } from "./helpers.ts";
 
@@ -117,4 +117,23 @@ test("a v0.2 inventory is read, and the output stays v0.2 with its fields", () =
   assert.equal(document.schemaVersion, "0.2");
   assert.equal(validateInventory(document), null);
   assert.deepEqual(document.identities[0], first);
+});
+
+test("a hub export (notes under x.nhi-hub, data time in syncs) gets the same findings as the exports", () => {
+  const files = ["okta", "aws"].flatMap((d) => readdirSync(new URL(`./fixtures/${d}/`, import.meta.url)).map((n) => fixture(`${d}/${n}`)));
+  const now = new Date("2026-12-10T00:00:00Z");
+  const direct = importExports(files, now);
+  const { dataTime, ...notes } = JSON.parse(direct.content).x["scope-drift-trimmer"];
+  const hub = {
+    ...JSON.parse(direct.content),
+    schemaVersion: "0.2",
+    generatedAt: now.toISOString(),
+    syncs: [{ instance: "okta:demo", connector: "okta", startedAt: now.toISOString(), dataTime, complete: true }],
+    x: { [NOTES_KEY]: { notes } },
+  };
+  const ids = (r: ReturnType<typeof analyze>) => r.findings.map((f) => f.id).sort();
+  const viaHub = analyze({ name: "hub.json", content: JSON.stringify(hub) }, { now });
+  assert.deepEqual(ids(viaHub), ids(analyze(files, { now })));
+  assert.ok(viaHub.findings.some((f) => f.ruleId.endsWith("narrower-permission-available")), "AWS recommendations reached the rules");
+  assert.equal(viaHub.document.x!["scope-drift-trimmer"] && (viaHub.document.x!["scope-drift-trimmer"] as { dataTime: string }).dataTime, dataTime);
 });

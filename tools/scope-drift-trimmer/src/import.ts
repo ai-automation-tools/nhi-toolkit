@@ -1,7 +1,7 @@
 // Export files in, one schema v0.1 inventory out. Each file goes to the one core mapper that
 // reads its shape; a file no mapper reads is refused by name.
 import { inventoryAdapter, InventoryError, isoTime, readJson, type SdtExtensions } from "./inventory.ts";
-import { awsMapper, entraMapper, formatSchemaError, oktaMapper, validateInventory } from "@nhi-toolkit/core";
+import { awsMapper, entraMapper, exportedAt, formatSchemaError, oktaMapper, validateInventory } from "@nhi-toolkit/core";
 import type { InputFile, Inventory, Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
@@ -13,15 +13,9 @@ export function exportAdapterFor(file: InputFile): Mapper | null {
   return inventoryAdapter.accepts(doc) ? null : (EXPORT_ADAPTERS.find((a) => a.accepts(doc)) ?? null);
 }
 
-/**
- * The file the Entra ID and Okta export scripts (docs site, "Export your data") write, `{"exportedAt": "<ISO time>"}`,
- * because neither platform's responses record when they were taken.
- */
-export const EXPORT_TIME_FILE = "exported-at.json";
-const exportedAt = (doc: unknown) => {
-  const v = typeof doc === "object" && doc !== null && !Array.isArray(doc) ? (doc as { exportedAt?: unknown }).exportedAt : undefined;
-  return typeof v === "string" && v !== "" ? v : null;
-};
+// The Entra ID and Okta export scripts (docs site, "Export your data") write core's
+// EXPORT_TIME_FILE beside the pages.
+export { EXPORT_TIME_FILE } from "@nhi-toolkit/core";
 
 /**
  * Builds an inventory from export files. Every window ends at the earliest time any file
