@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "id": "nhi-hub-sync",
+  "name": "NHI Toolkit: Daily Live Sync",
+  "description": "Runs `nhi sync <source>` once a day: a read-only live pull of one source (Entra ID, Okta, AWS, Google Cloud, GitHub, Safeguard, CyberArk or SailPoint ISC) into a new local snapshot, keeping the last 30. Its settings and credential references (env: or cmd:) come from NHI_HOME/config.json; in Cronsole set each referenced variable as a task secret. Nothing is written unless the whole snapshot is good, and it exits 2 when the pull failed, so notify on failure. Needs bash, Node 22.18 or newer, and a clone of nhi-toolkit with `npm install` and `npm run build` run at its root.",
+  "runtime": "bash",
+  "os": "cross-platform",
+  "category": "monitoring",
+  "tags": [
+    "nhi",
+    "inventory",
+    "sync",
+    "identity"
+  ],
+  "icon": "RefreshCw",
+  "trigger": {
+    "kind": "schedule",
+    "cron": "15 5 * * *"
+  },
+  "commandTemplate": "bash -c \"NHI_HOME='{{homeDir}}' node '{{repoPath}}/packages/hub/dist/cli.js' sync '{{instance}}'\"",
+  "parameters": [
+    {
+      "key": "repoPath",
+      "label": "nhi-toolkit clone",
+      "type": "path",
+      "required": true,
+      "help": "Absolute path to your clone of ai-automation-tools/nhi-toolkit, with `npm install` and `npm run build` run at its root."
+    },
+    {
+      "key": "homeDir",
+      "label": "NHI home",
+      "type": "path",
+      "required": true,
+      "help": "Absolute path to the NHI_HOME holding config.json and the snapshots (by default the .nhi folder in your home folder). Every run must see the same one."
+    },
+    {
+      "key": "instance",
+      "label": "Source",
+      "type": "string",
+      "required": true,
+      "help": "The source as <connector>:<name>, for example entra:contoso, with its settings in NHI_HOME/config.json."
+    }
+  ],
+  "compatibleTargets": [
+    "cronsole-native",
+    "linux",
+    "macos"
+  ],
+  "execution": {
+    "timeoutSec": 900,
+    "retries": 0
+  },
+  "author": "ai-automation-tools",
+  "version": "0.1.0"
+}

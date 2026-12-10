@@ -40,6 +40,10 @@ jobs:
       - name: "ghost-grant: hosted catalog matches tools/ghost-grant/registry/"
         working-directory: tools/ghost-grant
         run: node scripts/build-registry.ts --published
+      - name: "hub: hosted catalog matches packages/hub/registry/"
+        if: ${{ !cancelled() }}
+        working-directory: packages/hub
+        run: node scripts/build-registry.ts --published
       # Still served from scope-drift-trimmer-site until the suite homepage takes over the catalogs.
       - name: "scope-drift-trimmer: hosted catalog matches tools/scope-drift-trimmer/registry/"
         if: ${{ !cancelled() }}

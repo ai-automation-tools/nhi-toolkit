@@ -129,13 +129,21 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   Records from different sources are never merged.
 - **`diff`** lists `+` added, `-` removed and `~` changed identities, grants and credentials
   (grants and credentials as `<identity>#<id>`). Use times (`lastUsedAt`) are only counted, and a
-  partial sync never reports a removal. Name two snapshots to compare others.
+  partial sync never reports a removal. Name two snapshots to compare others. `--drift` shows only
+  the access that grew (the `drift` analyzer) and exits 3 when there is some.
 - **`mcp`** reads snapshots only. `--instance` (repeatable) limits it to the sources named.
   Lists come in pages of 50 (up to 200 with `limit`, and shorter when a page would pass about
   50 KB) with `truncated` and `nextOffset`. A string in a response that looks like a secret is
   replaced with `[redacted: looks like a secret]`. Every call is logged to
   `$NHI_HOME/mcp-audit.log`, and nothing but protocol reaches stdout.
-- **Exit codes:** 0 ok, 1 nothing matched, 2 bad usage or an invalid input.
+- **Exit codes:** 0 ok, 1 nothing matched, 2 bad usage or an invalid input, 3 drift found
+  (`diff --drift`).
+
+**Schedule it** with [Cronsole](https://cronsole.ai-automation-tools.dev/): a
+[daily live sync](https://cronsole.ai-automation-tools.dev/#/t/nhi-hub-sync) of one source and a
+[weekly drift report](https://cronsole.ai-automation-tools.dev/#/t/nhi-hub-drift) over its newest two
+snapshots. `scripts/build-registry.ts` writes them, with `registry/connectors.json` for the homepage's
+sources grid, into `registry/`; edit the templates there, never the output.
 
 Source: `src/main.ts` (commands), `src/sync.ts` (pages to snapshot), `src/diff.ts` (two snapshots compared), `src/mcp.ts` (the MCP server), `src/store.ts` (the
 snapshot folder), `src/view.ts` (the current view), `src/connectors.ts` (connector ids and their

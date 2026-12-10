@@ -1,5 +1,5 @@
 // The sources the hub reads, as the suite homepage's sources grid draws them. Generated into
-// registry/connectors.json (scripts/build-connectors.ts); publish-registry.yml mirrors it to the site.
+// registry/connectors.json (scripts/build-registry.ts); publish-registry.yml mirrors it to the site.
 // A connector the hub registers without an entry here fails the tests.
 import { CONNECTORS } from "./connectors.ts";
 

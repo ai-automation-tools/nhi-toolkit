@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { clean, InventoryError, type InputFile } from "@nhi-toolkit/core";
+import { analyze as drift } from "drift/engine";
 import { CONNECTORS } from "./connectors.ts";
 import { diffSnapshots, formatDiff } from "./diff.ts";
 import { nhiHome, readSnapshot, snapshots } from "./store.ts";
@@ -17,7 +18,7 @@ const USAGE = `Usage: nhi sync <connector>:<name> [--from <folder>]
        nhi list [--orphans] [--kind <k>] [--platform <p>] [--status <s>] [--owner none|unknown|known] [--json]
        nhi show <identity id>
        nhi export [--out <file>]
-       nhi diff <connector>:<name> [<from> [<to>]] [--json]
+       nhi diff <connector>:<name> [<from> [<to>]] [--drift] [--json]
        nhi mcp [--instance <connector>:<name>]...
        nhi --version
 
@@ -31,10 +32,11 @@ const USAGE = `Usage: nhi sync <connector>:<name> [--from <folder>]
   export  the same view as one agent inventory (schema v0.2) for the analyzers.
   diff    what changed between two snapshots of one source, the last two by default
           (snapshot names as in $NHI_HOME/snapshots/<connector>/<name>/, without .json).
+          --drift: only the access that grew (the drift analyzer), exit 3 when there is some.
   mcp     serves the inventory to AI agents over MCP (stdio), read-only; --instance limits
           it to the sources named. Calls are logged to $NHI_HOME/mcp-audit.log.
 
-Exit codes: 0 ok, 1 nothing matched, 2 bad usage or an invalid input.`;
+Exit codes: 0 ok, 1 nothing matched, 2 bad usage or an invalid input, 3 drift found (diff --drift).`;
 
 const OWNER_STATES: OwnerState[] = ["none", "unknown", "known"];
 
@@ -56,6 +58,7 @@ export function main(argv: string[], now = new Date(), env = process.env, deps: 
         from: { type: "string" },
         out: { type: "string" },
         json: { type: "boolean" },
+        drift: { type: "boolean" },
         orphans: { type: "boolean" },
         kind: { type: "string" },
         platform: { type: "string" },
@@ -121,7 +124,18 @@ export function main(argv: string[], now = new Date(), env = process.env, deps: 
           console.error(`nhi: diff needs two snapshots of ${clean(instance)}; it has ${names.length}`);
           return 2;
         }
-        const d = diffSnapshots(readSnapshot(home, instance, from), readSnapshot(home, instance, to));
+        const [before, after] = [readSnapshot(home, instance, from), readSnapshot(home, instance, to)];
+        if (o.drift) {
+          const r = drift(before, after);
+          if (o.json) console.log(JSON.stringify({ instance, from, to, ...r }, null, 2));
+          else {
+            console.log(`${instance}: ${from} -> ${to}`);
+            for (const f of r.findings) console.log(`${f.severity.padEnd(8)} ${clean(f.identityId)}  ${clean(f.title)}`);
+            console.log(`${r.findings.length} drift finding(s)`);
+          }
+          return r.findings.length ? 3 : 0;
+        }
+        const d = diffSnapshots(before, after);
         if (o.json) console.log(JSON.stringify({ instance, from, to, ...d }, null, 2));
         else console.log([`${instance}: ${from} -> ${to}`, ...formatDiff(d).map(clean)].join("\n"));
         return 0;
