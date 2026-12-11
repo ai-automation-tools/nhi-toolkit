@@ -209,7 +209,7 @@ export function createServer(opts: McpOptions): McpServer {
   });
 
   server.registerResource("agent-inventory schema", "schema://agent-inventory", {
-    description: "The agent inventory JSON Schema, v0.2 draft: the shape of every identity, grant, credential and sync.",
+    description: "The agent inventory JSON Schema, v0.2: the shape of every identity, grant, credential and sync.",
     mimeType: "application/schema+json",
   }, async (uri) => ({ contents: [{ uri: uri.href, text: JSON.stringify(INVENTORY_SCHEMA_V02, null, 2) }] }));
 

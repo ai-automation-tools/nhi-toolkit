@@ -46,7 +46,7 @@ this file if they differ.
 | Command | Does | Exit |
 |:---|:---|:---|
 | `ghostgrant decommission <manifest.yaml>` | Records the agent and its credentials, timestamped, with the manifest's SHA-256 | 0 ok; 1 unreadable, rejected, or agent already recorded |
-| `ghostgrant import <inventory.json>` | Records each `status: "retired"` identity in an Agent Security Suite inventory (schema v0.1, or the v0.2 draft) | 0 (skips are printed, not errors); 1 unreadable or invalid |
+| `ghostgrant import <inventory.json>` | Records each `status: "retired"` identity in an Agent Security Suite inventory (schema v0.1, or v0.2) | 0 (skips are printed, not errors); 1 unreadable or invalid |
 | `ghostgrant check --mock` | Runs every due check against canned answers; no provider is called | 0 / 1 / 2, below |
 | `ghostgrant check --live` | Runs every due check against the real providers, tokens read from stdin | 0 / 1 / 2, below |
 | `ghostgrant report <agent> [--mock] [--json]` | Prints every check for one agent and a verdict. Live checks by default | 0; 1 no agent name or no record |

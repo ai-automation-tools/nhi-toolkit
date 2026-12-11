@@ -1,4 +1,4 @@
-// The Agent Security Suite's shared inventory format, schema v0.1 or the v0.2 draft, from packages/core.
+// The Agent Security Suite's shared inventory format, schema v0.1 or v0.2, from packages/core.
 // `ghostgrant import` reads one, `ghostgrant export --format inventory` writes one, and both
 // validate with core's validator. The types below stay loose: this tool only passes most
 // fields through.

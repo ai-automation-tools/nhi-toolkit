@@ -19,7 +19,7 @@ export interface SchemaError {
 
 /** v0.1, the published schema. */
 export const INVENTORY_SCHEMA: Node = schema;
-/** v0.2, a draft: v0.1 plus optional multi-source fields. Not published yet. */
+/** v0.2, published 2026-12-10: v0.1 plus optional multi-source fields. */
 export const INVENTORY_SCHEMA_V02: Node = schemaV02;
 /** Every schemaVersion a reader accepts, oldest first. */
 export const SCHEMA_VERSIONS = ["0.1", "0.2"] as const;
