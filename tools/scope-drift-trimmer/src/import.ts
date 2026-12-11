@@ -5,7 +5,7 @@ import { awsMapper, entraMapper, exportedAt, formatSchemaError, oktaMapper, vali
 import type { Identity, InputFile, Inventory, Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
-// The mappers write the v0.2 draft's correlation fields; this tool's own import stays v0.1, and
+// The mappers write v0.2's correlation fields; this tool's own import stays v0.1, and
 // linking across sources is the hub's job.
 const V02_ONLY = new Set(["correlationKeys", "links", "usageLevel", "provenance", "source"]);
 /** Kinds v0.1 has; a v0.2 kind (an Okta API token's `api-key`) is written as `other`. */

@@ -6,10 +6,23 @@ ownership rules. The hub (`nhi`), every analyzer and the demos import it; nothin
 Browser-safe: no Node built-ins under `src/`, because the demos load it as-is.
 · [Suite README](../../README.md) · [Hub](../hub/README.md) · [Roadmap](../../docs/ROADMAP.md)
 
+```sh
+npm install @nhi-toolkit/core      # Node 22.18+, ESM only, no runtime dependencies
+```
+
+```js
+import { validateInventory, entraMapper } from "@nhi-toolkit/core";
+import schema from "@nhi-toolkit/core/schema-v0.2.json" with { type: "json" };   // or schema.json for v0.1
+```
+
+**Releasing:** bump `version` in `package.json`, then `npm run build -w packages/core` (compiles
+`src/` into `dist/` with type declarations and writes a publish-only `package.json`) and
+`npm publish packages/core/dist`. Inside this repo every workspace keeps importing `src/*.ts`.
+
 | File | What it holds |
 |:---|:---|
 | [`schema/agent-inventory.schema.json`](schema/agent-inventory.schema.json) | Schema v0.1, as published at `ai-automation-tools.dev/schemas/agent-inventory/v0.1.json` |
-| [`schema/agent-inventory-v0.2.schema.json`](schema/agent-inventory-v0.2.schema.json) | The v0.2 draft: every addition optional (sources, syncs, links, correlation keys, usage level, owner `active`). Not yet published |
+| [`schema/agent-inventory-v0.2.schema.json`](schema/agent-inventory-v0.2.schema.json) | Schema v0.2, published at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json`: v0.1 plus optional fields (sources, syncs, links, correlation keys, usage level, owner `active`) |
 | `src/schema.ts` | `validateInventory`, for either version |
 | `src/types.ts` | `Inventory`, `Identity`, `Grant`, `Credential`, `Owner`, `Finding` and the rest |
 | `src/mapper.ts` | The `Mapper` shape: `accepts(page)` and `parse(files)` into identities |

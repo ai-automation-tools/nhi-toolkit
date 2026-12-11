@@ -1,4 +1,4 @@
-// The Agent Security Suite's agent inventory format, schema v0.1 and the v0.2 draft
+// The Agent Security Suite's agent inventory format, schema v0.1 and v0.2
 // (schema/). v0.2's additions are all optional. Only what the analyzers read is typed closely.
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";

@@ -25,7 +25,7 @@ marks one only the owner can do.
 
 > [!NOTE]
 > **Where we are, 2026-12-10.** [ADR-002](decisions/adr-002-live-inventory-hub.md) re-centres the
-> suite on an inventory hub. `packages/core` holds the schema (v0.1 and the v0.2 draft), validator
+> suite on an inventory hub. `packages/core` holds the schema (v0.1 and v0.2, both published), validator
 > and eighteen source mappers; `packages/hub` (`nhi`) syncs them into snapshots, pulls fifteen of
 > them live (read-only, credentials by reference), links records across sources by exact keys,
 > takes owners by precedence, diffs, and serves it all over a read-only MCP server. Ten analyzers
@@ -145,9 +145,8 @@ demo page and its docs-site pages. Picked before anything else.
 
 ### 📣 Publish
 
-- [ ] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` 🔒 Needs owner
-- [ ] After v0.2 is published, one roadmap item in mcp-frisk to accept it, and one in IIQ Toolkit to emit the format from its `orphans` tool 🔒 Needs owner
-- [ ] npm release: `@nhi-toolkit/core` published (or bundled into each tool) before either analyzer ships to npm 🔒 Needs owner
+- [x] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` *Done 2026-12-10.*
+- [ ] npm release: `@nhi-toolkit/core` 0.1.0 is built for npm (`npm run build -w packages/core` writes `dist/`: JS, type declarations, both schemas); publishing needs an npm login with the `nhi-toolkit` npm org, then `npm publish packages/core/dist`. The hub and analyzers follow once core is on npm 🔒 Needs owner
 
 ### 🌱 Growth
 

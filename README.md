@@ -60,7 +60,7 @@ real tenant or appliance.
 | 🔁 [**Reuse**](tools/reuse/) | Which secrets and vaulted accounts serve more than one workload? | `nhi-reuse` | [README](tools/reuse/README.md) |
 | 📈 [**Drift**](tools/drift/) | What access did an identity gain since the last sync? | `nhi-drift` | [README](tools/drift/README.md) |
 
-They share the Agent Security Suite's [inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
+They share the Agent Security Suite's [inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.2.json),
 one copy of it in [`packages/core`](packages/core/), so one tool's output is the next one's input: Scope Drift Trimmer flags a dormant identity, you
 retire it, and GhostGrant proves the retirement held.
 
@@ -87,7 +87,7 @@ an analyzer over the export, or run a tool from its folder as its README shows.
 
 | Path | What it is |
 |:---|:---|
-| [`packages/core/`](packages/core/README.md) | `@nhi-toolkit/core`: the inventory schema (v0.1, and the v0.2 draft), its validator, its types, the source mappers and the shared hygiene helpers. Browser-safe; every analyzer and demo imports it |
+| [`packages/core/`](packages/core/README.md) | `@nhi-toolkit/core`: the inventory schema (v0.1 and v0.2), its validator, its types, the source mappers and the shared hygiene helpers. Browser-safe; every analyzer and demo imports it |
 | [`packages/hub/`](packages/hub/README.md) | `@nhi-toolkit/hub`, CLI `nhi`: sync sources into local snapshots, list, show, export and diff them, pull fifteen sources live, and serve it all over a read-only MCP server (`nhi mcp`) |
 | [`tools/<tool>/`](tools/) | One folder per analyzer: its own `package.json`, source, tests, demo page, docs, Cronsole catalog and `SECURITY.md` |
 | [`site/`](site/) | The demo index that links each tool's demo |
