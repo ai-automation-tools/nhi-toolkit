@@ -82,7 +82,7 @@ Nothing below blocks go-live.
 ### 📣 Publish and promote
 
 - [ ] `small` `CONTRIBUTING.md` saying how to run the tests and add a rule or an adapter with its fixtures and the contract test.
-- [ ] `npm publish --dry-run` is clean, then tag v0.1 and publish to npm. 🔒 Needs owner
+- [x] Publish to npm. 🔒 Needs owner — done 2026-12-10: `@nhi-toolkit/scope-drift-trimmer` 0.1.0 (command `sdt`), released with the rest of the suite; see the [suite changelog](../../../docs/CHANGELOG.md).
 - [ ] Launch post built on the demo ("the ownerless app that can still read and send mail"), sent where IAM and platform-security practitioners read, including former Entra Permissions Management users. 🔒 Needs owner
 - [ ] Custom subdomain `nhi-toolkit-demo.ai-automation-tools.dev/scope-drift-trimmer/`. 🔒 Needs owner
 - [ ] 90 days after the repo goes public, run the build plan's stop test: fewer than 15 stars and no outside issue or discussion means stop post-release work and keep the engine as the suite's internal analyzer. 🔒 Needs owner

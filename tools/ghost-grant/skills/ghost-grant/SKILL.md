@@ -24,22 +24,19 @@ never revokes, rotates or stores a secret, and its reports are not compliance ev
 test. Asking a provider whether someone else's token works is not what this tool is for;
 decline that.
 
-## Install (from source only)
+## Install
 
-There is no npm package or release yet (`ghostgrant` is not on the npm registry). Build it
-from the repo; Node 22.18 or newer, npm:
+From npm (Node 22.18 or newer):
 
 ```bash
-git clone https://github.com/ai-automation-tools/nhi-toolkit.git
-cd nhi-toolkit
-npm install              # at the suite root (npm workspaces)
-cd tools/ghost-grant
-npm run build            # writes dist/cli.js (and the demo page to _site/site/)
-node dist/cli.js --help
+npm install --global @nhi-toolkit/ghost-grant
+ghostgrant --help
 ```
 
-Below, `ghostgrant` means `node <clone>/tools/ghost-grant/dist/cli.js`. Run `--help` once and trust it over
-this file if they differ.
+Or from source: clone `https://github.com/ai-automation-tools/nhi-toolkit.git`, run `npm install` at
+its root, then `npm run build` in `tools/ghost-grant`; `ghostgrant` is then
+`node <clone>/tools/ghost-grant/dist/cli.js`. Run `--help` once and trust it over this file if
+they differ.
 
 ## Commands
 
