@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { validateInventory, type Identity, type Inventory } from "@nhi-toolkit/core";
-import { analyze } from "scope-drift-trimmer/engine";
+import { analyze } from "@nhi-toolkit/scope-drift-trimmer/engine";
 import { main } from "../src/main.ts";
 import { readSnapshot, snapshots } from "../src/store.ts";
 import { KEEP, writeSnapshot } from "../src/write.ts";

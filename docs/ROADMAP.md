@@ -147,7 +147,7 @@ demo page and its docs-site pages. Picked before anything else.
 
 - [x] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` *Done 2026-12-10.*
 - [x] npm release: `@nhi-toolkit/core` 0.1.0 published to npm (`npm run build -w packages/core`, then `npm publish packages/core/dist`; npm staged publishing, approved with 2FA) *Done 2026-12-10.*
-- [ ] npm release of the hub (`nhi`) and the analyzers, each depending on `@nhi-toolkit/core` from npm 🔒 Needs owner
+- [x] npm release of the hub (`nhi`) and the ten analyzers as `@nhi-toolkit/*` 0.1.0 (`npm run build`, `npm run build:npm` stages each in `npm-dist/`, then `npm stage publish` and a 2FA approval) *Done 2026-12-10.*
 
 ### 🌱 Growth
 

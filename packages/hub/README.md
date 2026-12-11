@@ -6,6 +6,7 @@ connector reads a folder of exported pages; fifteen also pull live, read-only, w
 passed by reference, and records of the same account in different sources are linked, never merged
 ([ADR-002](../../docs/decisions/adr-002-live-inventory-hub.md)). User docs: [install](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-install.html)
 and [one page per source](https://nhi-toolkit.ai-automation-tools.dev/docs/hub-live.html#sources).
+Install: `npm install --global @nhi-toolkit/hub` (Node 22.18+).
 
 ```sh
 nhi sync entra:contoso --from ./entra-export   # <connector>:<name>; aws, gcp, entra, okta, safeguard, cyberark, beyondtrust, delinea, sailpoint, vault, kubernetes, scim, github, google-workspace, slack, salesforce, one-identity-manager, csv

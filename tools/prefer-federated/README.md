@@ -27,6 +27,7 @@ call and changes nothing.
 
 | | |
 |:---|:---|
+| Install | `npm install --global @nhi-toolkit/prefer-federated` (Node 22.18+), then `nhi-prefer-federated` |
 | Engine | [`src/engine.ts`](src/engine.ts): `analyze(inventory)` |
 | CLI | [`src/main.ts`](src/main.ts) |
 | Tests | `npm test` |

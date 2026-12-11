@@ -29,6 +29,7 @@ call and changes nothing.
 
 | | |
 |:---|:---|
+| Install | `npm install --global @nhi-toolkit/credential-age` (Node 22.18+), then `nhi-credential-age` |
 | Engine | [`src/engine.ts`](src/engine.ts): `analyze(inventory, { now, maxAgeDays })` |
 | CLI | [`src/main.ts`](src/main.ts) |
 | Tests | `npm test` |

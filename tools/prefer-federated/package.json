@@ -1,7 +1,6 @@
 {
-  "name": "prefer-federated",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@nhi-toolkit/prefer-federated",
+  "version": "0.1.0",
   "description": "Finds non-human identities on clouds that support workload identity federation but still hold a static secret, and secrets left beside a federated credential. Offline; drafts the fix for a human.",
   "type": "module",
   "license": "MIT",
@@ -21,7 +20,7 @@
     "lint": "eslint . && tsc --noEmit"
   },
   "dependencies": {
-    "@nhi-toolkit/core": "*"
+    "@nhi-toolkit/core": "^0.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

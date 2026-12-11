@@ -1,7 +1,6 @@
 {
-  "name": "third-party-app",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@nhi-toolkit/third-party-app",
+  "version": "0.1.0",
   "description": "Finds third-party apps with admin or write access to your tenant or org, and ones nothing has used. Offline; drafts the fix for a human.",
   "type": "module",
   "license": "MIT",
@@ -21,7 +20,7 @@
     "lint": "eslint . && tsc --noEmit"
   },
   "dependencies": {
-    "@nhi-toolkit/core": "*"
+    "@nhi-toolkit/core": "^0.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
