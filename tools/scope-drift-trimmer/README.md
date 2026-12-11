@@ -37,8 +37,8 @@
 > [!WARNING]
 > **Early.** `sdt analyze` reads an agent inventory document or AWS, Entra ID and Okta export files
 > and runs all four rules with draft fixes, and the demo page in `site/` runs the same engine
-> in a browser, [live here](https://ai-automation-tools.dev/scope-drift-trimmer/). It isn't on npm yet. The
-> [roadmap](docs/ROADMAP.md) says what's left before release.
+> in a browser, [live here](https://ai-automation-tools.dev/scope-drift-trimmer/). It's on npm as
+> `@nhi-toolkit/scope-drift-trimmer`; the [roadmap](docs/ROADMAP.md) says what's next.
 
 ## 🎯 What it's for
 
@@ -83,16 +83,17 @@ fixtures only; a file you load into it is analyzed in your browser and never upl
 
 ## 🚀 Quick start
 
-It isn't on npm yet, so install `sdt` from a clone, with Node 22.18 or newer:
+Install `sdt` from npm, with Node 22.18 or newer, and try it on the fictional fixture in a clone:
 
 ```bash
+npm install --global @nhi-toolkit/scope-drift-trimmer
 git clone https://github.com/ai-automation-tools/nhi-toolkit.git
-cd nhi-toolkit && npm install && cd tools/scope-drift-trimmer   # dev dependencies only
-npm run build        # compiles src/ to dist/
-npm pack             # writes scope-drift-trimmer-0.0.0.tgz
-npm install --global ./scope-drift-trimmer-0.0.0.tgz
+cd nhi-toolkit/tools/scope-drift-trimmer
 sdt analyze tests/fixtures/estate.inventory.json --out inventory.json
 ```
+
+To build it yourself instead: `npm install` at the clone's root, then `npm run build` here and
+`node dist/src/cli.js`.
 
 The fixture is a fictional estate written by another suite tool. The run prints a summary,
 most severe first, and writes the same document back with `scope-drift-trimmer/*` findings

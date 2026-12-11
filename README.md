@@ -69,8 +69,29 @@ you own or are authorized to review.
 
 ## 🚀 Quick start
 
-Only [`@nhi-toolkit/core`](https://www.npmjs.com/package/@nhi-toolkit/core) (the schema, validator, types and mappers) is on npm so far. Build the hub and the
-analyzers from a clone, with Node 22.18 or newer:
+Everything is on npm under [`@nhi-toolkit`](https://www.npmjs.com/org/nhi-toolkit), for Node 22.18 or newer:
+
+```bash
+npm install --global @nhi-toolkit/hub    # nhi, the inventory hub; nhi mcp runs every analyzer
+npm install --global @nhi-toolkit/credential-age @nhi-toolkit/orphan-owner   # any analyzer CLI you want
+```
+
+| Package | Command |
+|:---|:---|
+| `@nhi-toolkit/hub` | `nhi` |
+| `@nhi-toolkit/scope-drift-trimmer` | `sdt` |
+| `@nhi-toolkit/ghost-grant` | `ghostgrant` |
+| `@nhi-toolkit/unvaulted-privileged` | `nhi-unvaulted` |
+| `@nhi-toolkit/orphan-owner` | `nhi-orphans` |
+| `@nhi-toolkit/credential-age` | `nhi-credential-age` |
+| `@nhi-toolkit/prefer-federated` | `nhi-prefer-federated` |
+| `@nhi-toolkit/third-party-app` | `nhi-third-party` |
+| `@nhi-toolkit/human-use` | `nhi-human-use` |
+| `@nhi-toolkit/reuse` | `nhi-reuse` |
+| `@nhi-toolkit/drift` | `nhi-drift` |
+| `@nhi-toolkit/core` | library: schema, validator, types, mappers |
+
+To work on the toolkit, build it from a clone:
 
 ```bash
 git clone https://github.com/ai-automation-tools/nhi-toolkit.git

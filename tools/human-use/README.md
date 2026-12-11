@@ -28,6 +28,7 @@ call and changes nothing.
 
 | | |
 |:---|:---|
+| Install | `npm install --global @nhi-toolkit/human-use` (Node 22.18+), then `nhi-human-use` |
 | Engine | [`src/engine.ts`](src/engine.ts): `analyze(inventory)` |
 | CLI | [`src/main.ts`](src/main.ts) |
 | Tests | `npm test` |

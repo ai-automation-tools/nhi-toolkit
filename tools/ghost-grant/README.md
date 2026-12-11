@@ -100,30 +100,31 @@ These are out of scope on purpose, so please don't open an issue asking for them
 ## 🚀 Quick start
 
 ```bash
-# 1. Clone the suite and install (Node 22.18 or newer); GhostGrant lives in tools/ghost-grant
+# 1. Install the CLI (Node 22.18 or newer)
+npm install --global @nhi-toolkit/ghost-grant
+
+# 2. Get the example manifest from a clone
 git clone https://github.com/ai-automation-tools/nhi-toolkit.git
-cd nhi-toolkit && npm install && cd tools/ghost-grant
+cd nhi-toolkit/tools/ghost-grant
 
-# 2. Build the CLI into dist/ and the demo page into _site/site/
-npm run build
-
-# 3. Record the example manifest and check it in mock mode
-node dist/cli.js decommission examples/manifest.yaml
-node dist/cli.js check --mock
-node dist/cli.js report billing-bot --mock
-
-# 4. Tests and lint
-npm test && npm run lint
+# 3. Record it and check it in mock mode
+ghostgrant decommission examples/manifest.yaml
+ghostgrant check --mock
+ghostgrant report billing-bot --mock
 ```
 
-`node dist/cli.js --help` lists every command and flag, and `--version` prints the version.
+To work on it: `npm install` at the clone's root, then `npm run build` (the CLI into dist/ and
+the demo page into _site/site/), `npm test` and `npm run lint` here; the CLI is then
+`node dist/cli.js`.
+
+`ghostgrant --help` lists every command and flag, and `--version` prints the version.
 Records live under `$GHOSTGRANT_HOME` (default `~/.ghostgrant`); point it somewhere else to
 try things without touching your real records.
 
 ## 📖 Docs
 
 How to use GhostGrant once it's built lives on the [NHI Toolkit docs](https://nhi-toolkit.ai-automation-tools.dev/docs/), in the
-GhostGrant group. In those pages `ghostgrant` means `node dist/cli.js` here until it's on npm.
+GhostGrant group.
 
 | Page | What's on it |
 |:---|:---|

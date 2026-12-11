@@ -1,7 +1,6 @@
 {
-  "name": "drift",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@nhi-toolkit/drift",
+  "version": "0.1.0",
   "description": "Compares two snapshots of one source and reports access that grew: new admin or write grants, grants raised, new privileged identities and new secrets. Offline; drafts the fix for a human.",
   "type": "module",
   "license": "MIT",
@@ -21,7 +20,7 @@
     "lint": "eslint . && tsc --noEmit"
   },
   "dependencies": {
-    "@nhi-toolkit/core": "*"
+    "@nhi-toolkit/core": "^0.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

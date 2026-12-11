@@ -1,7 +1,6 @@
 {
-  "name": "human-use",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@nhi-toolkit/human-use",
+  "version": "0.1.0",
   "description": "Finds non-human identities that people sign in through. Offline; drafts the fix for a human.",
   "type": "module",
   "license": "MIT",
@@ -21,7 +20,7 @@
     "lint": "eslint . && tsc --noEmit"
   },
   "dependencies": {
-    "@nhi-toolkit/core": "*"
+    "@nhi-toolkit/core": "^0.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

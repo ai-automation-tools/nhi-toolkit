@@ -23,6 +23,7 @@ call and changes nothing: each finding carries a remediation for a human to revi
 
 | | |
 |:---|:---|
+| Install | `npm install --global @nhi-toolkit/unvaulted-privileged` (Node 22.18+), then `nhi-unvaulted` |
 | Engine | [`src/engine.ts`](src/engine.ts): `analyze(inventory)`, rule `unvaulted-privileged/no-vault` |
 | CLI | [`src/main.ts`](src/main.ts) |
 | Tests | `npm test` (fictional Entra and Safeguard pages from `packages/core/tests/fixtures/`) |

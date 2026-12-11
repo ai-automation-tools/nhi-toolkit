@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { clean, InventoryError, type InputFile } from "@nhi-toolkit/core";
-import { analyze as drift } from "drift/engine";
+import { analyze as drift } from "@nhi-toolkit/drift/engine";
 import { CONNECTORS } from "./connectors.ts";
 import { diffSnapshots, formatDiff } from "./diff.ts";
 import { nhiHome, readSnapshot, snapshots } from "./store.ts";

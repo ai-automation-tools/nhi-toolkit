@@ -26,6 +26,7 @@ reads two files, makes no network call and changes nothing.
 
 | | |
 |:---|:---|
+| Install | `npm install --global @nhi-toolkit/drift` (Node 22.18+), then `nhi-drift` |
 | Engine | [`src/engine.ts`](src/engine.ts): `analyze(before, after)` |
 | CLI | [`src/main.ts`](src/main.ts) |
 | Tests | `npm test` |

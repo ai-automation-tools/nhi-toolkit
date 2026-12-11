@@ -32,6 +32,7 @@ call and changes nothing.
 
 | | |
 |:---|:---|
+| Install | `npm install --global @nhi-toolkit/third-party-app` (Node 22.18+), then `nhi-third-party` |
 | Engine | [`src/engine.ts`](src/engine.ts): `analyze(inventory)` |
 | CLI | [`src/main.ts`](src/main.ts) |
 | Tests | `npm test` |

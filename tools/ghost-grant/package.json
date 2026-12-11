@@ -1,6 +1,6 @@
 {
-  "name": "ghostgrant",
-  "version": "0.0.0",
+  "name": "@nhi-toolkit/ghost-grant",
+  "version": "0.1.0",
   "description": "Checks that every credential a retired AI agent held has actually stopped working, and keeps checking.",
   "type": "module",
   "license": "MIT",
@@ -28,7 +28,7 @@
     "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
-    "@nhi-toolkit/core": "*",
+    "@nhi-toolkit/core": "^0.1.0",
     "yaml": "^2.9.1"
   }
 }
