@@ -1,6 +1,6 @@
 {
   "name": "@nhi-toolkit/scope-drift-trimmer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lists what each non-human identity was granted next to what it used, grades the evidence, and drafts the trim for a human to run.",
   "type": "module",
   "license": "MIT",

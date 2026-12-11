@@ -1,6 +1,6 @@
 {
   "name": "@nhi-toolkit/ghost-grant",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Checks that every credential a retired AI agent held has actually stopped working, and keeps checking.",
   "type": "module",
   "license": "MIT",

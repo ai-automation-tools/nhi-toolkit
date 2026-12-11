@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- `@nhi-toolkit/ghost-grant` 0.1.1: the npm page's README now installs from npm (0.1.0 shipped the pre-release README). No code change.
 - *Publish and promote* On npm as `@nhi-toolkit/ghost-grant` 0.1.0 (`npm install --global @nhi-toolkit/ghost-grant`; the command is still `ghostgrant`). The workspace package takes that name.
 - The README no longer links AI Security Command Center under Related repositories or names it on the *Suite inventories* row: the repo was archived 2026-12-10.
 - `ghostgrant import` also reads the inventory schema v0.2 draft (`packages/core`), and `ghostgrant export --format inventory` writes v0.2 when any record came from a v0.2 document, so its fields round-trip; otherwise it still writes v0.1. A test covers the round trip.
