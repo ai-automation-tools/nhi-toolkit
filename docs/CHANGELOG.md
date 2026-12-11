@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- `@nhi-toolkit/core` 0.1.0 is on npm (`npm install @nhi-toolkit/core`), under the new `nhi-toolkit` npm org. The hub and analyzers still install from a clone.
 - `@nhi-toolkit/core` 0.1.0 made publishable: `scripts/build-npm.ts` compiles `src/` to JS with type declarations in `dist/`, copies both schemas, the README and the licence, and writes a publish-only `package.json` (exports `.`, `./schema.json`, `./schema-v0.2.json`). The workspace still imports the TypeScript sources. Not yet on npm.
 - Schema v0.2 published at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json`, beside v0.1; the repo's copies stop calling it a draft. The mcp-frisk and IIQ Toolkit follow-up item is dropped from the roadmap.
 - *Hub Phase 4* First live sync against a real tenant: the GitHub connector on a real org (app installations, deploy keys and SSO credentials matched the API). GitHub is marked verified in the catalog and on its docs page.
