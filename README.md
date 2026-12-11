@@ -69,7 +69,8 @@ you own or are authorized to review.
 
 ## 🚀 Quick start
 
-Nothing is on npm yet. Build from a clone, with Node 22.18 or newer:
+Only [`@nhi-toolkit/core`](https://www.npmjs.com/package/@nhi-toolkit/core) (the schema, validator, types and mappers) is on npm so far. Build the hub and the
+analyzers from a clone, with Node 22.18 or newer:
 
 ```bash
 git clone https://github.com/ai-automation-tools/nhi-toolkit.git
