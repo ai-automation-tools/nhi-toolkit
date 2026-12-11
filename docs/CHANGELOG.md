@@ -8,6 +8,7 @@
 
 ## 2026-12-10
 
+- `@nhi-toolkit/scope-drift-trimmer` and `@nhi-toolkit/ghost-grant` 0.1.1: their npm READMEs install from npm (0.1.0 shipped the READMEs from before the release). No code change.
 - The hub and all ten analyzers are on npm as `@nhi-toolkit/*` 0.1.0 (`npm install --global @nhi-toolkit/hub`, and one package per analyzer). Workspaces renamed to their npm names (`ghostgrant` becomes `@nhi-toolkit/ghost-grant`, the rest keep their folder name); commands unchanged. `scripts/build-npm.mts` (`npm run build:npm`) stages each as compiled JavaScript in `npm-dist/`.
 - `@nhi-toolkit/core` 0.1.0 is on npm (`npm install @nhi-toolkit/core`), under the new `nhi-toolkit` npm org. The hub and analyzers still install from a clone.
 - `@nhi-toolkit/core` 0.1.0 made publishable: `scripts/build-npm.ts` compiles `src/` to JS with type declarations in `dist/`, copies both schemas, the README and the licence, and writes a publish-only `package.json` (exports `.`, `./schema.json`, `./schema-v0.2.json`). The workspace still imports the TypeScript sources. Not yet on npm.

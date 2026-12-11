@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- `@nhi-toolkit/scope-drift-trimmer` 0.1.1: the npm page's README now installs from npm (0.1.0 shipped the pre-release README). No code change.
 - *Publish and promote* On npm as `@nhi-toolkit/scope-drift-trimmer` 0.1.0 (`npm install --global @nhi-toolkit/scope-drift-trimmer`; the command is still `sdt`). The workspace package takes that name.
 - The AWS importer also reads the role inventory, `aws iam get-account-authorization-details` and `aws iam get-role` output: one grant per policy, graded from its Allow statements, with the role's `RoleLastUsed` as its last use. Those grants have no per-permission use record, so no unused-permission finding comes from them.
 - The Okta importer reads API-token metadata (`GET /api/v1/api-tokens` pages) as identities; this tool's v0.1 import writes their v0.2 kind `api-key`, and any other kind v0.1 lacks, as `other`.

@@ -36,8 +36,8 @@ Trimmer was folded in with its history.
 - **Install and verify from the root.** `npm install`, `npm run lint`, `npm test` and
   `npm run build` run every workspace (npm workspaces, one root `package-lock.json`). All three pass
   before a PR opens. To run one tool: `npm test -w tools/<tool>`.
-- **Releases go to npm as `@nhi-toolkit/*`** (one package per workspace, same version). Bump the
-  versions, then `npm run build`, `npm run build:npm` (stages the hub and analyzers as compiled JS in
+- **Releases go to npm as `@nhi-toolkit/*`** (one package per workspace, each versioned on its own;
+  a dependency range like `^0.1.0` takes patch releases). Bump the versions that changed, then `npm run build`, `npm run build:npm` (stages the hub and analyzers as compiled JS in
   `npm-dist/`) and `npm stage publish npm-dist/<name>` for each; core publishes from
   `packages/core/dist` (`npm run build -w packages/core`). The owner approves the staged versions on
   npmjs.com with 2FA; never publish without that ask. Rebuild `npm-dist/` after any README edit,
