@@ -100,7 +100,7 @@ most severe first, and writes the same document back with `scope-drift-trimmer/*
 added; the other tool's identities, findings and `x` data come through unchanged.
 
 ```text
-sdt 0.0.0: estate.inventory.json, 8 identities, 15 grants, as of 2026-11-01T00:00:00.000Z
+sdt 0.1.0: estate.inventory.json, 8 identities, 15 grants, as of 2026-11-01T00:00:00.000Z
 Findings: 1 critical, 3 high, 2 medium, 0 low, 4 info
   CRITICAL  legacy-invoice-sync: Dormant privileged identity with no owner: legacy-invoice-sync has not been used in 90 days and holds Mail.ReadWrite, Mail.Send
   ...

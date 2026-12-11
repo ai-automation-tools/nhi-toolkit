@@ -101,7 +101,7 @@ Nothing below blocks go-live.
 ### 📣 Publish and promote
 
 - [ ] Hand the tool to one real security or platform engineer at a small company and write down whether they'd run it. This is the build plan's checkpoint for the memo's key assumption. 🔒 Needs owner
-- [ ] Tag v0.1 and publish the CLI to npm as `ghostgrant` (check the name is still free first). 🔒 Needs owner
+- [x] Publish the CLI to npm. 🔒 Needs owner — done 2026-12-10: `@nhi-toolkit/ghost-grant` 0.1.0 (the command is still `ghostgrant`), released with the rest of the suite; see the [suite changelog](../../../docs/CHANGELOG.md).
 - [ ] Launch post with one real example report, sent to the two or three places platform engineers running AI agents read. 🔒 Needs owner
 - [x] Custom subdomain `ghost-grant.ai-automation-tools.dev`. 🔒 Needs owner — done 2026-11-03: graduation put the homepage there (ghost-grant-site) and the demo on ghost-grant-demo.
 - [ ] Twelve weeks after v0.1, check the falsifier: under 20 stars and 2 or fewer unprompted issues means stop adding providers and rethink. 🔒 Needs owner

@@ -31,8 +31,8 @@ marks one only the owner can do.
 > takes owners by precedence, diffs, and serves it all over a read-only MCP server. Ten analyzers
 > run on top. Hub Phases 1 to 3 are done, demo at `/hub/`; Hub Phase 4 has every named connector
 > and analyzer. GitHub is the first connector run against a real org (2026-12-10); the others are
-> built from vendor docs and tested on fictional pages. Open: items blocked on vendor docs or a
-> real system, and the owner's publish decisions.
+> built from vendor docs and tested on fictional pages. Everything is on npm as `@nhi-toolkit/*`
+> 0.1.0. Open: items blocked on vendor docs or a real system, and the owner's decisions.
 
 ## 🧱 Phase 1: One repo (done 2026-12-04)
 
