@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-11
+
+- Roadmap: *Hub Phase 4* gains an item to read Okta for AI Agents in the Okta connector. Okta registers AI agents as their own identities with owners (GA since 2026-04-30, list API in Beta), and the connector reads service apps, grants and API tokens but none of those agents, so an ownerless agent never reaches `nhi-orphans`.
+
 ## 2026-12-10
 
 - `@nhi-toolkit/scope-drift-trimmer` and `@nhi-toolkit/ghost-grant` 0.1.1: their npm READMEs install from npm (0.1.0 shipped the READMEs from before the release). No code change.
