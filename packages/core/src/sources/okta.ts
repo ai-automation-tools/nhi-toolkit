@@ -14,6 +14,13 @@
 //   (checked 2026-12-10: id, type, name, createdAt, createdBy, grantedScopes; the reference doesn't
 //   say whether an instance also lists as an OAuth client, so one whose id or client link matches a
 //   listed service app is folded into that app instead of listed twice)
+// https://developer.okta.com/docs/api/secures-ai/openapi/secures-ai-workload-principals/secures-ai-workload-principals/agentregistration
+//   (Okta for AI Agents, Beta; checked 2026-12-14 against the reference's own schema: an AIAgent has
+//   id, status ACTIVE/INACTIVE/STAGED, source, profile.name, created, signOnProvider.appInstanceId
+//   and the deprecated appId, and no owner and no last-used field. Owners are kept on AI agent
+//   providers, whose free-form `configuration` can hold the provider's own credentials, so
+//   providers aren't read and an agent's owner stays unknown. Its JWKs are public keys; only their
+//   ids, status and dates are kept.)
 // Okta documents neither which LogEvent field names the OAuth client nor where a token's scopes
 // sit, and says debugData keys "aren't guaranteed to be stable". So events are matched to an app
 // by actor id, the scopes are read from debugData.grantedScopes, and the evidence says both are
@@ -48,7 +55,12 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
-type Kind = "client" | "grant" | "event" | "token" | "integration";
+type Kind = "client" | "grant" | "event" | "token" | "integration" | "agent" | "jwk";
+/** An agent's keys page is named for the agent, as GitHub's deploy-key pages are for their repository. */
+export const OKTA_AGENT_JWKS = /^ai-agent-jwks-([A-Za-z0-9]+)\.json$/i;
+const AGENT_STATUS: Record<string, string> = { ACTIVE: "active", INACTIVE: "disabled", STAGED: "disabled" };
+/** JWK members that only a private key has (RFC 7518 section 6). */
+const PRIVATE_JWK = ["d", "p", "q", "dp", "dq", "qi", "k"];
 /** `_links.self.href`; the API token reference spells the object `_link` in one place. */
 const selfHref = (o: Obj) => {
   const l = isObj(o._links) ? o._links : isObj(o._link) ? o._link : {};
@@ -60,12 +72,20 @@ function kindOf(o: Obj): Kind | null {
   if (typeof o.eventType === "string" && typeof o.published === "string" && typeof o.uuid === "string") return "event";
   if (typeof o.id === "string" && typeof o.type === "string" && Array.isArray(o.grantedScopes)) return "integration";
   if (typeof o.id === "string" && (typeof o.tokenWindow === "string" || /\/api\/v1\/api-tokens\//.test(selfHref(o)))) return "token";
+  if (typeof o.id === "string" && typeof o.status === "string" && isObj(o.profile) && typeof o.profile.name === "string" && /\/ai-agents\//.test(selfHref(o))) return "agent";
+  if (typeof o.id === "string" && typeof o.kty === "string" && (o.use === "sig" || typeof o.kid === "string")) return "jwk";
   return null;
 }
 
-/** A page is a JSON array (PowerShell can collapse a one-item page to its object). */
+/**
+ * A page is a JSON array (PowerShell can collapse a one-item page to its object). The AI agent
+ * API wraps its lists in `{ data, _links }`; a page saved as the whole response is read the same.
+ */
 const docs = (doc: unknown): Obj[] | null => {
-  const list = Array.isArray(doc) ? doc : [doc];
+  const inner = isObj(doc) && Array.isArray(doc.data) && isObj(doc._links) ? doc.data : doc;
+  // An org with no agents, or an agent with no keys, saves an empty list: no records, not an error.
+  if (Array.isArray(inner) && inner.length === 0 && isObj(doc) && /\/workload-principals\/api\/v1\/ai-agents/.test(selfHref(doc))) return [];
+  const list = Array.isArray(inner) ? inner : [inner];
   return list.length > 0 && list.every((o) => isObj(o) && kindOf(o) !== null) ? (list as Obj[]) : null;
 };
 
@@ -187,7 +207,55 @@ function read(files: InputFile[], asOf: Date) {
     };
     return [{ identity, sources: [file], readOnly: [] as string[] }];
   });
-  return [...apps, ...tokens, ...integrations];
+  return [...apps, ...tokens, ...integrations, ...agents(all, [...apps, ...integrations])];
+}
+
+type Item = { file: string; o: Obj; kind: Kind };
+type Read = { identity: Identity; sources: string[]; readOnly: string[] };
+
+/**
+ * Okta for AI Agents: each registered agent, with the public keys it signs token requests with
+ * (ids and dates only). The agent records no owner and no use, so its owner is unknown (absent)
+ * and its use grade none. Its sign-on app, when listed too, is `used-by` it.
+ */
+function agents(all: Item[], apps: Read[]): Read[] {
+  const jwks = all.filter((i) => i.kind === "jwk");
+  if (jwks.some((i) => PRIVATE_JWK.some((m) => m in i.o))) throw new InventoryError("an AI agent keys page holds a private key; export the key list only, and delete that file");
+  const keysOf = new Map<string, Item[]>();
+  for (const k of jwks) {
+    const id = OKTA_AGENT_JWKS.exec(k.file)?.[1];
+    if (!id) throw new InventoryError(`${k.file}: an AI agent's keys page is named ai-agent-jwks-<agent id>.json, so it says whose they are`);
+    keysOf.set(id, [...(keysOf.get(id) ?? []), k]);
+  }
+  const byId = new Map(apps.map((a) => [a.identity.id, a]));
+  return all.filter((i) => i.kind === "agent").map(({ file, o }) => {
+    const id = str(o.id);
+    const status = str(o.status);
+    const keys = keysOf.get(id) ?? [];
+    // signOnProvider replaces the deprecated appId.
+    const app = (isObj(o.signOnProvider) && str(o.signOnProvider.appInstanceId)) || str(o.appId);
+    const created = isoTime(o.created, file);
+    const identity: Identity = {
+      id: `okta:ai-agent/${id}`,
+      kind: "ai-agent",
+      platform: "okta",
+      displayName: str((o.profile as Obj).name) || id,
+      // A STAGED agent was registered and never activated, so it can't get a token yet.
+      status: AGENT_STATUS[status] ?? "unknown",
+      ...(created ? { createdAt: created } : {}),
+      // An inactive key can't sign a token request. The key material (n, e, x, y) isn't copied.
+      credentials: keys.filter((k) => k.o.status !== "INACTIVE").map(({ file: kf, o: k }) => {
+        const at = isoTime(k.created, kf);
+        return { id: `jwk/${str(k.id)}`, type: "other", location: "platform", ...(at ? { createdAt: at } : {}) };
+      }),
+      grants: [],
+      tags: ["okta-ai-agent", ...(status === "STAGED" ? ["staged"] : []), ...(str(o.source) ? [`registered:${str(o.source).toLowerCase()}`] : []), ...(app ? [`sign-on-app:${app}`] : [])],
+      usageLevel: "none",
+    };
+    const signOn = byId.get(`okta:app/${app}`);
+    if (signOn) signOn.identity.links = [...(signOn.identity.links ?? []), { rel: "used-by", target: identity.id }];
+    return { identity, sources: [...new Set([file, ...keys.map((k) => k.file)])].sort(), readOnly: [] };
+  });
 }
 
 export const oktaMapper: Mapper = {

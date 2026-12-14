@@ -42,7 +42,7 @@ Its file header names the pages and the vendor docs it was built from; the sourc
 |:---|:---|
 | `awsMapper` | AWS IAM roles and policies; IAM users and access keys |
 | `entraMapper` | Microsoft Entra ID service principals, app registrations, credentials, sign-ins |
-| `oktaMapper` | Okta service apps, scope grants, System Log, API tokens, API service integrations |
+| `oktaMapper` | Okta service apps, scope grants, System Log, API tokens, API service integrations, registered AI agents and their key ids |
 | `gcpMapper` | Google Cloud service accounts, keys, IAM bindings, last authentication |
 | `kubernetesMapper` | Kubernetes service accounts, RBAC bindings, legacy token Secrets (metadata only) |
 | `githubMapper` | GitHub app installations, fine-grained tokens, SSO credentials, deploy keys |

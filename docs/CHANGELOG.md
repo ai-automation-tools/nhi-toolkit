@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-14
+
+- *Hub Phase 4* Okta for AI Agents in the Okta connector (file and live, opt-in with `"aiAgents": true`): registered agents become `ai-agent` identities with their status, registration source, sign-on app (`used-by`) and active signing keys as ids and dates only; a keys page holding a private key is refused. Okta's reference, read 2026-12-14, puts no owner and no last use on an agent: owners sit on AI agent providers, whose configuration can hold the provider's credentials, so providers are refused and an agent's owner stays unknown (Orphan Owner reports it as `owner-unknown`, not `no-owner`).
+
 ## 2026-12-11
 
 - Roadmap: *Hub Phase 4* gains an item to read Okta for AI Agents in the Okta connector. Okta registers AI agents as their own identities with owners (GA since 2026-04-30, list API in Beta), and the connector reads service apps, grants and API tokens but none of those agents, so an ownerless agent never reaches `nhi-orphans`.

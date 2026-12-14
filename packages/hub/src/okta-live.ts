@@ -8,6 +8,10 @@
 // Least privilege: an OAuth service app granted okta.clients.read, okta.appGrants.read,
 // okta.logs.read, okta.apiTokens.read and okta.oauthIntegrations.read; or an API token made by a Read-Only Administrator.
 // Without the System Log or the API-token list the sync goes on and says what it skipped.
+// "aiAgents": true adds Okta for AI Agents (Beta, its own subscription; okta.aiAgents.read, which
+// Okta's reference lists for the Super Administrator role): the registered agents and each one's
+// public keys. Off by default. AI agent providers are never read: their configuration can hold
+// the provider's own credentials.
 // ponytail: no private_key_jwt or DPoP exchange here; a `cmd:` that prints a token covers it.
 import { InventoryError, OKTA_WINDOW_DAYS, type InputFile } from "@nhi-toolkit/core";
 import { optional, type HttpPolicy, type ReadOnlyClient } from "./http.ts";
@@ -52,10 +56,12 @@ export const oktaLive: LiveSource = {
   policy(config): HttpPolicy {
     const domain = domainOf(config);
     if (config.accessToken === undefined && config.apiToken === undefined) throw new InventoryError("okta config: accessToken or apiToken is required");
+    if (config.aiAgents !== undefined && typeof config.aiAgents !== "boolean") throw new InventoryError("okta config: aiAgents is true or false");
     return {
       hosts: [domain],
-      // Client secrets are read and rotated only here.
-      denyPaths: [/\/credentials\/secrets/i, /\/lifecycle\/newSecret/i],
+      // Client secrets are read and rotated only here; an AI agent provider's configuration can
+      // hold the provider's own credentials.
+      denyPaths: [/\/credentials\/secrets/i, /\/lifecycle\/newSecret/i, /\/ai-agent-providers/i],
     };
   },
 
@@ -85,6 +91,36 @@ export const oktaLive: LiveSource = {
     }));
     out.push(...await optional(warn, "Okta", "API tokens", "okta.apiTokens.read", () => pages(client, `${base}/api/v1/api-tokens`, h, "api-tokens")));
     out.push(...await optional(warn, "Okta", "API service integrations", "okta.oauthIntegrations.read", () => pages(client, `${base}/integrations/api/v1/api-services?limit=200`, h, "api-services")));
+    if (config.aiAgents === true) out.push(...await optional(warn, "Okta", "AI agents", "okta.aiAgents.read and Okta for AI Agents", () => aiAgents(client, base, h)));
     return out;
   },
 };
+
+/** Every page of an Okta for AI Agents list, `{ data, _links }`, following Link rel="next". */
+async function dataPages(client: ReadOnlyClient, url: string, headers: Record<string, string>, name: string): Promise<unknown[][]> {
+  const out: unknown[][] = [];
+  for (let next: string | null = url, n = 0; next; n++) {
+    if (n === MAX_PAGES) throw new InventoryError(`${name}: more than ${MAX_PAGES} pages`);
+    const res = await client.getLinked(next, headers);
+    const body = res.body as { data?: unknown } | null;
+    if (!body || !Array.isArray(body.data)) throw new InventoryError(`${name}: Okta didn't answer with a { data } list`);
+    if (body.data.length === 0) break;
+    out.push(body.data);
+    next = res.next;
+  }
+  return out;
+}
+
+/** The registered agents, a page per file, and each agent's keys in a file named for it. */
+async function aiAgents(client: ReadOnlyClient, base: string, h: Record<string, string>): Promise<InputFile[]> {
+  const api = `${base}/workload-principals/api/v1/ai-agents`;
+  const agents = await dataPages(client, `${api}?limit=200`, h, "ai-agents");
+  const out: InputFile[] = agents.map((page, n) => ({ name: `ai-agents-${n + 1}.json`, content: JSON.stringify(page) }));
+  for (const a of agents.flat() as { id?: unknown }[]) {
+    const id = String(a.id);
+    if (!/^[A-Za-z0-9]+$/.test(id)) throw new InventoryError("okta: an AI agent has an unexpected id");
+    const keys = (await dataPages(client, `${api}/${id}/credentials/jwks`, h, `ai-agent-jwks-${id}`)).flat();
+    if (keys.length) out.push({ name: `ai-agent-jwks-${id}.json`, content: JSON.stringify(keys) });
+  }
+  return out;
+}
