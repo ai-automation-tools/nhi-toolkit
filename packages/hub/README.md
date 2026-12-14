@@ -182,9 +182,14 @@ a list of unowned, privileged accounts is sensitive, so serve only the sources y
   queries of 40 apps) plus API-token metadata, which becomes `api-key` identities owned by the
   admin who made them, with no use record (Okta keeps none), and API service integrations, which
   become third-party apps with their granted scopes (folded into a listed service app with the same id). Without the log or token scopes the
-  sync goes on with a `Note:`; without the log no grant is judged. `credentials/secrets` and
-  `lifecycle/newSecret` are refused. Built from Okta's public API reference; not yet run against
-  an org.
+  sync goes on with a `Note:`; without the log no grant is judged. With `"aiAgents": true` it also
+  reads Okta for AI Agents (Beta, its own subscription, `okta.aiAgents.read`, which Okta lists for
+  the Super Administrator role): each registered agent becomes an `ai-agent` identity (staged and
+  inactive ones disabled) with its active signing keys as ids and dates only, and its sign-on app,
+  when listed, is `used-by` it. Okta keeps no owner and no last use on an agent, so its owner is
+  unknown and Orphan Owner reports it. `credentials/secrets`, `lifecycle/newSecret` and AI agent
+  providers (whose configuration can hold the provider's credentials) are refused. Built from
+  Okta's public API reference; not yet run against an org.
 - **`aws`** (AWS IAM, through `@aws-sdk/client-iam`). Config: `profile` (a profile in `~/.aws`,
   SSO included), nothing (the SDK's default chain), or `accessKeyId` and `secretAccessKey` (and
   `sessionToken`) as references; `region` for another partition (default `us-east-1`). The

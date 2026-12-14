@@ -6,6 +6,7 @@ import { HttpError, ReadOnlyClient } from "../src/http.ts";
 import { pullSnapshot } from "../src/live.ts";
 import { logsUrl, oktaLive } from "../src/okta-live.ts";
 import { recordingFetch } from "./recording.ts";
+import { analyze as orphanOwner } from "@nhi-toolkit/orphan-owner/engine";
 
 // Contract test (ADR-002): the live Okta pull against a recording fake that answers with the
 // fictional pages Scope Drift Trimmer's Okta fixtures hold. Any other call fails it, each
@@ -104,4 +105,54 @@ test("the policy allows only the org's host and never a client-secret path; conf
   }
   assert.throws(() => oktaLive.policy({ apiToken: "env:X" }), /domain .* is required/);
   assert.throws(() => oktaLive.policy({ domain: DOMAIN }), /accessToken or apiToken is required/);
+  assert.throws(() => oktaLive.policy({ ...CONFIG, aiAgents: "yes" }), /aiAgents is true or false/);
+});
+
+// Okta for AI Agents, opted in: two pages of fictional agents, the first agent's keys, none for
+// the second. The active agent records no owner, so Orphan Owner reports it.
+const AI = `${O}/workload-principals/api/v1/ai-agents`;
+const aiAgent = (id: string, status: string) => ({
+  id, status, created: "2026-05-01T00:00:00.000Z", lastUpdated: "2026-05-01T00:00:00.000Z", source: "MANUAL",
+  profile: { name: `invoice-bot-${id.slice(-1)}` }, signOnProvider: { appInstanceId: "0oa1oktasvc00001" }, _links: { self: { href: `${AI}/${id}` } },
+});
+const aiRoutes = () => ({
+  ...routes(),
+  [`GET ${AI}?limit=200`]: linked({ data: [aiAgent("wlp1fakeagent0001", "ACTIVE")], _links: {} }, `${AI}?limit=200&after=wlp1fakeagent0001`),
+  [`GET ${AI}?limit=200&after=wlp1fakeagent0001`]: { data: [aiAgent("wlp1fakeagent0002", "STAGED")], _links: {} },
+  [`GET ${AI}/wlp1fakeagent0001/credentials/jwks`]: { data: [{ id: "pks1fakekey0001", kid: "k1", kty: "RSA", alg: "RS256", use: "sig", status: "ACTIVE", e: "AQAB", n: "fake-modulus-value", created: "2026-05-02T00:00:00.000Z" }], _links: {} },
+  [`GET ${AI}/wlp1fakeagent0002/credentials/jwks`]: { data: [], _links: {} },
+});
+
+test("with aiAgents on, the pull reads the registered agents and their keys, and the active one is reported as unowned", async () => {
+  const r = aiRoutes();
+  const { rec, run } = pull(r, { ...CONFIG, aiAgents: true });
+  const { doc, warnings } = await run;
+  assert.deepEqual(rec.unexpected, []);
+  assert.deepEqual(rec.seen.map((s) => `${s.method} ${s.url}`).sort(), Object.keys(r).sort(), "each recorded call once, no other");
+  assert.deepEqual(warnings, []);
+  const agents = doc.identities.filter((i) => i.kind === "ai-agent");
+  assert.deepEqual(agents.map((i) => [i.id, i.status, i.credentials!.map((c) => c.id)]), [
+    ["okta:ai-agent/wlp1fakeagent0001", "active", ["jwk/pks1fakekey0001"]],
+    ["okta:ai-agent/wlp1fakeagent0002", "disabled", []],
+  ]);
+  assert.ok(!JSON.stringify(doc).includes("fake-modulus-value"), "no key material in the snapshot");
+  const app = doc.identities.find((i) => i.id === "okta:app/0oa1oktasvc00001")!;
+  assert.ok(app.links?.some((l) => l.rel === "used-by" && l.target === "okta:ai-agent/wlp1fakeagent0001"));
+  const orphans = orphanOwner(doc).findings.filter((f) => f.identityId.startsWith("okta:ai-agent/"));
+  assert.deepEqual(orphans.map((f) => [f.identityId, f.ruleId]), [["okta:ai-agent/wlp1fakeagent0001", "orphan-owner/owner-unknown"]]);
+});
+
+test("without aiAgents no AI agent call is made; without the subscription the sync goes on and says so; providers are refused", async () => {
+  const off = pull(routes());
+  await off.run;
+  assert.ok(!off.rec.seen.some((s) => s.url.includes("/workload-principals/")));
+
+  const r = aiRoutes();
+  r[`GET ${AI}?limit=200`] = new Response("{}", { status: 404 });
+  const { doc, warnings } = await pull(r, { ...CONFIG, aiAgents: true }).run;
+  assert.deepEqual(warnings, ["skipped AI agents: Okta answered 404 (needs okta.aiAgents.read and Okta for AI Agents)"]);
+  assert.equal(doc.identities.some((i) => i.kind === "ai-agent"), false);
+
+  const c = new ReadOnlyClient(oktaLive.policy({ ...CONFIG, aiAgents: true }), { fetch: async () => Response.json([]) });
+  await assert.rejects(c.get(`${O}/workload-principals/api/v1/ai-agent-providers`), (e) => e instanceof HttpError && e.status === null);
 });
