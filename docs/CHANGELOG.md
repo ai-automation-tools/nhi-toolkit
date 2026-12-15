@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-15
+
+- Security sweep: `@nhi-toolkit/core`'s `email` format check runs in linear time (its regex backtracked quadratically on a long dotted string, CodeQL #3); same answers as before. A new `.gitleaksignore` holds the four gitleaks false positives in the GCP and Kubernetes test data.
+
 ## 2026-12-14
 
 - *Hub Phase 4* Okta for AI Agents in the Okta connector (file and live, opt-in with `"aiAgents": true`): registered agents become `ai-agent` identities with their status, registration source, sign-on app (`used-by`) and active signing keys as ids and dates only; a keys page holding a private key is refused. Okta's reference, read 2026-12-14, puts no owner and no last use on an agent: owners sit on AI agent providers, whose configuration can hold the provider's credentials, so providers are refused and an agent's owner stays unknown (Orphan Owner reports it as `owner-unknown`, not `no-owner`).
