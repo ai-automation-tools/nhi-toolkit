@@ -149,6 +149,7 @@ demo page and its docs-site pages. Picked before anything else.
 - [x] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` *Done 2026-12-10.*
 - [x] npm release: `@nhi-toolkit/core` 0.1.0 published to npm (`npm run build -w packages/core`, then `npm publish packages/core/dist`; npm staged publishing, approved with 2FA) *Done 2026-12-10.*
 - [x] npm release of the hub (`nhi`) and the ten analyzers as `@nhi-toolkit/*` 0.1.0 (`npm run build`, `npm run build:npm` stages each in `npm-dist/`, then `npm stage publish` and a 2FA approval) *Done 2026-12-10.*
+- [ ] Stamp the demo build on the demo root: a `<meta name="build">` tag set to the commit SHA at deploy time, as Incubate's boilerplate does. `pages.yml` already stamps `hub/` and `scope-drift-trimmer/` (`__BUILD_SHA__`), but `https://nhi-toolkit-demo.ai-automation-tools.dev/` carries none, so `Get-SurfaceDrift.py` reports the demo as having no build stamp. Done when `Get-SurfaceDrift.py` shows the nhi-toolkit demo `current` after a deploy
 
 ### 🌱 Growth
 
