@@ -36,7 +36,8 @@ export const SUPPORTED_KEYWORDS = new Set([
 const FORMATS: Record<string, (v: string) => boolean> = {
   "date-time": (v) =>
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/i.test(v) && !Number.isNaN(Date.parse(v)),
-  email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+  // A dot inside the domain, checked without a second `[^\s@]+` that backtracks quadratically on a long dotted string.
+  email: (v) => /^[^\s@]+@[^\s@]+$/.test(v) && v.slice(v.indexOf("@") + 2, -1).includes("."),
   uri: (v) => {
     try {
       new URL(v);

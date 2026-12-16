@@ -1,0 +1,11 @@
+# gitleaks false positives, one fingerprint per line (security sweep 2026-12-15).
+
+# GCP keys-list fixture for the made-up contoso-prod project: lines 4 and 6 are key metadata
+# (validity dates, keyAlgorithm, keyOrigin, keyType), not key material. The fixture holds no private key.
+383187853495c3866a5adf9e298e80b90dc4a047:packages/core/tests/fixtures/gcp/keys-contoso-prod-1.json:generic-api-key:4
+383187853495c3866a5adf9e298e80b90dc4a047:packages/core/tests/fixtures/gcp/keys-contoso-prod-1.json:generic-api-key:6
+
+# Kubernetes tests: the planted values are base64 of the words "fake-token" and "fake-last-applied",
+# used to check that secret data is refused and never echoed.
+62287f788804dcaf32c6cc008d5003e5b7507632:packages/core/tests/kubernetes.test.ts:generic-api-key:32
+62287f788804dcaf32c6cc008d5003e5b7507632:packages/hub/tests/kubernetes-live.test.ts:generic-api-key:45

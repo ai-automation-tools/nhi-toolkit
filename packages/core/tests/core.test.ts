@@ -38,6 +38,14 @@ test("an email needs a dot in its domain", () => {
   const withOwner = (email: string) => validateInventory({ ...EMPTY, identities: [{ ...IDENTITY, owner: { email } }] });
   assert.equal(withOwner("a@example.com"), null);
   assert.match(withOwner("a@localhost")?.message ?? "", /email/);
+  for (const ok of ["a@b.c", "a.b@c..d"]) assert.equal(withOwner(ok), null, ok);
+  for (const bad of ["a@.com", "a@com.", "a b@c.d", "a@b@c.d", "@b.c"]) assert.match(withOwner(bad)?.message ?? "", /email/, bad);
+});
+
+test("a long dotted email is refused in linear time", { timeout: 5000 }, () => {
+  const t = Date.now();
+  assert.match(validateInventory({ ...EMPTY, identities: [{ ...IDENTITY, owner: { email: `a@${".".repeat(200000)}@` } }] })?.message ?? "", /email/);
+  assert.ok(Date.now() - t < 1000, `took ${Date.now() - t} ms`);
 });
 
 test("secret shapes are caught and control characters blanked", () => {
