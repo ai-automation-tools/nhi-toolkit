@@ -58,3 +58,9 @@ test("the page opens with the org source bar and loads nothing from another host
   assert.deepEqual(urls, ['href="https://github.com/ai-automation-tools/nhi-toolkit"']);
   assert.ok(!/url\(|@import|fetch\("http/.test(html));
 });
+
+test("the page carries the build-stamp placeholder the Pages deploy replaces", () => {
+  // pages.yml swaps __BUILD_SHA__ for the commit and fails the deploy if the stamp is missing.
+  const html = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
+  assert.match(html, /<meta name="build" content="__BUILD_SHA__">/);
+});
