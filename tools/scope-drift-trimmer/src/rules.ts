@@ -176,8 +176,9 @@ function narrowerPermissionAvailable(identity: Identity, ctx: RuleContext): Rule
   return (identity.grants ?? []).flatMap((g) => {
     const okta = oktaReadOnly(identity, g, ctx);
     if (okta) return [okta];
+    // An imported GitHub permission is named "<permission>:<level>" (administration:write).
     const entry = NARROWER_PERMISSIONS.entries.find(
-      (e) => e.platform === identity.platform && e.permission === g.permission && e.access.includes(g.access ?? ""),
+      (e) => e.platform === identity.platform && [e.permission, `${e.permission}:${g.access}`].includes(g.permission) && e.access.includes(g.access ?? ""),
     );
     if (!entry) return [];
     return [

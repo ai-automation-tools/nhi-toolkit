@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { analyze, failsAt } from "../src/engine.ts";
-import { EXPORT_TIME_FILE, importExports } from "../src/import.ts";
+import { EXPORT_ADAPTERS, EXPORT_TIME_FILE, importExports } from "../src/import.ts";
 import { inventoryAdapter, InventoryError } from "../src/inventory.ts";
 import { awsMapper, entraMapper, NOTES_KEY, oktaMapper, validateInventory, type Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "../src/version.ts";
@@ -15,6 +15,7 @@ const ADAPTERS: [Mapper, string[]][] = [
   [inventoryAdapter, ["estate.inventory.json"]],
   [awsMapper, folder("aws")],
   [entraMapper, folder("entra")],
+  [EXPORT_ADAPTERS.find((a) => a.name === "github")!, folder("github")],
   [oktaMapper, folder("okta")],
 ];
 

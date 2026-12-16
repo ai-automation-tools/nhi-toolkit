@@ -6,7 +6,7 @@ the shared stack, verify, standards, "done" and docs-site rules; this file adds 
 ## What it is
 
 An access-review tool for non-human identities. `sdt analyze` reads grants exported from Entra ID, AWS
-IAM or Okta (or a suite agent inventory), puts each grant next to the platform's own record of whether
+IAM, GitHub or Okta (or a suite agent inventory), puts each grant next to the platform's own record of whether
 it was used, grades that record, and raises findings with a draft remediation a human reviews and runs.
 Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Work queue:
 `docs/ROADMAP.md`.
@@ -35,10 +35,12 @@ Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Wo
   (`docs/decisions/adr-001-typescript-core-file-import.md`). The CLI and the demo run identical rule
   code. Don't add a second language, Pyodide or a WASM build. The engine, rules, remediation templates
   and adapters take file contents as arguments; file reading lives in a separate Node-only module.
-- **The AWS, Entra and Okta mappers live in `packages/core/src/sources/`**, behind core's `Mapper`
+- **The AWS, Entra, GitHub and Okta mappers live in `packages/core/src/sources/`**, behind core's `Mapper`
   interface; the hub uses the same ones. Changing a mapper is suite work on the root roadmap. This tool
   registers them in `src/import.ts`, and every mapper passes the contract test in
   `tests/engine.test.ts`. The mappers' `SourceNotes` go in `x["scope-drift-trimmer"]`.
+  GitHub is registered for App installations only (`githubInstallations`); a page of member tokens, SSO
+  credentials or deploy keys (the hub's) is refused by name.
 - **Drafts only.** Every `remediation` string starts with
   `DRAFT. A human reviews and runs this. Validate against the target environment first.`
   No code path sends a draft anywhere or runs it.
@@ -75,6 +77,6 @@ Refactors, tests and changes no user can notice need none.
 | Page | Covers |
 |:---|:---|
 | `docs/index.html` | The suite intro: one card per page, grouped by tool |
-| `docs/scope-drift-trimmer-analyze.html` | `sdt analyze` usage and flags, inputs, when a window ends, exit codes, the summary for the inventory, Entra and Okta fixtures, the Cronsole template |
-| `docs/scope-drift-trimmer-exports.html` | The AWS CLI, Entra ID and Okta export commands, what each needs, `exported-at.json`, each platform's window |
-| `docs/scope-drift-trimmer-rules.html` | The `usageKnown` rule, when a window ends, the four rules with severities and drafts, what the AWS, Entra and Okta importers record |
+| `docs/scope-drift-trimmer-analyze.html` | `sdt analyze` usage and flags, inputs, when a window ends, exit codes, the summary for the inventory, Entra, GitHub and Okta fixtures, the Cronsole template |
+| `docs/scope-drift-trimmer-exports.html` | The AWS CLI, Entra ID, GitHub and Okta export commands, what each needs, `exported-at.json`, each platform's window |
+| `docs/scope-drift-trimmer-rules.html` | The `usageKnown` rule, when a window ends, the four rules with severities and drafts, what the AWS, Entra, GitHub and Okta importers record |

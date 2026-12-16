@@ -1,0 +1,29 @@
+{
+  "total_count": 3,
+  "installations": [
+    {
+      "id": 61001, "app_id": 81001, "app_slug": "repo-bootstrapper", "client_id": "fixture-client-id-one", "target_id": 7001, "target_type": "Organization",
+      "account": { "login": "example-org", "id": 7001, "type": "Organization" }, "repository_selection": "all",
+      "permissions": { "administration": "write", "contents": "read", "metadata": "read" }, "events": ["repository"],
+      "access_tokens_url": "https://api.github.com/app/installations/61001/access_tokens", "repositories_url": "https://api.github.com/installation/repositories",
+      "html_url": "https://github.com/organizations/example-org/settings/installations/61001", "single_file_name": null,
+      "created_at": "2024-02-01T00:00:00Z", "updated_at": "2026-09-01T00:00:00Z", "suspended_by": null, "suspended_at": null
+    },
+    {
+      "id": 61002, "app_id": 81002, "app_slug": "release-drafter-bot", "client_id": "fixture-client-id-two", "target_id": 7001, "target_type": "Organization",
+      "account": { "login": "example-org", "id": 7001, "type": "Organization" }, "repository_selection": "selected",
+      "permissions": { "contents": "write", "pull_requests": "write", "metadata": "read" }, "events": ["push", "pull_request"],
+      "access_tokens_url": "https://api.github.com/app/installations/61002/access_tokens", "repositories_url": "https://api.github.com/installation/repositories",
+      "html_url": "https://github.com/organizations/example-org/settings/installations/61002", "single_file_name": null,
+      "created_at": "2025-05-10T00:00:00Z", "updated_at": "2026-10-01T00:00:00Z", "suspended_by": null, "suspended_at": null
+    },
+    {
+      "id": 61003, "app_id": 81003, "app_slug": "metrics-reader", "client_id": "fixture-client-id-three", "target_id": 7001, "target_type": "Organization",
+      "account": { "login": "example-org", "id": 7001, "type": "Organization" }, "repository_selection": "all",
+      "permissions": { "metadata": "read", "actions": "read" }, "events": [],
+      "access_tokens_url": "https://api.github.com/app/installations/61003/access_tokens", "repositories_url": "https://api.github.com/installation/repositories",
+      "html_url": "https://github.com/organizations/example-org/settings/installations/61003", "single_file_name": null,
+      "created_at": "2023-01-15T00:00:00Z", "updated_at": "2026-06-01T00:00:00Z", "suspended_by": { "login": "owner-one" }, "suspended_at": "2026-06-01T00:00:00Z"
+    }
+  ]
+}

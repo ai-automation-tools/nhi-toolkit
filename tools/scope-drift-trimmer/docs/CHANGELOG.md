@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- GitHub import: `sdt analyze` reads GitHub App installations (`GET /orgs/{org}/installations`, saved by the new export command on the docs site) through core's GitHub mapper. One `oauth-app` per installation, a grant per permission, every one `usageKnown: false` because GitHub records no per-permission use, so nothing is called unused; `administration` with write raises `narrower-permission-available`, and the GitHub draft names the permission without its `:<level>` suffix. Token, SSO-credential and deploy-key pages are refused by name (the hub reads those). An imported identity whose mapper writes no notes keeps its source files in `x["scope-drift-trimmer"].sources`, so evidence names them on a re-run too. API-request audit events wait on core. *Next slices*
 - `@nhi-toolkit/scope-drift-trimmer` 0.1.1: the npm page's README now installs from npm (0.1.0 shipped the pre-release README). No code change.
 - *Publish and promote* On npm as `@nhi-toolkit/scope-drift-trimmer` 0.1.0 (`npm install --global @nhi-toolkit/scope-drift-trimmer`; the command is still `sdt`). The workspace package takes that name.
 - The AWS importer also reads the role inventory, `aws iam get-account-authorization-details` and `aws iam get-role` output: one grant per policy, graded from its Allow statements, with the role's `RoleLastUsed` as its last use. Those grants have no per-permission use record, so no unused-permission finding comes from them.

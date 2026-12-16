@@ -20,7 +20,7 @@ export interface Analysis {
 }
 
 /**
- * Analyzes one inventory file, or a set of AWS, Entra and Okta export files (imported first).
+ * Analyzes one inventory file, or a set of AWS, Entra, GitHub and Okta export files (imported first).
  * Windows end at the data's time: x["scope-drift-trimmer"].dataTime, else the input's
  * generatedAt, never later than `now`. Throws InventoryError on an invalid input or output.
  */

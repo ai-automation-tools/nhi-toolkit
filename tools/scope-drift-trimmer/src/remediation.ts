@@ -60,10 +60,13 @@ function prettyPolicy(policy: string): string[] {
   }
 }
 
+/** A GitHub permission's name without the "<permission>:<level>" suffix an import writes. */
+const ghName = (g: Grant) => clean(g.access && g.permission.endsWith(`:${g.access}`) ? g.permission.slice(0, -g.access.length - 1) : g.permission);
+
 const github = (identity: Identity, grants: Grant[], after: (g: Grant) => string) => [
-  `# GitHub App installation ${nativeId(identity)} (${clean(identity.displayName)})`,
+  `# GitHub App installation ${nativeId(identity).replace(/^installation\//, "")} (${clean(identity.displayName)})`,
   "Before:",
-  ...grants.map((g) => `  ${clean(g.permission)}: ${clean(g.access ?? "other")}`),
+  ...grants.map((g) => `  ${ghName(g)}: ${clean(g.access ?? "other")}`),
   "After:",
   ...grants.map(after),
   "# The installation must be re-approved by an organization owner after the permission change.",
@@ -99,7 +102,7 @@ const generic: Template = (identity, grants) =>
 const REMOVAL: Record<string, Template> = {
   "azure-entra": entra,
   aws,
-  github: (identity, grants) => github(identity, grants, (g) => `  ${clean(g.permission)}: none`),
+  github: (identity, grants) => github(identity, grants, (g) => `  ${ghName(g)}: none`),
   okta,
 };
 
