@@ -15,6 +15,8 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- The demo page carries `<meta name="build">` with the commit it was deployed from: `site/index.html` holds a `__BUILD_SHA__` placeholder that the suite's Pages workflow fills in, so a stale deploy can be told from a current one. A test pins the placeholder.
+
 - `@nhi-toolkit/ghost-grant` 0.1.1: the npm page's README now installs from npm (0.1.0 shipped the pre-release README). No code change.
 - *Publish and promote* On npm as `@nhi-toolkit/ghost-grant` 0.1.0 (`npm install --global @nhi-toolkit/ghost-grant`; the command is still `ghostgrant`). The workspace package takes that name.
 - The README no longer links AI Security Command Center under Related repositories or names it on the *Suite inventories* row: the repo was archived 2026-12-10.
