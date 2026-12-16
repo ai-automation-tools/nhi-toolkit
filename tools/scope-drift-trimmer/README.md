@@ -28,14 +28,14 @@
 <p align="center">
   <img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Node.js-22.18+-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 22.18+">
-  <img src="https://img.shields.io/badge/platforms-Entra_ID_·_AWS_IAM_·_Okta-0078D4?style=flat-square" alt="Platforms: Entra ID, AWS IAM and Okta">
+  <img src="https://img.shields.io/badge/platforms-Entra_ID_·_AWS_IAM_·_GitHub_·_Okta-0078D4?style=flat-square" alt="Platforms: Entra ID, AWS IAM, GitHub and Okta">
   <img src="https://img.shields.io/badge/changes_applied-zero-6B7280?style=flat-square" alt="Changes applied: zero">
 </p>
 
 ---
 
 > [!WARNING]
-> **Early.** `sdt analyze` reads an agent inventory document or AWS, Entra ID and Okta export files
+> **Early.** `sdt analyze` reads an agent inventory document or AWS, Entra ID, GitHub and Okta export files
 > and runs all four rules with draft fixes, and the demo page in `site/` runs the same engine
 > in a browser, [live here](https://ai-automation-tools.dev/scope-drift-trimmer/). It's on npm as
 > `@nhi-toolkit/scope-drift-trimmer`; the [roadmap](docs/ROADMAP.md) says what's next.
@@ -53,7 +53,7 @@ Scope Drift Trimmer works in four steps:
 
 | Step | What it does |
 |:---|:---|
-| **Import** | Reads files you export yourself: AWS Access Analyzer unused-access findings and last-accessed details, an Entra ID Graph export, Okta service apps with their scope grants and System Log, or an agent inventory document from another Agent Security Suite tool. |
+| **Import** | Reads files you export yourself: AWS Access Analyzer unused-access findings and last-accessed details, an Entra ID Graph export, GitHub App installations, Okta service apps with their scope grants and System Log, or an agent inventory document from another Agent Security Suite tool. |
 | **Grade** | Marks every grant `usageKnown: true` only when the platform records its use, and says which data and which window back each claim. |
 | **Flag** | Dormant privileged identities (worst when nobody owns them), unused write grants, permissions with a narrower alternative, and grants whose use can't be observed at all. |
 | **Draft** | A platform-shaped change per finding: a Graph `DELETE`, an AWS policy diff, a GitHub permission downgrade, an Okta scope revoke. Each starts with `DRAFT.` and goes nowhere until you run it. |
@@ -106,7 +106,7 @@ Findings: 1 critical, 3 high, 2 medium, 0 low, 4 info
   ...
 ```
 
-The same command reads AWS IAM, Entra ID and Okta export files: `sdt analyze tests/fixtures/entra`
+The same command reads AWS IAM, Entra ID, GitHub and Okta export files: `sdt analyze tests/fixtures/entra`
 runs it on a fictional Entra export. In a built clone, `node dist/src/cli.js` does the same
 without installing.
 
@@ -118,7 +118,7 @@ Scope Drift Trimmer group.
 | Page | What's on it |
 |:---|:---|
 | [**Run an analysis**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-analyze.html) | `sdt analyze` on an inventory or export files: the flags, exit codes, when each window ends, the summary for each fixture, and the Cronsole schedule |
-| [**Export your data**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html) | The AWS CLI and PowerShell commands that export AWS IAM, Entra ID and Okta, what each needs, and each one's window |
+| [**Export your data**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html) | The AWS CLI and PowerShell commands that export AWS IAM, Entra ID, GitHub and Okta, what each needs, and each one's window |
 | [**Rule catalog**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-rules.html) | When each of the four rules fires and at what severity, and what each importer records as used, unused or unknown |
 
 To run the review unattended, import a Cronsole template:
@@ -134,8 +134,8 @@ The catalog is built by `node scripts/build-registry.ts` into [`registry/`](regi
 | Folder | What's inside |
 |:---|:---|
 | [**📚 docs/**](docs/README.md) | The roadmap, the changelog, the spec and build plan, and ADR-001. How to use the tool is on the [docs site](https://nhi-toolkit.ai-automation-tools.dev/docs/). |
-| [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules and the draft templates. One TypeScript core that the browser demo imports too. The inventory schema, its validator and the AWS, Entra and Okta mappers come from the suite's [`packages/core`](../../packages/core/). |
-| [**🧪 tests/**](tests/) | `node:test` suites, run with `npm test`, over fictional fixtures, including AWS, Entra and Okta exports built from the documented response shapes. |
+| [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules and the draft templates. One TypeScript core that the browser demo imports too. The inventory schema, its validator and the AWS, Entra, GitHub and Okta mappers come from the suite's [`packages/core`](../../packages/core/). |
+| [**🧪 tests/**](tests/) | `node:test` suites, run with `npm test`, over fictional fixtures, including AWS, Entra, GitHub and Okta exports built from the documented response shapes. |
 | [**⏱️ registry/**](registry/) | The Cronsole template catalog, written by `node scripts/build-registry.ts`. Don't edit it by hand. |
 | [**🖥️ site/**](site/) | The demo page: `index.html`, the fictional `sample.inventory.json`, and `demo.ts`/`app.ts`, which import the engine from `src/`. `npm run build` writes it to `_site/`. |
 

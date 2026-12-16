@@ -1,7 +1,7 @@
 // Export files in, one schema v0.1 inventory out. Each file goes to the one core mapper that
 // reads its shape; a file no mapper reads is refused by name.
 import { inventoryAdapter, InventoryError, isoTime, readJson, type SdtExtensions } from "./inventory.ts";
-import { awsMapper, entraMapper, exportedAt, formatSchemaError, oktaMapper, validateInventory } from "@nhi-toolkit/core";
+import { awsMapper, entraMapper, exportedAt, formatSchemaError, githubMapper, oktaMapper, validateInventory } from "@nhi-toolkit/core";
 import type { Identity, InputFile, Inventory, Mapper } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
@@ -15,7 +15,16 @@ const v01 = (i: Identity): Identity => ({
   kind: V01_KINDS.has(i.kind) ? i.kind : "other",
 });
 
-export const EXPORT_ADAPTERS: Mapper[] = [awsMapper, entraMapper, oktaMapper];
+/**
+ * GitHub App installations only (GET /orgs/{org}/installations): core's mapper also reads
+ * member-owned tokens, SSO credentials and deploy keys, which this tool leaves out.
+ */
+const githubInstallations: Mapper = {
+  ...githubMapper,
+  accepts: (doc) => typeof doc === "object" && doc !== null && Array.isArray((doc as { installations?: unknown }).installations),
+};
+
+export const EXPORT_ADAPTERS: Mapper[] = [awsMapper, entraMapper, githubInstallations, oktaMapper];
 
 /** The export adapter that reads this file, or null (an inventory, or something unknown). */
 export function exportAdapterFor(file: InputFile): Mapper | null {
@@ -43,7 +52,7 @@ export function importExports(files: InputFile[], now: Date): InputFile {
     }
     const adapter = exportAdapterFor(file);
     if (!adapter) {
-      throw new InventoryError(`${file.name}: not an AWS, Entra or Okta export this tool reads; pass one inventory on its own, or export files only`);
+      throw new InventoryError(`${file.name}: not an AWS, Entra ID, GitHub App installations or Okta export this tool reads; pass one inventory on its own, or export files only`);
     }
     groups.set(adapter, [...(groups.get(adapter) ?? []), file]);
   }
@@ -65,7 +74,10 @@ export function importExports(files: InputFile[], now: Date): InputFile {
       Object.assign(ext.sources, e?.sources);
       Object.assign(ext.awsRecommendations, e?.awsRecommendations);
       Object.assign(ext.oktaReadOnly, e?.oktaReadOnly);
-      return adapter.parse(group, asOf).map(v01);
+      const identities = adapter.parse(group, asOf).map(v01);
+      // A mapper without per-identity notes (GitHub): each identity came from its group's files.
+      for (const i of identities) ext.sources[i.id] ??= group.map((f) => f.name);
+      return identities;
     }),
   };
   if (Object.keys(ext.awsRecommendations).length === 0) delete (ext as SdtExtensions).awsRecommendations;

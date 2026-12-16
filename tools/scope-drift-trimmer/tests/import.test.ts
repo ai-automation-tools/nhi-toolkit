@@ -140,7 +140,7 @@ test("no rule calls a usageKnown: false grant unused in an import", () => {
 
 test("windows end at the data's time: a re-run a month or four later gives the same findings", () => {
   const shape = (r: typeof aws) => r.findings.map((f) => [f.id, f.severity, f.title, f.evidence, f.remediation]);
-  for (const dir of ["aws", "entra", "okta"]) {
+  for (const dir of ["aws", "entra", "github", "okta"]) {
     const first = run(folder(dir));
     for (const days of [30, 120]) {
       const later = new Date(NOW.getTime() + days * 86_400_000);
@@ -168,19 +168,60 @@ test("the data's time: AWS's own timestamps, else exported-at.json, else the run
   assert.equal(dataTime(run([...unmarked, marker("2027-01-01T00:00:00Z")])), NOW.toISOString(), "never after the run");
   assert.equal(dataTime(run([...folder("aws"), marker("2026-11-01T00:00:00Z")])), "2026-11-01T00:00:00.000Z", "the earliest one wins");
   assert.throws(() => run([...unmarked, marker("last tuesday")]), /exported-at\.json: unreadable timestamp/);
-  assert.throws(() => run([...unmarked, marker(20261105)]), /exported-at\.json: not an AWS, Entra or Okta export/);
+  assert.throws(() => run([...unmarked, marker(20261105)]), /exported-at\.json: not an AWS, Entra ID, GitHub App installations or Okta export/);
 });
 
 test("export files and inventories don't mix, and an unknown file is refused by name", () => {
   const mixed = [fixture("estate.inventory.json"), ...folder("entra")];
-  assert.throws(() => run(mixed), (e) => e instanceof InventoryError && /estate\.inventory\.json: not an AWS, Entra or Okta export/.test(e.message));
-  assert.throws(() => run([...folder("aws"), { name: "notes.json", content: '{"hello": 1}' }]), /notes\.json: not an AWS, Entra or Okta export/);
+  assert.throws(() => run(mixed), (e) => e instanceof InventoryError && /estate\.inventory\.json: not an AWS, Entra ID, GitHub App installations or Okta export/.test(e.message));
+  assert.throws(() => run([...folder("aws"), { name: "notes.json", content: '{"hello": 1}' }]), /notes\.json: not an AWS, Entra ID, GitHub App installations or Okta export/);
   assert.throws(() => run([...folder("aws"), fixture("malformed.json")]), /malformed\.json: not valid JSON/);
 });
 
 test("re-analyzing an imported document keeps its sources and the AWS draft", () => {
   const again = analyze({ name: "out.json", content: JSON.stringify(aws.document) }, { now: NOW });
   assert.deepEqual(again.findings.map((f) => [f.id, f.evidence, f.remediation]), aws.findings.map((f) => [f.id, f.evidence, f.remediation]));
+});
+
+const github = run(folder("github"));
+
+test("GitHub: each App installation is an oauth-app with one grant per permission, none of them judged", () => {
+  assert.equal(validateInventory(github.document), null);
+  assert.deepEqual(github.document.identities.map((i) => [i.id, i.kind, i.displayName, i.status]), [
+    ["github:installation/61001", "oauth-app", "repo-bootstrapper", "active"],
+    ["github:installation/61002", "oauth-app", "release-drafter-bot", "active"],
+    ["github:installation/61003", "oauth-app", "metrics-reader", "disabled"],
+  ]);
+  assert.deepEqual(identity(github, "release-drafter-bot").grants!.map((g) => [g.permission, g.resource, g.access]), [
+    ["contents:write", "github:org/example-org/repos (selected)", "write"],
+    ["pull_requests:write", "github:org/example-org/repos (selected)", "write"],
+    ["metadata:read", "github:org/example-org/repos (selected)", "read"],
+  ]);
+  assert.ok(github.document.identities.flatMap((i) => i.grants!).every((g) => g.usageKnown === false));
+  assert.ok(github.findings.every((f) => f.unusedGrantIds.length === 0), "nothing is called unused");
+  assert.match(github.summary, /as of 2026-11-05T00:00:00\.000Z$/m);
+  assert.ok(!JSON.stringify(github.document).includes("fixture-client-id"), "the client id isn't carried");
+});
+
+test("GitHub: write and admin permissions are use-not-observable; administration gets the narrowing", () => {
+  assert.deepEqual(github.findings.map((f) => f.id), [
+    "scope-drift-trimmer/narrower-permission-available:github:installation/61001:permission/administration",
+    "scope-drift-trimmer/usage-not-observable:github:installation/61001",
+    "scope-drift-trimmer/usage-not-observable:github:installation/61002",
+  ], "metrics-reader holds read permissions only");
+  const [narrow, hidden] = findingsOf(github, "repo-bootstrapper");
+  assert.match(narrow.evidence!, /^Source: installations-1\.json \(imported\)\. /);
+  assert.match(narrow.remediation!, /^DRAFT\. A human reviews and runs this\./);
+  assert.match(narrow.remediation!, /# GitHub App installation 61001 \(repo-bootstrapper\)\nBefore:\n {2}administration: write\nAfter:\n {2}repository_creation: write\n/);
+  assert.match(hidden.evidence!, /administration:write \(GitHub records no per-permission use for App permissions\)/);
+  assert.match(findingsOf(github, "release-drafter-bot")[0].evidence!, /contents:write .*; pull_requests:write /);
+});
+
+test("GitHub: only the installations page is read; token, SSO and deploy-key pages are refused by name", () => {
+  const pats = { name: "personal-access-tokens-1.json", content: JSON.stringify([{ id: 1, token_id: 2, token_name: "ci", owner: { login: "dev-one" } }]) };
+  assert.throws(() => run([...folder("github"), pats]), /personal-access-tokens-1\.json: not an AWS, Entra ID, GitHub App installations or Okta export/);
+  const org = { name: "org.json", content: JSON.stringify({ login: "example-org", type: "Organization" }) };
+  assert.throws(() => run([...folder("github"), org]), /org\.json: not an AWS, Entra ID, GitHub App installations or Okta export/);
 });
 
 const okta = run(folder("okta"));

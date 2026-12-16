@@ -6,7 +6,7 @@ Roadmap routine (Tuesday, Thursday and Saturday).
 ## What scope-drift-trimmer is
 
 An access-review tool for non-human identities: service principals, IAM roles, bots and
-agents. `sdt analyze` reads grants that a user exported from Entra ID, AWS IAM or Okta (or an
+agents. `sdt analyze` reads grants that a user exported from Entra ID, AWS IAM, GitHub or Okta (or an
 agent inventory document another suite tool wrote), puts each grant next to the platform's
 own record of whether it was used, and grades how good that record is. Four rules raise
 findings: `dormant-privileged-identity`, `unused-grant`, `narrower-permission-available` and
@@ -57,12 +57,14 @@ Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Wo
   templates and adapters take file **contents** as arguments and must not import Node
   built-ins: the browser demo in `site/` imports them too (ADR-001). File reading lives in a
   separate Node-only module.
-- The AWS, Entra and Okta mappers live in the suite's `packages/core/src/sources/`, behind
+- The AWS, Entra, GitHub and Okta mappers live in the suite's `packages/core/src/sources/`, behind
   core's `Mapper` interface (`parse(files) -> identities[]`, plus `accepts` to claim a file by
   its shape); the hub uses the same ones. Changing a mapper is suite work on the root roadmap.
   This tool registers them in `src/import.ts`, and every mapper passes the contract test in
   `tests/engine.test.ts`. The mappers' `SourceNotes` (per-identity source files, AWS recommended
-  policies, Okta read-only grants) go in `x["scope-drift-trimmer"]`.
+  policies, Okta read-only grants) go in `x["scope-drift-trimmer"]`. GitHub is registered for App
+  installations only (`githubInstallations`): member-owned tokens, SSO credentials and deploy
+  keys are the hub's, and a page of them is refused by name.
 - Settings live in `.env` at the repo root, names in `.env.example`; the real environment
   wins. There are none today: the MVP reads exported files and never holds a credential. If
   one is ever needed, load it with Node's `util.parseEnv`. Never tell anyone to set a Windows
@@ -141,9 +143,9 @@ changes no user can notice need none.
 | Page | Covers |
 |:---|:---|
 | `docs/index.html` | The suite intro: one card per page, grouped by tool |
-| `docs/scope-drift-trimmer-analyze.html` | `sdt analyze` usage and flags, inputs, when a window ends, exit codes, the summary for the inventory, Entra and Okta fixtures, the Cronsole template |
-| `docs/scope-drift-trimmer-exports.html` | The AWS CLI, Entra ID and Okta export commands, what each needs, `exported-at.json`, each platform's window |
-| `docs/scope-drift-trimmer-rules.html` | The `usageKnown` rule, when a window ends, the four rules with severities and drafts, what the AWS, Entra and Okta importers record |
+| `docs/scope-drift-trimmer-analyze.html` | `sdt analyze` usage and flags, inputs, when a window ends, exit codes, the summary for the inventory, Entra, GitHub and Okta fixtures, the Cronsole template |
+| `docs/scope-drift-trimmer-exports.html` | The AWS CLI, Entra ID, GitHub and Okta export commands, what each needs, `exported-at.json`, each platform's window |
+| `docs/scope-drift-trimmer-rules.html` | The `usageKnown` rule, when a window ends, the four rules with severities and drafts, what the AWS, Entra, GitHub and Okta importers record |
 
 **How:** edit the pages on a branch of `nhi-toolkit-site` named exactly as this PR's branch,
 link the two PRs both ways, and merge the site PR first (the org PR sweep pairs them by
