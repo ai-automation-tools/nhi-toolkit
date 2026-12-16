@@ -3,7 +3,8 @@ name: Pages
 # Publishes every tool's static demo on each push to main: tools/<tool>/ is served at /<tool>/, the
 # hub's demo (packages/hub/demo, built by the hub's own code) at /hub/, and site/index.html at /
 # links to each one. Demo pages use relative paths only, so they work under a
-# sub-path. Scope Drift Trimmer's page gets the commit it was built from in <meta name="build">.
+# sub-path. Scope Drift Trimmer's and GhostGrant's pages get the commit they were built from in
+# <meta name="build">.
 on:
   push:
     branches:
@@ -50,7 +51,9 @@ jobs:
           cp -r packages/hub/_site _pages/hub
           sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/hub/index.html
           sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/scope-drift-trimmer/index.html
+          sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/ghost-grant/index.html
           grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" _pages/scope-drift-trimmer/index.html
+          grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" _pages/ghost-grant/index.html
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5
