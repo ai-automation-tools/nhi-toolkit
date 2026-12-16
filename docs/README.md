@@ -20,6 +20,7 @@
 | [**🗺️ ROADMAP.md**](ROADMAP.md) | The hub's roadmap: one core, then the inventory offline, then live connectors and the analyzers that need them. |
 | [**📝 CHANGELOG.md**](CHANGELOG.md) | Suite-wide changes, newest first. |
 | [**🔭 UPSTREAMS.md**](UPSTREAMS.md) | Every API, format and library the hub's connectors depend on, and where to check each. |
+| [**📦 releasing.md**](releasing.md) | How to stage and publish the `@nhi-toolkit/*` packages to npm. |
 | [**⚖️ ADR-002**](decisions/adr-002-live-inventory-hub.md) | One inventory hub with read-only live connectors; the tools become analyzers. The connector rules and definition of done. |
 
 ## 🔑 Per-analyzer docs
