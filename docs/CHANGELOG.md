@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-16
+
+- Roadmap: *New tools* gains `env-isolation` (OWASP NHI8, environment isolation), queued by the toolkit scout with its spec in `docs/ideas/env-isolation.md`. Idea only; no code.
+
 ## 2026-12-15
 
 - Security sweep: `@nhi-toolkit/core`'s `email` format check runs in linear time (its regex backtracked quadratically on a long dotted string, CodeQL #3); same answers as before. A new `.gitleaksignore` holds the four gitleaks false positives in the GCP and Kubernetes test data.

@@ -144,6 +144,8 @@ One item per tool the org pipeline handed this suite (its ledger row says `hande
 the suite roadmap routine and built as `tools/<name>/`: the build plan's first usable version, its
 demo page and its docs-site pages. Picked before anything else.
 
+- [ ] **New tool: `env-isolation`**: flags an identity, grant or credential that works in both production and a non-production environment, the one OWASP NHI Top 10 risk no analyzer covers (OWASP NHI8). Spec: [`docs/ideas/env-isolation.md`](ideas/env-isolation.md).
+
 ### 📣 Publish
 
 - [x] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` *Done 2026-12-10.*
