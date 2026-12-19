@@ -58,6 +58,7 @@ real tenant or appliance.
 | 🧩 [**Third-Party App**](tools/third-party-app/) | Which vendor apps can administer or write to your tenant or org, and which are unused? | `nhi-third-party` | [README](tools/third-party-app/README.md) |
 | 🧑‍💻 [**Human Use**](tools/human-use/) | Which non-human identities do people sign in through? | `nhi-human-use` | [README](tools/human-use/README.md) |
 | 🔁 [**Reuse**](tools/reuse/) | Which secrets and vaulted accounts serve more than one workload? | `nhi-reuse` | [README](tools/reuse/README.md) |
+| 🌍 [**Env Isolation**](tools/env-isolation/) | Which identities, grants and credentials work in production and in a non-production environment? | `nhi-env-isolation` | [README](tools/env-isolation/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/env-isolation/) |
 | 📈 [**Drift**](tools/drift/) | What access did an identity gain since the last sync? | `nhi-drift` | [README](tools/drift/README.md) |
 
 They share the Agent Security Suite's [inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.2.json),
@@ -88,6 +89,7 @@ npm install --global @nhi-toolkit/credential-age @nhi-toolkit/orphan-owner   # a
 | `@nhi-toolkit/third-party-app` | `nhi-third-party` |
 | `@nhi-toolkit/human-use` | `nhi-human-use` |
 | `@nhi-toolkit/reuse` | `nhi-reuse` |
+| `@nhi-toolkit/env-isolation` | `nhi-env-isolation` |
 | `@nhi-toolkit/drift` | `nhi-drift` |
 | `@nhi-toolkit/core` | library: schema, validator, types, mappers |
 
