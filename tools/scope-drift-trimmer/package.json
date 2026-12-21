@@ -27,7 +27,7 @@
     "@types/node": "^22.20.8",
     "eslint": "^9.39.5",
     "typescript": "~6.0",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.76.0"
   },
   "dependencies": {
     "@nhi-toolkit/core": "^0.1.0"
