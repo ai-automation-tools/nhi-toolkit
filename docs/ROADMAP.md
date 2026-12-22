@@ -144,7 +144,7 @@ One item per tool the org pipeline handed this suite (its ledger row says `hande
 the suite roadmap routine and built as `tools/<name>/`: the build plan's first usable version, its
 demo page and its docs-site pages. Picked before anything else.
 
-- [ ] **New tool: `env-isolation`**: flags an identity, grant or credential that works in both production and a non-production environment, the one OWASP NHI Top 10 risk no analyzer covers (OWASP NHI8). Spec: [`docs/ideas/env-isolation.md`](ideas/env-isolation.md).
+- [x] **New tool: `env-isolation`**: flags an identity, grant or credential that works in both production and a non-production environment, the one OWASP NHI Top 10 risk no analyzer covers (OWASP NHI8). Spec: [`docs/ideas/env-isolation.md`](ideas/env-isolation.md). — done 2026-12-18: `tools/env-isolation/` (engine, `nhi-env-isolation` CLI, four rules, tests, static demo at `/env-isolation/`), run by `nhi mcp`; listed in the hub docs on the docs site. The spec's test, demo and docs items are in; further slices need a tool routine.
 
 ### 📣 Publish
 

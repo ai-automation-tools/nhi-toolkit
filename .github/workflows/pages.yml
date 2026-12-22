@@ -40,6 +40,7 @@ jobs:
           npm run build:site -w tools/ghost-grant
           npm run build -w tools/scope-drift-trimmer
           npm run build:demo -w packages/hub
+          npm run build:demo -w tools/env-isolation
 
       - name: Assemble the site
         run: |
@@ -49,11 +50,14 @@ jobs:
           cp -r tools/ghost-grant/_site/site _pages/ghost-grant
           cp -r tools/scope-drift-trimmer/_site _pages/scope-drift-trimmer
           cp -r packages/hub/_site _pages/hub
+          cp -r tools/env-isolation/_site _pages/env-isolation
           sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/hub/index.html
           sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/scope-drift-trimmer/index.html
           sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/ghost-grant/index.html
           grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" _pages/scope-drift-trimmer/index.html
+          sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _pages/env-isolation/index.html
           grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" _pages/ghost-grant/index.html
+          grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" _pages/env-isolation/index.html
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5
