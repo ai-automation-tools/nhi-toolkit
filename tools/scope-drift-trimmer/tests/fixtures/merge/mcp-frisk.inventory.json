@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.1",
+  "generatedAt": "2026-10-15T09:00:00Z",
+  "producer": { "name": "mcp-frisk", "version": "0.1.0", "url": "https://github.com/ai-automation-tools/mcp-toolkit" },
+  "identities": [
+    {
+      "id": "mcp:.mcp.json#files",
+      "kind": "mcp-server",
+      "platform": "mcp",
+      "displayName": "files",
+      "status": "unknown",
+      "credentials": [],
+      "tools": [{ "name": "files", "capabilities": ["network-egress"] }],
+      "tags": ["transport:stdio"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "mcp:.mcp.json#files#unpinned-package/1",
+      "identityId": "mcp:.mcp.json#files",
+      "ruleId": "unpinned-package",
+      "severity": "medium",
+      "title": "Package has no pinned version",
+      "evidence": ".mcp.json:4: the package runs at whatever version is newest",
+      "status": "open"
+    }
+  ],
+  "x": { "checked": 1, "files": [{ "path": ".mcp.json", "status": "ok", "servers": 1 }] }
+}

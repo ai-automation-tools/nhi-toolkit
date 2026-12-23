@@ -14,4 +14,6 @@ export const readInputs = (paths: string[]): InputFile[] =>
       : [readInputFile(p)],
   );
 
+export const writeText = (path: string, text: string) => writeFileSync(path, text);
+
 export const writeJson = (path: string, doc: unknown) => writeFileSync(path, `${JSON.stringify(doc, null, 2)}\n`);

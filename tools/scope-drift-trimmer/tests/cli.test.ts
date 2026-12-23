@@ -39,6 +39,20 @@ test("sdt analyze reads export files and folders, with outbound sockets blocked"
   assert.equal(sdt("analyze", fileURLToPath(fixturePath("aws/findings.json"))).status, 2, "findings without the analyzer");
 });
 
+test("sdt merge writes one inventory and the review CSV, with outbound sockets blocked", () => {
+  const out = join(dir, "merged.json");
+  const csv = join(dir, "review.csv");
+  const inputs = ["estate.inventory.json", "merge/"].map((n) => fileURLToPath(fixturePath(n)));
+  const r = sdt("merge", ...inputs, "--out", out, "--csv", csv, "--fail-on", "critical");
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stdout, /^Merged 3 inventories: 10 identities, 1 in more than one\.\n/);
+  assert.equal(validateInventory(JSON.parse(readFileSync(out, "utf8"))), null);
+  assert.match(readFileSync(csv, "utf8"), /legacy-invoice-sync,azure-entra:sp/);
+  assert.equal(sdt("merge", inputs[0], "--csv", join(dir, "none.csv")).status, 2, "one file");
+  assert.equal(existsSync(join(dir, "none.csv")), false);
+  assert.equal(sdt("combine", ...inputs).status, 2);
+});
+
 test("--fail-on sets the exit code", () => {
   const input = fileURLToPath(fixturePath("estate.inventory.json"));
   assert.equal(sdt("analyze", input, "--fail-on", "critical").status, 1);

@@ -62,7 +62,7 @@ Input and output are the suite's agent inventory schema v0.1, vendored into the 
 
 - Okta import (service apps, granted scopes, 90-day System Log events), with event-to-scope mapping marked as inference.
 - GitHub import (installations and permissions; API-request audit events when the org has them).
-- Access-review CSV export.
+- Access-review CSV export. Shipped 2026-12-22 as `--csv`, with `sdt merge`.
 
 ### Could
 
