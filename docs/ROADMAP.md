@@ -147,6 +147,7 @@ the suite roadmap routine and built as `tools/<name>/`: the build plan's first u
 demo page and its docs-site pages. Picked before anything else.
 
 - [ ] **New tool: `env-isolation`**: flags an identity, grant or credential that works in both production and a non-production environment, the one OWASP NHI Top 10 risk no analyzer covers (OWASP NHI8). Spec: [`docs/ideas/env-isolation.md`](ideas/env-isolation.md).
+- [ ] **New tool: `federation-trust`**: flags cloud roles and apps whose OIDC or cross-account trust lets more than the intended pipeline sign in, such as a wildcard or missing subject (OWASP NHI6). Spec: [`docs/ideas/federation-trust.md`](ideas/federation-trust.md).
 
 ### 📣 Publish
 
