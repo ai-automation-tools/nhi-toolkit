@@ -10,7 +10,7 @@
     {
       "id": "ghost-grant:triage-bot",
       "kind": "ai-agent",
-      "platform": "github",
+      "platform": "other",
       "displayName": "triage-bot",
       "status": "retired",
       "retiredAt": "2026-06-01T09:00:00.000Z",
@@ -28,6 +28,11 @@
         {
           "id": "github:gho_FAKE:3",
           "type": "oauth-token",
+          "lastVerifiedDeadAt": "2026-08-30T09:00:00.000Z"
+        },
+        {
+          "id": "slack:xoxb-FAKE:4",
+          "type": "other",
           "lastVerifiedDeadAt": "2026-08-30T09:00:00.000Z"
         }
       ]

@@ -16,9 +16,10 @@ test("the bundled demo report is exactly what the CLI builds from the demo recor
   assert.deepEqual(bundled, buildReport(record, "mock", new Date(bundled.generatedAt)));
 });
 
-test("the demo covers GitHub across every window, with one flip and made-up identifiers", () => {
+test("the demo covers GitHub and Slack across every window, with one flip and made-up identifiers", () => {
   assert.equal(bundled.verdict, "flipped");
-  assert.ok(bundled.credentials.every((c) => c.provider === "github" && c.prefix.includes("FAKE")));
+  assert.deepEqual([...new Set(bundled.credentials.map((c) => c.provider))], ["github", "slack"]);
+  assert.ok(bundled.credentials.every((c) => c.prefix.includes("FAKE")));
   for (const c of bundled.credentials)
     assert.deepEqual([...new Set(c.checks.map((k) => k.window))], ["initial", "24h", "7d", "30d", "90d"]);
   assert.equal(bundled.credentials.flatMap((c) => c.checks).filter((k) => k.flip).length, 1);
@@ -53,10 +54,23 @@ test("the page opens with the org source bar and loads nothing from another host
   assert.ok(body.startsWith('<div class="src-bar">'), "the source bar is the first thing in the body");
   assert.match(body, /<strong>Demo<\/strong>[^<]*made-up credentials/);
   assert.match(body, /<a class="src-link" href="https:\/\/github\.com\/ai-automation-tools\/nhi-toolkit"[^>]*>[\s\S]*View source/);
-  // The only absolute URL is the View source link, which is a link, not a request.
+  // The only absolute URLs are links a visitor clicks, not requests the page makes.
   const urls = html.match(/(?:src|href)="[^"]*"/g)!.filter((a) => !a.includes('"./'));
-  assert.deepEqual(urls, ['href="https://github.com/ai-automation-tools/nhi-toolkit"']);
+  assert.deepEqual(urls, [
+    'href="https://github.com/ai-automation-tools/nhi-toolkit"',
+    'href="https://nhi-toolkit.ai-automation-tools.dev/#ghost-grant"',
+    'href="https://ai-automation-tools.dev"',
+  ]);
+  assert.equal(html.match(/<a [^>]*href="https:/g)?.length, urls.length);
   assert.ok(!/url\(|@import|fetch\("http/.test(html));
+});
+
+test("the saved theme is applied before the page paints, and the switch saves it", () => {
+  const html = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
+  const head = html.slice(0, html.indexOf("<style>"));
+  assert.match(head, /localStorage\.getItem\('ghost-grant\.theme'\)/);
+  assert.match(html, /localStorage\.setItem\('ghost-grant\.theme'/);
+  for (const t of ["light", "dark"]) assert.ok(html.includes(`data-theme="${t}"`));
 });
 
 test("the page carries the build-stamp placeholder the Pages deploy replaces", () => {
