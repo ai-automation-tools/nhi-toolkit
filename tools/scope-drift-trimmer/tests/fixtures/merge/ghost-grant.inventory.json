@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.1",
+  "generatedAt": "2026-11-20T09:00:00Z",
+  "producer": { "name": "ghost-grant", "version": "0.1.1", "url": "https://github.com/ai-automation-tools/nhi-toolkit" },
+  "identities": [
+    {
+      "id": "github:app/314159",
+      "kind": "other",
+      "platform": "github",
+      "displayName": "repo-bootstrapper",
+      "status": "retired",
+      "retiredAt": "2026-11-18T09:00:00Z",
+      "credentials": [
+        { "id": "github:ghs_:1", "type": "oauth-token", "lastVerifiedDeadAt": "2026-11-19T09:00:00Z" },
+        { "id": "github:key:2", "type": "other" }
+      ]
+    },
+    {
+      "id": "ghost-grant:release-notes-agent",
+      "kind": "ai-agent",
+      "platform": "slack",
+      "displayName": "=HYPERLINK(\"https://example.com\",\"release-notes-agent\")",
+      "status": "retired",
+      "retiredAt": "2026-11-18T09:00:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ghost-grant/credential-still-live/github:app/314159/github:key:2",
+      "identityId": "github:app/314159",
+      "ruleId": "ghost-grant/credential-still-live",
+      "severity": "critical",
+      "title": "A retired agent's credential still works",
+      "evidence": "github other github:key:2 answered alive at the 24h check (2026-11-19T09:00:00Z), from canned mock responses.",
+      "status": "open"
+    }
+  ],
+  "x": { "ghost-grant": { "source": "mock" } }
+}

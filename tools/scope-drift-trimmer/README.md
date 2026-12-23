@@ -107,7 +107,9 @@ Findings: 1 critical, 3 high, 2 medium, 0 low, 4 info
 ```
 
 The same command reads AWS IAM, Entra ID, GitHub and Okta export files: `sdt analyze tests/fixtures/entra`
-runs it on a fictional Entra export. In a built clone, `node dist/src/cli.js` does the same
+runs it on a fictional Entra export. `sdt merge <inventory.json> <inventory.json...>` combines what
+several suite tools wrote by identity id, and `--csv <file>` writes an access-review spreadsheet, one
+row per grant (both newer than npm's 0.1.1). In a built clone, `node dist/src/cli.js` does the same
 without installing.
 
 ## 📖 Docs
@@ -117,7 +119,7 @@ Scope Drift Trimmer group.
 
 | Page | What's on it |
 |:---|:---|
-| [**Run an analysis**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-analyze.html) | `sdt analyze` on an inventory or export files: the flags, exit codes, when each window ends, the summary for each fixture, and the Cronsole schedule |
+| [**Run an analysis**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-analyze.html) | `sdt analyze` on an inventory or export files, `sdt merge` and the access-review CSV: the flags, exit codes, when each window ends, the summary for each fixture, and the Cronsole schedule |
 | [**Export your data**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html) | The AWS CLI and PowerShell commands that export AWS IAM, Entra ID, GitHub and Okta, what each needs, and each one's window |
 | [**Rule catalog**](https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-rules.html) | When each of the four rules fires and at what severity, and what each importer records as used, unused or unknown |
 
@@ -134,7 +136,7 @@ The catalog is built by `node scripts/build-registry.ts` into [`registry/`](regi
 | Folder | What's inside |
 |:---|:---|
 | [**📚 docs/**](docs/README.md) | The roadmap, the changelog, the spec and build plan, and ADR-001. How to use the tool is on the [docs site](https://nhi-toolkit.ai-automation-tools.dev/docs/). |
-| [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules and the draft templates. One TypeScript core that the browser demo imports too. The inventory schema, its validator and the AWS, Entra, GitHub and Okta mappers come from the suite's [`packages/core`](../../packages/core/). |
+| [**🧩 src/**](src/) | The `sdt` CLI, the engine, the rules, the draft templates, the merge and the review CSV. One TypeScript core that the browser demo imports too. The inventory schema, its validator and the AWS, Entra, GitHub and Okta mappers come from the suite's [`packages/core`](../../packages/core/). |
 | [**🧪 tests/**](tests/) | `node:test` suites, run with `npm test`, over fictional fixtures, including AWS, Entra, GitHub and Okta exports built from the documented response shapes. |
 | [**⏱️ registry/**](registry/) | The Cronsole template catalog, written by `node scripts/build-registry.ts`. Don't edit it by hand. |
 | [**🖥️ site/**](site/) | The demo page: `index.html`, the fictional `sample.inventory.json`, and `demo.ts`/`app.ts`, which import the engine from `src/`. `npm run build` writes it to `_site/`. |
