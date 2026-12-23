@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-23
+
+- Upstream check: no code change. Queued on the roadmap: SailPoint's per-service API versions, and GitHub REST `2026-03-10` before `2022-11-28` ends on 2028-03-10.
+
 ## 2026-12-16
 
 - Roadmap: *New tools* gains `env-isolation` (OWASP NHI8, environment isolation), queued by the toolkit scout with its spec in `docs/ideas/env-isolation.md`. Idea only; no code.
