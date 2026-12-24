@@ -9,6 +9,7 @@
 ## 2026-12-23
 
 - Upstream check: no code change. Queued on the roadmap: SailPoint's per-service API versions, and GitHub REST `2026-03-10` before `2022-11-28` ends on 2028-03-10.
+- Roadmap: *New tools* gains `federation-trust` (OWASP NHI6, insecure cloud deployment configurations), queued by the toolkit scout with its spec in `docs/ideas/federation-trust.md`. Idea only; no code.
 
 ## 2026-12-16
 
