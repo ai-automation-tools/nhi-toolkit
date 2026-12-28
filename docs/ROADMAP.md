@@ -146,7 +146,7 @@ One item per tool the org pipeline handed this suite (its ledger row says `hande
 the suite roadmap routine and built as `tools/<name>/`: the build plan's first usable version, its
 demo page and its docs-site pages. Picked before anything else.
 
-- [ ] **New tool: `env-isolation`**: flags an identity, grant or credential that works in both production and a non-production environment, the one OWASP NHI Top 10 risk no analyzer covers (OWASP NHI8). Spec: [`docs/ideas/env-isolation.md`](ideas/env-isolation.md).
+- [x] **New tool: `env-isolation`**: flags an identity, grant or credential that works in both production and a non-production environment, the one OWASP NHI Top 10 risk no analyzer covers (OWASP NHI8). Spec: [`docs/ideas/env-isolation.md`](ideas/env-isolation.md). — done 2026-12-18: `tools/env-isolation/` (engine, `nhi-env-isolation` CLI, four rules, tests, static demo at `/env-isolation/`), run by `nhi mcp`; listed in the hub docs on the docs site. The spec's test, demo and docs items are in; further slices need a tool routine.
 - [ ] **New tool: `federation-trust`**: flags cloud roles and apps whose OIDC or cross-account trust lets more than the intended pipeline sign in, such as a wildcard or missing subject (OWASP NHI6). Spec: [`docs/ideas/federation-trust.md`](ideas/federation-trust.md).
 
 ### 📣 Publish
@@ -154,7 +154,7 @@ demo page and its docs-site pages. Picked before anything else.
 - [x] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` *Done 2026-12-10.*
 - [x] npm release: `@nhi-toolkit/core` 0.1.0 published to npm (`npm run build -w packages/core`, then `npm publish packages/core/dist`; npm staged publishing, approved with 2FA) *Done 2026-12-10.*
 - [x] npm release of the hub (`nhi`) and the ten analyzers as `@nhi-toolkit/*` 0.1.0 (`npm run build`, `npm run build:npm` stages each in `npm-dist/`, then `npm stage publish` and a 2FA approval) *Done 2026-12-10.*
-- [ ] Stamp the demo build on the demo root: a `<meta name="build">` tag set to the commit SHA at deploy time, as Incubate's boilerplate does. `pages.yml` already stamps `hub/` and `scope-drift-trimmer/` (`__BUILD_SHA__`), but `https://nhi-toolkit-demo.ai-automation-tools.dev/` carries none, so `Get-SurfaceDrift.py` reports the demo as having no build stamp. Done when `Get-SurfaceDrift.py` shows the nhi-toolkit demo `current` after a deploy
+- [-] Stamp the demo build on the demo root: a `<meta name="build">` tag set to the commit SHA at deploy time, as Incubate's boilerplate does. `pages.yml` already stamps `hub/` and `scope-drift-trimmer/` (`__BUILD_SHA__`), but `https://nhi-toolkit-demo.ai-automation-tools.dev/` carries none, so `Get-SurfaceDrift.py` reports the demo as having no build stamp. Done when `Get-SurfaceDrift.py` shows the nhi-toolkit demo `current` after a deploy — 2026-12-27: `site/index.html` carries the placeholder, `pages.yml` fills and checks it; tick once `Get-SurfaceDrift.py` shows `current` after the merge deploys
 
 ### 🌱 Growth
 

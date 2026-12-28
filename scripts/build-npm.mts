@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "npm-dist");
-const WORKSPACES = ["packages/hub", ...["credential-age", "drift", "ghost-grant", "human-use", "orphan-owner", "prefer-federated", "reuse", "scope-drift-trimmer", "third-party-app", "unvaulted-privileged"].map((t) => `tools/${t}`)];
+const WORKSPACES = ["packages/hub", ...["credential-age", "drift", "env-isolation", "ghost-grant", "human-use", "orphan-owner", "prefer-federated", "reuse", "scope-drift-trimmer", "third-party-app", "unvaulted-privileged"].map((t) => `tools/${t}`)];
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 rmSync(out, { recursive: true, force: true });

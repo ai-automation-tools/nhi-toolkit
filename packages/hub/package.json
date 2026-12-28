@@ -23,6 +23,7 @@
     "@nhi-toolkit/core": "^0.1.0",
     "@nhi-toolkit/credential-age": "^0.1.0",
     "@nhi-toolkit/drift": "^0.1.0",
+    "@nhi-toolkit/env-isolation": "^0.1.0",
     "@nhi-toolkit/orphan-owner": "^0.1.0",
     "@nhi-toolkit/prefer-federated": "^0.1.0",
     "@nhi-toolkit/scope-drift-trimmer": "^0.1.0",

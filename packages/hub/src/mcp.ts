@@ -7,6 +7,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { INVENTORY_SCHEMA_V02, InventoryError, looksLikeSecret, type Finding, type Identity, type Severity } from "@nhi-toolkit/core";
 import { analyze as credentialAge } from "@nhi-toolkit/credential-age/engine";
 import { analyze as drift } from "@nhi-toolkit/drift/engine";
+import { analyze as envIsolation } from "@nhi-toolkit/env-isolation/engine";
 import { analyze as orphanOwner } from "@nhi-toolkit/orphan-owner/engine";
 import { analyze as preferFederated } from "@nhi-toolkit/prefer-federated/engine";
 import { analyze as thirdPartyApp } from "@nhi-toolkit/third-party-app/engine";
@@ -101,6 +102,7 @@ export function createServer(opts: McpOptions): McpServer {
       ...thirdPartyApp(v).findings,
       ...humanUse(v).findings,
       ...reuse(v).findings,
+      ...envIsolation(v).findings,
       ...drifts().findings,
     ].sort((a, b) => RANK.indexOf(a.severity) - RANK.indexOf(b.severity));
   };
@@ -176,7 +178,7 @@ export function createServer(opts: McpOptions): McpServer {
   tool("find_orphans", "Identities with no owner on record (owner none) or none recorded (owner unknown).", { ...paging },
     ({ offset, limit }) => page(filterIdentities(view().identities, { orphans: true }).map(summary), offset, limit));
 
-  tool("list_findings", "Every analyzer's findings over the inventory, most severe first: Scope Drift Trimmer (unused and over-broad grants, dormant privileged identities), unvaulted-privileged (privileged identities no PAM vault holds) orphan-owner (no owner, an owner who left, owner conflicts) credential-age (secrets too old, never expiring or never used) prefer-federated (static cloud secrets where federation would do) third-party-app (vendor apps with admin or write access, or unused), human-use (people signing in through an identity built for unattended use), reuse (one vaulted account or credential shared by several workloads) and drift (access each source gained since its previous snapshot).", {
+  tool("list_findings", "Every analyzer's findings over the inventory, most severe first: Scope Drift Trimmer (unused and over-broad grants, dormant privileged identities), unvaulted-privileged (privileged identities no PAM vault holds) orphan-owner (no owner, an owner who left, owner conflicts) credential-age (secrets too old, never expiring or never used) prefer-federated (static cloud secrets where federation would do) third-party-app (vendor apps with admin or write access, or unused), human-use (people signing in through an identity built for unattended use), reuse (one vaulted account or credential shared by several workloads), env-isolation (a credential or identity tagged for one environment that works in prod too) and drift (access each source gained since its previous snapshot).", {
     severity: severity.optional(), identityId: z.string().optional(), ...paging,
   }, ({ severity: s, identityId, offset, limit }) =>
     page(findings().filter((f) => (!s || f.severity === (s as Severity)) && (!identityId || f.identityId === identityId)), offset, limit));
@@ -191,8 +193,8 @@ export function createServer(opts: McpOptions): McpServer {
     return { instance, from: a, to: b, ...diffSnapshots(readSnapshot(opts.home, instance, a), readSnapshot(opts.home, instance, b)) };
   });
 
-  tool("run_analyzer", "Runs an analyzer over the inventory and returns its summary. Analyzers: scope-drift-trimmer, unvaulted-privileged, orphan-owner, credential-age, prefer-federated, third-party-app, human-use, reuse, drift (over each source's newest two snapshots).", {
-    analyzer: z.enum(["scope-drift-trimmer", "unvaulted-privileged", "orphan-owner", "credential-age", "prefer-federated", "third-party-app", "human-use", "reuse", "drift"]),
+  tool("run_analyzer", "Runs an analyzer over the inventory and returns its summary. Analyzers: scope-drift-trimmer, unvaulted-privileged, orphan-owner, credential-age, prefer-federated, third-party-app, human-use, reuse, env-isolation, drift (over each source's newest two snapshots).", {
+    analyzer: z.enum(["scope-drift-trimmer", "unvaulted-privileged", "orphan-owner", "credential-age", "prefer-federated", "third-party-app", "human-use", "reuse", "env-isolation", "drift"]),
   }, ({ analyzer }) => {
     const v = view();
     const result = analyzer === "scope-drift-trimmer"
@@ -203,7 +205,8 @@ export function createServer(opts: McpOptions): McpServer {
       : analyzer === "prefer-federated" ? preferFederated(v)
       : analyzer === "third-party-app" ? thirdPartyApp(v)
       : analyzer === "human-use" ? humanUse(v)
-      : analyzer === "reuse" ? reuse(v) : drifts();
+      : analyzer === "reuse" ? reuse(v)
+      : analyzer === "env-isolation" ? envIsolation(v) : drifts();
     const counts = Object.fromEntries(severity.options.map((s) => [s, result.findings.filter((f) => f.severity === s).length]));
     return { analyzer, counts, summary: result.summary, ...("notes" in result && result.notes.length && { notes: result.notes }) };
   });

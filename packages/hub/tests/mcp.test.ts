@@ -81,7 +81,7 @@ test("findings and run_analyzer run every analyzer over the inventory", async ()
   const run = await call("run_analyzer", { analyzer: "scope-drift-trimmer" });
   assert.match(run.json.summary, /^sdt /);
   let highs = run.json.counts.high;
-  for (const analyzer of ["unvaulted-privileged", "orphan-owner", "credential-age", "prefer-federated", "third-party-app", "human-use", "reuse", "drift"]) {
+  for (const analyzer of ["unvaulted-privileged", "orphan-owner", "credential-age", "prefer-federated", "third-party-app", "human-use", "reuse", "env-isolation", "drift"]) {
     const r = await call("run_analyzer", { analyzer });
     assert.equal(r.json.analyzer, analyzer);
     highs += r.json.counts.high;

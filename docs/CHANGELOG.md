@@ -6,10 +6,18 @@
 
 ---
 
+## 2026-12-27
+
+- The demo root carries `<meta name="build">` with the commit it was deployed from; the Pages workflow fails if the stamp is missing.
+
 ## 2026-12-23
 
 - Upstream check: no code change. Queued on the roadmap: SailPoint's per-service API versions, and GitHub REST `2026-03-10` before `2022-11-28` ends on 2028-03-10.
 - Roadmap: *New tools* gains `federation-trust` (OWASP NHI6, insecure cloud deployment configurations), queued by the toolkit scout with its spec in `docs/ideas/federation-trust.md`. Idea only; no code.
+
+## 2026-12-18
+
+- *New tools* `env-isolation` (OWASP NHI8): `tools/env-isolation/` flags an identity, grant or credential that works in production and in a non-production environment. Environment from `env:<name>` tags and an `--env-map` of patterns; four rules (a non-prod identity reaching prod, an identity spanning prod and another environment, one credential in two environments, linked records in different environments); exit 3 on findings. `nhi mcp` runs it (`run_analyzer`, `list_findings`); static demo at `/env-isolation/` on the demo site.
 
 ## 2026-12-16
 
