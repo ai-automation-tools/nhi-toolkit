@@ -89,7 +89,7 @@ npm install --global @nhi-toolkit/credential-age @nhi-toolkit/orphan-owner   # a
 | `@nhi-toolkit/third-party-app` | `nhi-third-party` |
 | `@nhi-toolkit/human-use` | `nhi-human-use` |
 | `@nhi-toolkit/reuse` | `nhi-reuse` |
-| `@nhi-toolkit/env-isolation` | `nhi-env-isolation` |
+| `@nhi-toolkit/env-isolation` (on npm from the next release; until then run it from a clone) | `nhi-env-isolation` |
 | `@nhi-toolkit/drift` | `nhi-drift` |
 | `@nhi-toolkit/core` | library: schema, validator, types, mappers |
 

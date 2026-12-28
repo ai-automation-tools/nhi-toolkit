@@ -121,6 +121,43 @@
           "flip": false
         }
       ]
+    },
+    {
+      "provider": "slack",
+      "type": "bot-token",
+      "prefix": "xoxb-FAKE",
+      "checks": [
+        {
+          "window": "initial",
+          "checkedAt": "2026-06-01T09:00:05.000Z",
+          "status": "dead",
+          "flip": false
+        },
+        {
+          "window": "24h",
+          "checkedAt": "2026-06-02T09:10:00.000Z",
+          "status": "dead",
+          "flip": false
+        },
+        {
+          "window": "7d",
+          "checkedAt": "2026-06-08T09:30:00.000Z",
+          "status": "dead",
+          "flip": false
+        },
+        {
+          "window": "30d",
+          "checkedAt": "2026-07-01T09:05:00.000Z",
+          "status": "dead",
+          "flip": false
+        },
+        {
+          "window": "90d",
+          "checkedAt": "2026-08-30T09:00:00.000Z",
+          "status": "dead",
+          "flip": false
+        }
+      ]
     }
   ],
   "verdict": "flipped"

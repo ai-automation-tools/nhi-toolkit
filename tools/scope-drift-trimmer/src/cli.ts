@@ -2,12 +2,15 @@
 import { parseArgs } from "node:util";
 import { analyze, failsAt, SEVERITIES } from "./engine.ts";
 import { InventoryError } from "./inventory.ts";
-import { readInputs, writeJson } from "./io.ts";
+import { readInputs, writeJson, writeText } from "./io.ts";
+import { mergeInventories } from "./merge.ts";
+import { reviewCsv } from "./review.ts";
 import type { Severity } from "@nhi-toolkit/core";
 import { VERSION } from "./version.ts";
 
-const USAGE = `Usage: sdt analyze <inventory.json> [--out <file>] [--fail-on <severity>]
-       sdt analyze <export files or folders...> [--out <file>] [--fail-on <severity>]
+const USAGE = `Usage: sdt analyze <inventory.json> [options]
+       sdt analyze <export files or folders...> [options]
+       sdt merge <inventory.json> <inventory.json...> [options]
        sdt --version
 
   Export files are AWS CLI output (IAM Access Analyzer unused-access findings, the analyzer,
@@ -18,7 +21,12 @@ const USAGE = `Usage: sdt analyze <inventory.json> [--out <file>] [--fail-on <se
   A folder stands for every .json file in it. The export commands:
   https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-exports.html
 
+  merge combines inventories from GhostGrant, MCPFrisk, sdt and other suite tools by identity
+  id, then analyzes the result. Where two disagree, the newest data wins:
+  https://nhi-toolkit.ai-automation-tools.dev/docs/scope-drift-trimmer-analyze.html#merge-inventories
+
   --out <file>          write the inventory with scope-drift-trimmer findings added
+  --csv <file>          write an access-review CSV, one row per grant
   --fail-on <severity>  exit 1 when a finding is at or above: ${SEVERITIES.join(", ")}
 
 Exit codes: 0 ok, 1 --fail-on threshold reached, 2 bad usage or an invalid input.`;
@@ -31,6 +39,7 @@ function main(argv: string[]): number {
       allowPositionals: true,
       options: {
         out: { type: "string" },
+        csv: { type: "string" },
         "fail-on": { type: "string" },
         version: { type: "boolean", short: "v" },
         help: { type: "boolean", short: "h" },
@@ -49,7 +58,8 @@ function main(argv: string[]): number {
     console.log(USAGE);
     return 0;
   }
-  if (positionals[0] !== "analyze" || positionals.length < 2) {
+  const [command, ...paths] = positionals;
+  if ((command !== "analyze" && command !== "merge") || paths.length === 0) {
     console.error(USAGE);
     return 2;
   }
@@ -60,8 +70,11 @@ function main(argv: string[]): number {
   }
 
   let result;
+  let merged;
   try {
-    result = analyze(readInputs(positionals.slice(1)));
+    const files = readInputs(paths);
+    if (command === "merge") merged = mergeInventories(files);
+    result = analyze(merged?.file ?? files);
   } catch (e) {
     const code = (e as NodeJS.ErrnoException).code;
     if (e instanceof InventoryError || code === "ENOENT" || code === "EISDIR") {
@@ -71,8 +84,10 @@ function main(argv: string[]): number {
     throw e;
   }
   if (values.out) writeJson(values.out, result.document);
+  if (values.csv) writeText(values.csv, reviewCsv(result));
+  if (merged) console.log(merged.note);
   console.log(result.summary);
-  if (values.out) console.log(`Wrote ${values.out}`);
+  for (const file of [values.out, values.csv]) if (file) console.log(`Wrote ${file}`);
   return failOn && failsAt(result.findings, failOn as Severity) ? 1 : 0;
 }
 

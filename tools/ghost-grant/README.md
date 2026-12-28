@@ -67,7 +67,7 @@ It is a local CLI. There's no GhostGrant server, no account, and no telemetry.
 | **`ghostgrant report <agent>`** | ✅ A dated plain-text report of every check for one agent and what it found, or the same data with `--json`. [Reports](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-reports.html) |
 | **Agent Security Suite inventories** | ✅ `ghostgrant import <inventory.json>` records every retired identity in the suite's shared format; `ghostgrant export --format inventory` writes the checks back as `lastVerifiedDeadAt` and `critical` findings. Both validate against the vendored schema. [Suite inventories](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html) |
 | **AWS IAM, Okta, Google Workspace** | Slices 5 to 7 |
-| **Static demo dashboard** | ✅ `site/` renders a bundled report for a fictional agent (GitHub credentials, every window, one flip) with the CLI's own `Report` type. `npm run build` writes it to `_site/site/`, and the Pages workflow publishes it to [nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) on every push to `main`. The page links the same sample as a downloadable inventory |
+| **Static demo dashboard** | ✅ `site/` renders a bundled report for a fictional agent (GitHub and Slack credentials, every window, one flip, light or dark) with the CLI's own `Report` type. `npm run build` writes it to `_site/site/`, and the Pages workflow publishes it to [nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) on every push to `main`. The page links the same sample as a downloadable inventory |
 
 ## 🚫 What it won't do
 

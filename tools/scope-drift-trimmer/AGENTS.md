@@ -8,6 +8,7 @@ the shared stack, verify, standards, "done" and docs-site rules; this file adds 
 An access-review tool for non-human identities. `sdt analyze` reads grants exported from Entra ID, AWS
 IAM, GitHub or Okta (or a suite agent inventory), puts each grant next to the platform's own record of whether
 it was used, grades that record, and raises findings with a draft remediation a human reviews and runs.
+`sdt merge` combines suite inventories by identity id and analyzes the result; `--csv` writes a review sheet.
 Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Work queue:
 `docs/ROADMAP.md`.
 
@@ -20,6 +21,8 @@ Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. Wo
   only in `usage-not-observable` findings. An Entra app that signed in inside the window gets its
   grants marked `usageKnown: false` with the reason in evidence, because Entra records use per app,
   not per permission.
+- `src/merge.ts` takes a grant's `usageKnown` and window from one document, and any `usageKnown: false`
+  wins. Merged grants always go back through the rules; never carry this tool's old findings over as they are.
 - Evidence says what, which window, which source file. A finding without that is a bug.
 - Every rule ships with a fixture that fires it and one that doesn't, and one fixture asserts no
   `usageKnown: false` grant is ever called unused.
@@ -77,6 +80,6 @@ Refactors, tests and changes no user can notice need none.
 | Page | Covers |
 |:---|:---|
 | `docs/index.html` | The suite intro: one card per page, grouped by tool |
-| `docs/scope-drift-trimmer-analyze.html` | `sdt analyze` usage and flags, inputs, when a window ends, exit codes, the summary for the inventory, Entra, GitHub and Okta fixtures, the Cronsole template |
+| `docs/scope-drift-trimmer-analyze.html` | `sdt analyze` and `sdt merge` usage and flags, inputs, the access review CSV's columns, when a window ends, exit codes, the summary for the inventory, Entra, GitHub and Okta fixtures, the Cronsole template |
 | `docs/scope-drift-trimmer-exports.html` | The AWS CLI, Entra ID, GitHub and Okta export commands, what each needs, `exported-at.json`, each platform's window |
 | `docs/scope-drift-trimmer-rules.html` | The `usageKnown` rule, when a window ends, the four rules with severities and drafts, what the AWS, Entra, GitHub and Okta importers record |

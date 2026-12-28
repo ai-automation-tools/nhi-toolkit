@@ -34,7 +34,7 @@ reads fingerprints, never secret values.
 
 | | |
 |:---|:---|
-| Install | `npm install --global @nhi-toolkit/env-isolation` (Node 22.18+), then `nhi-env-isolation` |
+| Install | Not on npm until the next release: from a clone, `npm install && npm run build`, then `node tools/env-isolation/dist/cli.js` (Node 22.18+) |
 | Engine | [`src/engine.ts`](src/engine.ts): `analyze(inventory, envMap)` |
 | CLI | [`src/main.ts`](src/main.ts) |
 | Demo | [`demo/`](demo/): `npm run build:demo` writes `_site/index.html` |

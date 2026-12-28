@@ -20,8 +20,9 @@ export interface RuleContext {
   oktaReadOnly?: Record<string, string[]>;
 }
 
-/** A finding plus the grant ids it calls unused, kept for the no-false-unused check. */
+/** A finding plus the grant ids it is about, and those it calls unused (the no-false-unused check). */
 export interface RuleFinding extends Finding {
+  grantIds: string[];
   unusedGrantIds: string[];
 }
 
@@ -71,7 +72,7 @@ const recommendations = (identity: Identity, ctx: RuleContext) => {
   return Array.isArray(r) ? r : undefined;
 };
 
-/** Why a write/admin grant's use can't be judged, in the platform's terms. */
+/** Why a grant's use can't be judged, in the platform's terms. */
 function whyNotJudged(identity: Identity, g: Grant): string {
   if (identity.platform === "aws" && g.permission.includes("*")) return "an AWS wildcard, which last-accessed data can't narrow";
   if (g.usageKnown === true) return "no observation window stated";
@@ -125,6 +126,7 @@ function dormantPrivilegedIdentity(identity: Identity, ctx: RuleContext): RuleFi
       owner === "none" ? "Owner: none recorded." : owner === "unknown" ? "Owner: not in the source data." : "",
     ].filter(Boolean).join(" "),
     remediation: draftRemoval(identity, unused, recommendations(identity, ctx)),
+    grantIds: unused.map((g) => g.id),
     unusedGrantIds: unused.map((g) => g.id),
   });
 }
@@ -143,6 +145,7 @@ function unusedGrants(identity: Identity, ctx: RuleContext): RuleFinding[] {
           `Grant ${clean(g.id)}, ${clean(g.permission)} (${g.access}) on ${clean(g.resource)}: usageKnown true, lastUsedAt ${clean(g.lastUsedAt ?? "none recorded")}.`,
         ].join(" "),
         remediation: draftRemoval(identity, [g], recommendations(identity, ctx)),
+        grantIds: [g.id],
         unusedGrantIds: [g.id],
       }),
     );
@@ -168,6 +171,7 @@ function oktaReadOnly(identity: Identity, g: Grant, ctx: RuleContext): RuleFindi
       "This finding does not claim the grant is unused; check what the identity does before narrowing.",
     ].join(" "),
     remediation: draftNarrowing(identity, g, read),
+    grantIds: [g.id],
     unusedGrantIds: [],
   });
 }
@@ -192,6 +196,7 @@ function narrowerPermissionAvailable(identity: Identity, ctx: RuleContext): Rule
           `Usage of ${clean(g.permission)}: ${g.usageKnown === true ? "recorded by the platform but not used by this rule" : "unknown, the platform does not record it"}. This finding does not claim the grant is unused; check what the identity does before narrowing.`,
         ].join(" "),
         remediation: draftNarrowing(identity, g, entry.narrower),
+        grantIds: [g.id],
         unusedGrantIds: [],
       }),
     ];
@@ -209,8 +214,16 @@ function usageNotObservable(identity: Identity, ctx: RuleContext): RuleFinding |
       `Window: not applicable; there is no per-grant use on record for ${hidden.map((g) => `${clean(g.permission)} (${whyNotJudged(identity, g)})`).join("; ")}.`,
       "No rule judged these grants used or unused.",
     ].join(" "),
+    grantIds: hidden.map((g) => g.id),
     unusedGrantIds: [],
   });
+}
+
+/** One grant's use as the rules see it, for the review CSV. */
+export function gradeUse(identity: Identity, g: Grant, asOf: number): { use: "used" | "not used" | "not judged"; basis: string } {
+  if (!judgeable(identity, g)) return { use: "not judged", basis: whyNotJudged(identity, g) };
+  const since = asOf - g.observationDays * DAY;
+  return { use: usedSince(g.lastUsedAt, since) ? "used" : "not used", basis: `${g.observationDays} days, ${day(since)} to ${day(asOf)}` };
 }
 
 /** Every rule over one identity. `unused-grant` stays quiet when the identity is dormant. */
