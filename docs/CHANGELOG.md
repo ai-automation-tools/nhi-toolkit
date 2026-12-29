@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-28
+
+- Roadmap: queued a weekly `credential-age` review as a Cronsole template (`nhi-hub-credential-age`). Idea only; no code.
+
 ## 2026-12-27
 
 - The demo root carries `<meta name="build">` with the commit it was deployed from; the Pages workflow fails if the stamp is missing.

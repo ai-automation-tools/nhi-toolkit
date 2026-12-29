@@ -149,6 +149,10 @@ demo page and its docs-site pages. Picked before anything else.
 - [x] **New tool: `env-isolation`**: flags an identity, grant or credential that works in both production and a non-production environment, the one OWASP NHI Top 10 risk no analyzer covers (OWASP NHI8). Spec: [`docs/ideas/env-isolation.md`](ideas/env-isolation.md). — done 2026-12-18: `tools/env-isolation/` (engine, `nhi-env-isolation` CLI, four rules, tests, static demo at `/env-isolation/`), run by `nhi mcp`; listed in the hub docs on the docs site. The spec's test, demo and docs items are in; further slices need a tool routine.
 - [ ] **New tool: `federation-trust`**: flags cloud roles and apps whose OIDC or cross-account trust lets more than the intended pipeline sign in, such as a wildcard or missing subject (OWASP NHI6). Spec: [`docs/ideas/federation-trust.md`](ideas/federation-trust.md).
 
+### ⏱️ Schedule with Cronsole
+
+- [ ] **Publish a weekly `credential-age` review as a Cronsole template.** What: one template, `nhi-hub-credential-age`, in the `nhi-hub` pack: `nhi export --out <file>` from the hub's snapshots, then `node tools/credential-age/dist/cli.js <file> --json > <report>` (local files only, no source call, no secrets). Why: an IAM engineer who syncs daily would run it weekly, because a secret crosses the age limit with nothing changing in the source, so `nhi-hub-drift` never reports it. Note: the CLI exits 0 with findings, so the description says to read the report and that notify-on-failure catches only errors. Where: [`packages/hub/scripts/build-registry.ts`](../packages/hub/scripts/build-registry.ts) (widen `COMMAND_SHAPE` for exactly this command). **Done when:** the builder emits the template, its `--check` passes in CI, `https://nhi-toolkit.ai-automation-tools.dev/registry/index.json` lists it, and `packages/hub/README.md` links its [Cronsole gallery](https://cronsole.ai-automation-tools.dev/) page.
+
 ### 📣 Publish
 
 - [x] Schema v0.2 published beside v0.1 at `ai-automation-tools.dev/schemas/agent-inventory/v0.2.json` *Done 2026-12-10.*
