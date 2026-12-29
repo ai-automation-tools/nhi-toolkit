@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- The upstream check queued the move off Node 22 (end of life 2027-04-30) for CI and Pages, and added `docs/UPSTREAMS.md` rows for the npm package and the agent skill format. *Upstream*
 - The demo page has a Light/Dark switch, saved as `ghost-grant.theme` and applied before the page paints, and its footer links the GhostGrant homepage and ai-automation-tools.dev. *Demo*
 - The demo's fictional agent also held a Slack bot token, so the page shows both providers GhostGrant checks. Its downloadable inventory now says `platform: other`, as the export does for an agent with more than one provider. *Demo*
 - The demo page carries `<meta name="build">` with the commit it was deployed from: `site/index.html` holds a `__BUILD_SHA__` placeholder that the suite's Pages workflow fills in, so a stale deploy can be told from a current one. A test pins the placeholder. *Demo*
