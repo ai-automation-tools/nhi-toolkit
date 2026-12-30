@@ -230,6 +230,69 @@ test("check --live sends each stdin token to its own provider and never prints e
   }
 });
 
+// Fake on purpose: the right shape for an AWS access key ID and secret, nothing real in either.
+const AWS_ID = "AKIAFAKEFAKEFAKEFAKE";
+const AWS_SECRET = "FAKE".repeat(10);
+const AWS_MANIFEST = `agent: billing-bot
+credentials:
+  - provider: aws
+    type: access-key
+    prefix: AKIAFAKE
+    hash: ${HASH_A}
+`;
+
+test("check --live asks AWS about a key and its secret reaches no output, request or file", async () => {
+  const s = sandbox();
+  await s.exec(["decommission", s.write("m.yaml", AWS_MANIFEST)]);
+  const sent: string[] = [];
+  const answer = (body: string, status: number): typeof fetch => async (url, init) => {
+    sent.push(JSON.stringify([String(url), [...new Headers(init?.headers)], init?.body]));
+    return new Response(body, { status });
+  };
+  const readSecrets = async () => [`${AWS_ID}:${AWS_SECRET}`];
+  const dead = await s.exec(["check", "--live"], {
+    readSecrets,
+    fetch: answer("<ErrorResponse><Error><Code>InvalidClientTokenId</Code></Error></ErrorResponse>", 403),
+  });
+  assert.equal(dead.code, 0, dead.err);
+  assert.match(dead.out, /aws .*AKIAFAKE\s+dead\n/);
+  // A deactivated key switched back on is a flip.
+  const alive = await s.exec(["check", "--live"], {
+    readSecrets,
+    now: at(25),
+    fetch: answer("<GetCallerIdentityResponse><GetCallerIdentityResult></GetCallerIdentityResult></GetCallerIdentityResponse>", 200),
+  });
+  assert.equal(alive.code, 2, alive.err);
+  assert.match(alive.out, /ALERT: aws access-key AKIAFAKE was dead/);
+  assert.equal(sent.length, 2);
+  assert.match(sent[0], /20261008T120000Z/); // signed with the context's clock
+  const report = await s.exec(["report", "billing-bot", "--json"]);
+  const files = [join(s.home, "records", "billing-bot.json"), join(s.home, "alerts.log")].map((f) => readFileSync(f, "utf8"));
+  for (const text of [dead.out, dead.err, alive.out, alive.err, report.out, ...sent, ...files])
+    assert.ok(!text.includes(AWS_SECRET), "the secret access key leaked");
+});
+
+test("check --live given an incomplete AWS key says what the line needs and calls nobody", async () => {
+  const s = sandbox();
+  await s.exec(["decommission", s.write("m.yaml", AWS_MANIFEST)]);
+  const r = await s.exec(["check", "--live"], { readSecrets: async () => [AWS_ID, AWS_SECRET] });
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /aws .*AKIAFAKE\s+unknown \(an AWS key goes on one line/);
+  assert.ok(!r.out.includes(AWS_SECRET) && !r.out.includes(AWS_ID));
+});
+
+test("an AWS key line pasted into a manifest or a path is refused without echoing it", async () => {
+  const s = sandbox();
+  const line = `${AWS_ID}:${AWS_SECRET}`;
+  const r = await s.exec(["decommission", s.write("m.yaml", AWS_MANIFEST.replace("access-key", line))]);
+  assert.equal(r.code, 1);
+  assert.match(r.err, /credentials\[0\]\.type looks like a raw secret/);
+  assert.deepEqual(s.records(), []);
+  const p = await s.exec(["decommission", line]);
+  assert.equal(p.code, 1);
+  assert.ok(!(r.err + p.err).includes(AWS_SECRET));
+});
+
 test("check --live without a matching token reports unknown and calls nobody", async () => {
   const s = sandbox();
   await s.exec(["decommission", s.write("m.yaml", VALID)]);

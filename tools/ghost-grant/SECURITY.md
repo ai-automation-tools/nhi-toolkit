@@ -27,12 +27,14 @@ telemetry. The surfaces that matter most:
   must never be written to a record, a report, `alerts.log`, a log line or an error message,
   including in `--live` mode and including when a manifest is rejected.
 - **Live checks.** Tokens piped on stdin are sent only to their own provider's read-only
-  introspection endpoint (GitHub `GET /user`) and dropped when the run ends.
+  introspection endpoint (GitHub `GET /user`, Slack `auth.test`, AWS STS
+  `GetCallerIdentity`) and dropped when the run ends.
 - **Read-only, always.** Nothing in GhostGrant calls an endpoint that changes state at a
   provider. A code path that does is a bug worth reporting.
 - **False "dead".** A timeout, 5xx or rate limit must report `unknown`, never `dead`. Anything
   that makes a live credential read as dead, or lets `unknown` count toward a `clean`
-  report, is in scope.
+  report, is in scope. One known limit: AWS keys are checked against commercial AWS only, so a
+  GovCloud or China key reads as dead.
 
 Especially interested in: a secret echoed or persisted anywhere, a token sent to the wrong
 host, and a way to make a report say `clean` when a credential still works.
@@ -51,7 +53,7 @@ GhostGrant is pre-1.0. Fixes land on the latest `main`.
 ## Test fixtures
 
 Every token-shaped string in this repo is fake on purpose: `ghp_FAKE...`, `github_pat_FAKE...`,
-`xoxb-FAKE...` and the like in `tests/`, `examples/` and `site/`. They have the right prefix
+`xoxb-FAKE...`, `AKIAFAKE...` and the like in `tests/`, `examples/` and `site/`. They have the right prefix
 and the wrong checksum, so no provider would accept them. The hashes in the example manifest
 and the demo record (`sha256:aaaa...`, `sha256:1111...`) aren't hashes of anything. The
 agent names and accounts in them are made up.

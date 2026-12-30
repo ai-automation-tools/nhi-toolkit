@@ -36,8 +36,8 @@
 ---
 
 > [!WARNING]
-> **GitHub and Slack are wired up so far.** `check --live` asks GitHub and Slack; AWS,
-> Okta and Google Workspace answer `unknown` until their adapters land.
+> **GitHub, Slack and AWS IAM are wired up so far.** `check --live` asks those three; Okta
+> and Google Workspace answer `unknown` until their adapters land.
 > See the [roadmap](docs/ROADMAP.md).
 
 ## 💡 What it's for
@@ -63,10 +63,11 @@ It is a local CLI. There's no GhostGrant server, no account, and no telemetry.
 | **`ghostgrant check --mock`** | ✅ Runs every check that's due against canned responses and prints alive/dead |
 | **`ghostgrant check --live`** | ✅ GitHub: asks `GET /user` with each token you pipe in. 200 is alive, 401 is dead, a timeout, 5xx or rate limit is unknown. [Live checks](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-checks.html#live-checks) |
 | **Slack adapter** | ✅ `check --live` asks Slack's `auth.test`. `ok: true` is alive; `invalid_auth`, `token_revoked`, `token_expired` or `account_inactive` is dead; any other error, a 429, 5xx or timeout is unknown. |
+| **AWS IAM adapter** | ✅ `check --live` asks STS `GetCallerIdentity`, signed on your machine; the secret access key is never sent. A caller identity is alive; `InvalidClientTokenId` (deleted or deactivated) or `ExpiredToken` is dead; anything else is unknown. Commercial AWS only: a GovCloud or China key would read as dead. [Piping an AWS key](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-checks.html#aws-keys) |
 | **Re-check windows and flip alerts** | ✅ Each `check` runs the window that's due (at decommission, then 24h, 7d, 30d, 90d) and skips records with nothing due. Dead-to-alive prints an `ALERT` and goes to `alerts.log`. |
 | **`ghostgrant report <agent>`** | ✅ A dated plain-text report of every check for one agent and what it found, or the same data with `--json`. [Reports](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-reports.html) |
 | **Agent Security Suite inventories** | ✅ `ghostgrant import <inventory.json>` records every retired identity in the suite's shared format; `ghostgrant export --format inventory` writes the checks back as `lastVerifiedDeadAt` and `critical` findings. Both validate against the vendored schema. [Suite inventories](https://nhi-toolkit.ai-automation-tools.dev/docs/ghost-grant-inventory.html) |
-| **AWS IAM, Okta, Google Workspace** | Slices 5 to 7 |
+| **Okta, Google Workspace** | Slices 6 and 7 |
 | **Static demo dashboard** | ✅ `site/` renders a bundled report for a fictional agent (GitHub and Slack credentials, every window, one flip, light or dark) with the CLI's own `Report` type. `npm run build` writes it to `_site/site/`, and the Pages workflow publishes it to [nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/](https://nhi-toolkit-demo.ai-automation-tools.dev/ghost-grant/) on every push to `main`. The page links the same sample as a downloadable inventory |
 
 ## 🚫 What it won't do
@@ -89,7 +90,8 @@ These are out of scope on purpose, so please don't open an issue asking for them
   are authorised to test. Asking a provider whether someone else's token works isn't what
   it's for.
 - **`--live` sends each token once, to its own provider, and stores nothing.** A token you
-  pipe in goes to the one provider whose credential it matches, for that run only. It never
+  pipe in goes to the one provider whose credential it matches, for that run only. An AWS
+  secret access key isn't sent at all: it only signs the request. No token
   reaches a record, a report, a log line or an error message.
 - **Tokens never go in a manifest.** A manifest names each credential by provider, type, a
   visible prefix and a salted hash. `decommission` refuses anything that looks like a raw

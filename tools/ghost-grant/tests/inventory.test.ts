@@ -194,6 +194,36 @@ test("check --live pairs an imported credential with its token by fingerprint an
   assert.ok(!JSON.stringify(inv).includes(GH_TOKEN));
 });
 
+test("check --live pairs an imported AWS key by its access key ID or its secret's fingerprint", async () => {
+  const id = "AKIAFAKEFAKEFAKEFAKE";
+  const secret = "FAKE".repeat(10);
+  const fp = createHash("sha256").update(secret).digest("hex").slice(0, 12);
+  const s = sandbox();
+  const inv = {
+    schemaVersion: "0.1",
+    generatedAt: NOW.toISOString(),
+    producer: { name: "test", version: "0.0.0" },
+    identities: [{
+      id: "aws:user/fake", kind: "service-account", platform: "aws", displayName: "fake-user", status: "retired",
+      credentials: [id, fp].map((fingerprint, i) => ({ id: `key-${i}`, type: "access-key", fingerprint })),
+    }],
+  };
+  assert.equal((await s.exec(["import", s.write("inv.json", JSON.stringify(inv))])).code, 0);
+  let calls = 0;
+  const r = await s.exec(["check", "--live"], {
+    readSecrets: async () => ["AKIAFAKEFAKEFAKEFAK2:" + "FAK2".repeat(10), `${id}:${secret}`],
+    fetch: async (_url, init) => {
+      calls++;
+      assert.match(new Headers(init?.headers).get("authorization")!, new RegExp(`Credential=${id}/`));
+      return new Response("<Error><Code>InvalidClientTokenId</Code></Error>", { status: 403 });
+    },
+  });
+  assert.equal(r.code, 0, r.err);
+  assert.equal(calls, 2);
+  assert.equal(r.out.match(/ dead\n/g)?.length, 2);
+  assert.ok(!r.out.includes(secret));
+});
+
 test("export hands back the identities, other producers' findings and x keys unchanged", async () => {
   const s = sandbox();
   await s.exec(["import", s.write("inv.json", INVENTORY)]);

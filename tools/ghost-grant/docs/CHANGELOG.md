@@ -15,6 +15,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- `ghostgrant check --live` asks AWS about IAM access keys through STS `GetCallerIdentity`: a caller identity is alive, `InvalidClientTokenId` or `ExpiredToken` is dead, anything else (throttling and `SignatureDoesNotMatch` included) is unknown. An AWS key goes on one stdin line, `<access key ID>:<secret access key>`, then `:<session token>` if it's temporary; the secret signs the request and is never sent, and an incomplete line is unknown without a request. Imported AWS keys also pair by access key ID, which is the fingerprint the hub writes, and a manifest or inventory holding a whole key line is refused. Commercial AWS only. *Fast-follow slices*
 - The upstream check queued the move off Node 22 (end of life 2027-04-30) for CI and Pages, and added `docs/UPSTREAMS.md` rows for the npm package and the agent skill format. *Upstream*
 - The demo page has a Light/Dark switch, saved as `ghost-grant.theme` and applied before the page paints, and its footer links the GhostGrant homepage and ai-automation-tools.dev. *Demo*
 - The demo's fictional agent also held a Slack bot token, so the page shows both providers GhostGrant checks. Its downloadable inventory now says `platform: other`, as the export does for an agent with more than one provider. *Demo*

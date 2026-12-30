@@ -4,10 +4,9 @@ import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { text } from "node:stream/consumers";
-import { ADAPTERS, type Status } from "./adapters.ts";
+import { ADAPTERS, parseAwsKey, type Status } from "./adapters.ts";
 import { exportInventory, InventoryError, parseInventory, recordsFromInventory, validateInventory } from "./inventory.ts";
-import { looksLikeSecret } from "@nhi-toolkit/core";
-import { type Credential, ManifestError, parseManifest } from "./manifest.ts";
+import { type Credential, looksLikeSecret, ManifestError, parseManifest } from "./manifest.ts";
 import {
   appendAlert,
   type CheckResult,
@@ -30,7 +29,9 @@ Usage:
                                             Suite inventory (schema v0.1 or v0.2)
   ghostgrant check --mock                   Run every check that's due against canned responses
   ghostgrant check --live                   Run every check that's due, asking each provider with
-                                            tokens read from stdin (one per line)
+                                            tokens read from stdin (one per line; an AWS key is
+                                            <access key ID>:<secret access key>, then
+                                            :<session token> if it's temporary)
   ghostgrant report <agent-name>            Print every live check for one agent and what it found
                                             (--mock for the mock checks, --json for JSON)
   ghostgrant export --format inventory      Print every record as an Agent Security Suite
@@ -110,18 +111,27 @@ function decommission(path: string | undefined, ctx: Context): number {
 const label = (c: Credential) => c.prefix || c.fingerprint || c.hash;
 const sha256 = (s: string | Buffer) => createHash("sha256").update(s).digest("hex");
 
+// Whether a token is the one an inventory fingerprint names. The schema allows the start of the
+// secret's SHA-256 or the platform's own key id; for AWS that is the access key ID.
+function hasFingerprint(c: Credential, token: string): boolean {
+  const fp = c.fingerprint!;
+  const key = c.provider === "aws" ? parseAwsKey(token) : undefined;
+  return key?.id === fp || sha256(key?.secret ?? token).startsWith(fp.toLowerCase());
+}
+
 // The token for a credential is the one supplied token that starts with its prefix, or for
-// an imported credential, whose SHA-256 starts with its fingerprint. No match, or more than
-// one, leaves the credential unchecked rather than guessing.
+// an imported credential, that its fingerprint names. No match, or more than one, leaves the
+// credential unchecked rather than guessing.
 async function liveStatus(c: Credential, tokens: string[], ctx: Context): Promise<[Status, string?]> {
   const adapter = ADAPTERS[c.provider];
   if (!adapter) return ["unknown", "no live adapter for this provider yet"];
   if (!c.prefix && !c.fingerprint) return ["unknown", "no prefix or fingerprint to pair a token with"];
-  const fp = c.fingerprint?.toLowerCase();
-  const matches = tokens.filter((t) => (c.prefix ? t.startsWith(c.prefix) : sha256(t).startsWith(fp!)));
+  const matches = tokens.filter((t) => (c.prefix ? t.startsWith(c.prefix) : hasFingerprint(c, t)));
   if (matches.length === 0) return ["unknown", `no token on stdin matches this ${c.prefix ? "prefix" : "fingerprint"}`];
   if (matches.length > 1) return ["unknown", "more than one token on stdin matches this prefix"];
-  return [await adapter(matches[0], ctx.fetch)];
+  if (c.provider === "aws" && !parseAwsKey(matches[0]))
+    return ["unknown", "an AWS key goes on one line: <access key ID>:<secret access key>, then :<session token> if it's temporary"];
+  return [await adapter(matches[0], ctx.fetch, undefined, ctx.now())];
 }
 
 // Checks every credential the record's latest due window hasn't settled yet. A settled

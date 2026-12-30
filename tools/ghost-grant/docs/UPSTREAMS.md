@@ -6,9 +6,8 @@ Upstream Check** routine (`upstream/auto-*` PRs) works from this file. Keep it c
 too: a new provider adapter is a new row.
 
 GhostGrant is a local, read-only CLI plus a static demo page. It has no backend. Its only
-outbound calls are the providers' own introspection endpoints, listed below. The GitHub
-and Slack adapters exist in `src/adapters.ts` today; the AWS IAM adapter gets its row when
-it lands.
+outbound calls are the providers' own introspection endpoints, listed below. The GitHub,
+Slack and AWS IAM adapters exist in `src/adapters.ts` today.
 
 **Last checked** is filled in by the routine, and only with a date it actually read the
 source. `—` means never checked.
@@ -19,6 +18,7 @@ source. `—` means never checked.
 |:---|:---|:---|:---|:---|
 | **GitHub REST API: `GET /user`** | `GET https://api.github.com/user` with `Authorization: Bearer <token>` and `X-GitHub-Api-Version: 2026-03-10`. Also sends `Accept: application/vnd.github+json` and a `User-Agent`. Status 200 means alive, 401 means dead; any other status, a timeout or a network error is `unknown`, never dead. None of the version's breaking changes touches `GET /user`. A retired version answers `410 Gone`, which reads as `unknown` (tested), so a pinned version past its end of support stops every GitHub check from coming back clean; `2026-03-10` has no end-of-support date yet | `src/adapters.ts` | docs.github.com/en/rest/users/users#get-the-authenticated-user; docs.github.com/en/rest/about-the-rest-api/api-versions; docs.github.com/en/rest/about-the-rest-api/breaking-changes | 2026-12-29 |
 | **Slack Web API: `auth.test`** | `POST https://slack.com/api/auth.test` with `Authorization: Bearer <token>`. HTTP 200 with `ok: true` is alive; the body errors `invalid_auth`, `token_revoked`, `token_expired` and `account_inactive` are dead; any other error, a non-200 status, a timeout or a non-JSON body is `unknown`, never dead | `src/adapters.ts` (`slack`, `SLACK_DEAD`) | docs.slack.dev/reference/methods/auth.test | 2026-12-29 |
+| **AWS STS: `GetCallerIdentity`** | `POST https://sts.amazonaws.com/` with `Action=GetCallerIdentity&Version=2011-06-15`, signed with Signature Version 4 for `us-east-1`/`sts`, plus `X-Amz-Security-Token` for a temporary key. HTTP 200 with `<GetCallerIdentityResult>` is alive; HTTP 403 with `<Code>` `InvalidClientTokenId` or `ExpiredToken` (documented as `ExpiredTokenException`) is dead; anything else is `unknown`, never dead. No permission is needed and no policy can deny it. Access key IDs are `AKIA` or `ASIA` plus 16 characters, secrets 40. The global endpoint knows commercial AWS keys only | `src/adapters.ts` (`aws`, `signSts`, `AWS_DEAD`) | docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html; docs.aws.amazon.com/STS/latest/APIReference/CommonErrors.html | 2026-12-29 |
 
 ## Platform and tools
 
