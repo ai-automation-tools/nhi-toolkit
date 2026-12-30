@@ -1,4 +1,4 @@
-import { looksLikeSecret, strings } from "@nhi-toolkit/core";
+import { looksLikeSecret as coreLooksLikeSecret, strings } from "@nhi-toolkit/core";
 import { parse, YAMLParseError } from "yaml";
 
 export const PROVIDERS = ["github", "slack", "aws", "okta", "google-workspace"] as const;
@@ -20,6 +20,11 @@ export type Manifest = {
 // Thrown for anything wrong with a manifest. Messages name the field, never its value,
 // so a raw secret pasted by mistake can't leak into a terminal or a log.
 export class ManifestError extends Error {}
+
+// Core's secret shapes, plus the joined line `check --live` takes for an AWS key: core's AWS
+// shape only matches a secret access key standing alone.
+export const looksLikeSecret = (s: string): boolean =>
+  coreLooksLikeSecret(s) || /A[KS]IA[A-Z0-9]{16}:[A-Za-z0-9/+]{40}/.test(s);
 
 export const MAX_PREFIX = 12;
 const AGENT_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;

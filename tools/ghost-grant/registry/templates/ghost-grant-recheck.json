@@ -39,7 +39,7 @@
       "label": "Token variables",
       "type": "string",
       "required": true,
-      "help": "The names (not the values) of the environment variables holding the retired agent's tokens, separated by spaces, for example OLD_AGENT_GH_TOKEN OLD_AGENT_SLACK_TOKEN. Never leave it empty: printenv with no names prints every variable. A credential with no token reports unknown, never dead."
+      "help": "The names (not the values) of the environment variables holding the retired agent's tokens, separated by spaces, for example OLD_AGENT_GH_TOKEN OLD_AGENT_SLACK_TOKEN. An AWS key's variable holds <access key ID>:<secret access key>, then :<session token> if it's temporary. Never leave it empty: printenv with no names prints every variable. A credential with no token reports unknown, never dead."
     }
   ],
   "compatibleTargets": [

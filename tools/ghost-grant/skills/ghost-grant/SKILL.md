@@ -4,10 +4,10 @@ description: >-
   Verify that the credentials a retired AI agent held have actually stopped working, and
   keep verifying. GhostGrant is a local, read-only CLI: you record a YAML manifest of the
   agent's credentials (identifiers only, never secrets), then `check` asks each provider's
-  own whoami endpoint (GitHub `GET /user`, Slack `auth.test`) whether each one is dead, at
+  own whoami endpoint (GitHub `GET /user`, Slack `auth.test`, AWS `GetCallerIdentity`) whether each one is dead, at
   decommission and again at 24h, 7d, 30d and 90d, and alerts when one flips from dead back
   to alive. Use when the user says "we retired/decommissioned/shut down an agent, are its
-  tokens really dead", "check the old bot's GitHub/Slack token is revoked", "ghost
+  tokens really dead", "check the old bot's GitHub/Slack token or AWS key is revoked", "ghost
   credentials", "verify revocation", "schedule re-checks of a retired agent", "read a
   GhostGrant report or verdict", or wants to import/export an Agent Security Suite
   inventory. Defensive use only, on credentials the user owns. Source:
@@ -110,6 +110,14 @@ printenv OLD_AGENT_GH_TOKEN OLD_AGENT_SLACK_TOKEN | ghostgrant check --live
 $env:OLD_AGENT_GH_TOKEN, $env:OLD_AGENT_SLACK_TOKEN | node dist/cli.js check --live
 ```
 
+An AWS key goes on one line, its parts joined by colons: `<access key ID>:<secret access key>`,
+then `:<session token>` for a temporary (`ASIA`) key. The secret only signs the request; it is
+never sent:
+
+```bash
+printf '%s:%s\n' "$OLD_AGENT_AWS_KEY_ID" "$OLD_AGENT_AWS_SECRET" | ghostgrant check --live
+```
+
 Rules for the agent driving it:
 
 - **Never ask the user to paste a token into the chat**, and never echo, log or write one
@@ -118,8 +126,8 @@ Rules for the agent driving it:
   environment.
 - A credential with no matching token, or more than one, is `unknown` and no provider is
   called. Imported credentials pair by fingerprint instead (the token whose SHA-256 hex
-  starts with the inventory `fingerprint`).
-- Only **GitHub** and **Slack** have live adapters today. AWS, Okta and Google Workspace
+  starts with the inventory `fingerprint`, or the AWS key whose access key ID is the fingerprint).
+- Only **GitHub**, **Slack** and **AWS IAM** have live adapters today. Okta and Google Workspace
   credentials always answer `unknown` until their adapters land. Say so rather than
   reporting them as checked.
 
@@ -129,6 +137,7 @@ What each answer means:
 |:---|:---|:---|:---|
 | GitHub `GET /user` | HTTP 200 | HTTP 401 | anything else: 403/rate limit, 5xx, timeout (10 s), network error |
 | Slack `auth.test` | `ok: true` | `invalid_auth`, `token_revoked`, `token_expired`, `account_inactive` | any other error, 429, 5xx, timeout, non-JSON body |
+| AWS STS `GetCallerIdentity` | a caller identity | `InvalidClientTokenId`, `ExpiredToken` | `SignatureDoesNotMatch` (the key ID still exists; the secret is wrong), throttling, any other error, 5xx, timeout, or an incomplete key line (nothing is sent) |
 
 **`unknown` is never dead.** It does not settle a window, so the next `check` asks again,
 and it keeps a report from being `clean`.
@@ -213,6 +222,9 @@ ghostgrant export --format inventory > checked.json
 
 ## Traps
 
+- AWS keys are checked against commercial AWS only. A GovCloud or China key answers `dead` there
+  even while it works, so don't rely on GhostGrant for those. A mistyped session token also reads
+  as `dead`.
 - No record for an agent until `decommission` or `import` succeeds; `check` with no records
   prints a hint and exits 0, so a wrong `GHOSTGRANT_HOME` looks like success.
 - `check` needs exactly one of `--mock` or `--live`.

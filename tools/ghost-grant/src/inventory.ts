@@ -2,8 +2,8 @@
 // `ghostgrant import` reads one, `ghostgrant export --format inventory` writes one, and both
 // validate with core's validator. The types below stay loose: this tool only passes most
 // fields through.
-import { describeSchemaError, INVENTORY_SCHEMA, looksLikeSecret, strings, validateInventory as validate } from "@nhi-toolkit/core";
-import { PROVIDERS, type Credential, type Provider } from "./manifest.ts";
+import { describeSchemaError, INVENTORY_SCHEMA, strings, validateInventory as validate } from "@nhi-toolkit/core";
+import { looksLikeSecret, PROVIDERS, type Credential, type Provider } from "./manifest.ts";
 import type { CheckResult, DecommissionRecord } from "./records.ts";
 
 type Json = Record<string, unknown>;

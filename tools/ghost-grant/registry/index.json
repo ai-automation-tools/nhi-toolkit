@@ -21,7 +21,7 @@
         "macos"
       ],
       "path": "templates/ghost-grant-recheck.json",
-      "sha256": "fcfa93f05f04b60b12d388264a2c3214eda6f2573cf1e574ce767a8449a29561"
+      "sha256": "72c053557d76ebbeee10be1ed7ca546eec2b691678cf37109d8c1b2d0e3ab310"
     },
     {
       "id": "ghost-grant-report",
@@ -56,7 +56,7 @@
         "ghost-grant-report"
       ],
       "path": "packs/ghost-grant.json",
-      "sha256": "01b6836a984676d8d377e53c7dbbad5fd317827efebf4e75acc32ea002b93a4d"
+      "sha256": "ff92e74619adea3f3a386416d28daf6773faf3002a2189a8bbc9368be1826704"
     }
   ]
 }
