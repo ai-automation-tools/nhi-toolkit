@@ -56,8 +56,8 @@ test("aws: a line that isn't a whole key is unknown and never sent", async () =>
 // The expected signatures were computed for these exact requests with AWS's own signer
 // (@smithy/signature-v4, the one the AWS SDK for JavaScript uses).
 for (const [name, signature, line, id, session, signedHeaders] of [
-  ["a long-term key", "17ea64e63c9c65f6cc56c5e6fefc3c7ca27222b74af932024f6953417524ae2f", KEY, ID, null, "content-type;host;x-amz-date"],
-  ["a temporary key", "ec438cb81a60e966b265116ca7d2269822abbb408392112690e39797a0b0067c", TEMP, TEMP_ID, SESSION, "content-type;host;x-amz-date;x-amz-security-token"],
+  ["a long-term key", "17ea64e63c9c65f6cc56c5e6fefc3c7ca27222b74af932024f6953417524ae2f", KEY, ID, null, "content-type;host;x-amz-date"], // gitleaks:allow (signature of a fake key)
+  ["a temporary key", "ec438cb81a60e966b265116ca7d2269822abbb408392112690e39797a0b0067c", TEMP, TEMP_ID, SESSION, "content-type;host;x-amz-date;x-amz-security-token"], // gitleaks:allow (signature of a fake key)
 ] as const) {
   test(`aws: signs GetCallerIdentity as AWS's signer does, for ${name}, and never sends the secret`, async () => {
     let seen: { url: string; init: RequestInit } | undefined;
