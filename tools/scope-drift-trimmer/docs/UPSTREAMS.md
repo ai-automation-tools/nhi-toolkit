@@ -43,7 +43,7 @@ source. `—` means never checked.
 | **Org consent script** (`ai-automation-tools.dev/consent.js`) | The demo page does not load it today (`site/index.html` has no `consent.js` tag); the org site and other apps do. If a consent banner is wanted here it is a hold-path change | `site/index.html` | The org landing repo's `consent.js` | 2026-12-23 |
 | **GitHub Pages** | Pages source is a workflow (`build_type=workflow`); `_site/` is uploaded and deployed; every page path is relative, so it works under a path and on a custom domain | `.github/workflows/pages.yml` | docs.github.com/pages ; github.blog/changelog | 2026-12-23 |
 | **Cronsole Registry v1** | The template, pack and index shapes, target and parameter-type vocabulary (`select` with `options`) and the gallery URLs `#/t/<id>` and `#/collection/<pack>` that the builder writes and the README links; files are content-addressed, so they stay LF | `scripts/build-registry.ts`, `registry/`, `.github/workflows/publish-registry.yml`, `.github/workflows/registry-drift.yml` | github.com/ai-automation-tools/cronsole: `backend/src/catalog/schema.ts`, `registry-site/README.md` | 2026-12-23 |
-| **GitHub Actions** | `actions/checkout@v4`, `actions/setup-node@v4` (Node 22, npm cache), `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`; Dependabot ignores majors here, so a new major is a ROADMAP item. Latest majors read 2026-11-25: checkout v7, setup-node v7, upload-pages-artifact v5, deploy-pages v5 | `.github/workflows/ci.yml`, `.github/workflows/pages.yml`, `.github/workflows/publish-registry.yml`, `.github/workflows/registry-drift.yml` | github.com/actions/checkout/releases ; github.com/actions/setup-node/releases ; github.com/actions/upload-pages-artifact/releases ; github.com/actions/deploy-pages/releases | 2026-12-23 |
+| **GitHub Actions** | `actions/checkout@v7`, `actions/setup-node@v7` (Node 22, npm cache), `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`, each the latest major on the last-checked date; Dependabot ignores majors here, so a new major is a ROADMAP item | `.github/workflows/ci.yml`, `.github/workflows/pages.yml`, `.github/workflows/publish-registry.yml`, `.github/workflows/registry-drift.yml` | github.com/actions/checkout/releases ; github.com/actions/setup-node/releases ; github.com/actions/upload-pages-artifact/releases ; github.com/actions/deploy-pages/releases | 2026-12-29 |
 | **Node.js** | `engines.node: ">=22.18"` (the sources import each other with `.ts` extensions and run with type stripping); CI runs Node 22 on Ubuntu and Windows | `package.json`, `.github/workflows/ci.yml` | nodejs.org/en/about/previous-releases | 2026-12-23 |
 
 ## Toolchain majors
@@ -54,7 +54,7 @@ exact ranges are in `package.json`. *Latest* is the npm registry's on the *Last 
 | Upstream | Major in `package.json` | Latest | Check at | Last checked |
 |:---|:---|:---|:---|:---|
 | TypeScript | 6.0 (`~`, minor pinned) | 7.1.2 (typescript-eslint 8.77.0 allows `<6.1.0`, so 7 is blocked) | devblogs.microsoft.com/typescript | 2026-12-23 |
-| ESLint, @eslint/js | 9 | 10.17.0 / 10.0.1 (typescript-eslint allows ESLint 10; queued on the ROADMAP) | eslint.org/blog | 2026-12-23 |
+| ESLint, @eslint/js | 10 | 10.17.0 / 10.0.1 | eslint.org/blog | 2026-12-29 |
 | typescript-eslint | 8 | 8.77.0 | github.com/typescript-eslint/typescript-eslint/releases | 2026-12-23 |
 | @types/node | 22 | 26.6.12 (stays at 22 to match the Node floor) | npmjs.com/package/@types/node | 2026-12-23 |
 

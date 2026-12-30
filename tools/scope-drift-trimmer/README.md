@@ -161,6 +161,7 @@ template runs anything but `analyze` with the documented flags. On a push to `ma
 On every push to `main`, `.github/workflows/pages.yml` runs `npm run build`, stamps the page's
 `<meta name="build">` with the commit and publishes `_site/` to GitHub Pages.
 
+To add a rule or an adapter, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 Agents working this repo read [AGENTS.md](AGENTS.md) first. Security reports go through
 [SECURITY.md](SECURITY.md), not public issues.
 
