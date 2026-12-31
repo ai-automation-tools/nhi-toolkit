@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-30
+
+- Roadmap: *New tools* gains `rotation-gap` (OWASP NHI2, secret leakage), queued by the toolkit scout with its spec in `docs/ideas/rotation-gap.md`. Idea only; no code.
+
 ## 2026-12-28
 
 - Roadmap: queued a weekly `credential-age` review as a Cronsole template (`nhi-hub-credential-age`). Idea only; no code.
