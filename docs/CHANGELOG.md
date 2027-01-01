@@ -6,6 +6,10 @@
 
 ---
 
+## 2027-01-01
+
+- Docs: `docs/ideas/` has an index, linked from the docs hub.
+
 ## 2026-12-30
 
 - Roadmap: *New tools* gains `rotation-gap` (OWASP NHI2, secret leakage), queued by the toolkit scout with its spec in `docs/ideas/rotation-gap.md`. Idea only; no code.

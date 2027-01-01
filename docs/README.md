@@ -21,6 +21,7 @@
 | [**📝 CHANGELOG.md**](CHANGELOG.md) | Suite-wide changes, newest first. |
 | [**🔭 UPSTREAMS.md**](UPSTREAMS.md) | Every API, format and library the hub's connectors depend on, and where to check each. |
 | [**📦 releasing.md**](releasing.md) | How to stage and publish the `@nhi-toolkit/*` packages to npm. |
+| [**💡 ideas/**](ideas/README.md) | One spec per proposed analyzer. |
 | [**⚖️ ADR-002**](decisions/adr-002-live-inventory-hub.md) | One inventory hub with read-only live connectors; the tools become analyzers. The connector rules and definition of done. |
 
 ## 🔑 Per-analyzer docs
