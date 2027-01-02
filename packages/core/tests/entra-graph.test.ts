@@ -22,7 +22,7 @@ test("applications' credentials and federated credentials join their service pri
   const invoice = ids.find((i) => i.displayName === "svc-invoice-export")!;
   // A delegated sign-in through an app with application permissions only: a person used it.
   assert.deepEqual(ids.find((i) => i.displayName === "reports-reader")!.tags, ["interactive-use:2026-11-04"]);
-  assert.equal(invoice.tags, undefined);
+  assert.deepEqual(invoice.tags, ["oidc-trust:token.actions.githubusercontent.com|repo:example/invoices:ref:refs/heads/main"]);
   assert.deepEqual(invoice.credentials, [
     {
       id: "application/passwordCredential/c3c3c3c3-0000-4000-8000-000000000001", type: "api-key",
@@ -35,7 +35,7 @@ test("applications' credentials and federated credentials join their service pri
   assert.equal(invoice.lastUsedAt, "2026-06-01T00:00:00.000Z");
   assert.deepEqual(invoice.grants!.map((g) => [g.permission, g.access, g.usageKnown]), [["Directory.ReadWrite.All", "admin", true]]);
   const text = JSON.stringify(ids);
-  assert.doesNotMatch(text, /Xq7|secretText|"hint"|token\.actions/, "no hint, secret text or federated subject copied");
+  assert.doesNotMatch(text, /Xq7|secretText|"hint"/, "no hint or secret text copied");
 });
 
 test("an agent identity listed on both pages is one identity", () => {

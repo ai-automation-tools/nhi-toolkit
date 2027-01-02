@@ -6,6 +6,10 @@
 
 ---
 
+## 2027-01-01
+
+- *New tools* `federation-trust` (OWASP NHI6): `tools/federation-trust/` flags cloud roles and apps whose trust lets more than the intended pipeline sign in (any AWS principal, no subject, a wildcard subject, any ref, pull requests with write access; critical with an admin grant). Core's AWS mapper now records each role's trust policy and the Entra mapper each federated credential's issuer and subject, as identity tags. `nhi mcp` runs it; static demo at `/federation-trust/` on the demo site.
+
 ## 2026-12-30
 
 - Roadmap: *New tools* gains `rotation-gap` (OWASP NHI2, secret leakage), queued by the toolkit scout with its spec in `docs/ideas/rotation-gap.md`. Idea only; no code.
