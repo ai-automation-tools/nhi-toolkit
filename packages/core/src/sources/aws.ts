@@ -2,7 +2,7 @@
 // AWS CLI writes them (docs site, "Export your data"), and the role inventory: IAM's
 // GetAccountAuthorizationDetails pages (roles, their policies and the policy documents) and
 // GetRole responses (RoleLastUsed). Service-linked roles (path /aws-service-role/) belong to AWS and
-// are skipped. IAM users are read only when the folder says which have a console password
+// are skipped. Each role's trust policy becomes trust tags (trust.ts). IAM users are read only when the folder says which have a console password
 // ({ ConsoleUsers: [...] }, from GetLoginProfile): a user without one is taken as non-human, with
 // its own and its groups' policies, its active access keys (ListAccessKeys) and each key's last
 // use (GetAccessKeyLastUsed, with AccessKeyId added, since the response doesn't carry it).
@@ -23,6 +23,7 @@
 //   the trailing 400 days)
 import { InventoryError, isoTime, readJson } from "../json.ts";
 import type { AwsRecommendation, Mapper, SourceNotes } from "../mapper.ts";
+import { oidcTrustTag } from "../trust.ts";
 import type { Access, Grant, Identity, InputFile } from "../types.ts";
 
 /** The window for last-accessed data when no analyzer configuration is given. */
@@ -104,6 +105,46 @@ function policyAccess(doc: Obj | null): Access {
   return best < 0 ? "other" : RANK[best];
 }
 
+/** Condition keys that tie a public principal back to someone in particular. */
+const NARROWS = /^(aws:(principal(arn|account|orgid|orgpaths)|source(arn|account|orgid|ip|vpc|vpce))|sts:externalid)$/;
+
+/** Each condition as [operator without its set prefix and IfExists, lower-case key, values]. */
+const conditions = (s: Obj): [string, string, string[]][] =>
+  Object.entries(isObj(s.Condition) ? s.Condition : {}).flatMap(([op, keys]) =>
+    Object.entries(isObj(keys) ? keys : {}).map(([k, v]): [string, string, string[]] =>
+      [op.replace(/^For(Any|All)Values?:/, "").replace(/IfExists$/, ""), k.toLowerCase(), [v].flat().map(String)]));
+
+/** The trust tags (trust.ts) a role's trust policy gives. SAML and AWS service principals give none. */
+function trustTags(doc: Obj): string[] {
+  const tags = ["trust-read"];
+  for (const s of [doc.Statement].flat().filter(isObj)) {
+    if (s.Effect !== "Allow" || ![s.Action].flat().some((a) => /^(\*|sts:\*|sts:AssumeRole\w*)$/i.test(String(a)))) continue;
+    const principal = isObj(s.Principal) ? s.Principal : {};
+    const conds = conditions(s);
+    if (s.Principal === "*" || "NotPrincipal" in s || [principal.AWS].flat().includes("*")) {
+      const narrowed = conds.some(([op, k, v]) => !/Not|^Null$/.test(op) && NARROWS.test(k) && !v.includes("*"));
+      if (!narrowed) tags.push("trust:any-principal");
+    }
+    for (const federated of [principal.Federated].flat().filter((f): f is string => typeof f === "string")) {
+      if (federated.includes(":saml-provider/")) continue;
+      const issuer = federated.replace(/^arn:aws[\w-]*:iam::\d{12}:oidc-provider\//, "");
+      const subs = conds.filter(([, k]) => k === `${issuer.toLowerCase()}:sub`);
+      // Conditions are ANDed, so an exact match is the narrowest; values under one operator are ORed.
+      const exact = subs.find(([op]) => op === "StringEquals");
+      const like = subs.find(([op]) => op === "StringLike");
+      const [, , values] = exact ?? like ?? [];
+      if (values) tags.push(...values.map((v) => oidcTrustTag(issuer, v, !!exact)));
+      else tags.push(subs.length ? `trust-unread:${issuer}` : oidcTrustTag(issuer, ""));
+    }
+  }
+  return tags;
+}
+
+function addTrust(identity: Identity, document: unknown) {
+  const doc = policyDoc(document);
+  if (doc) identity.tags = [...new Set([...(identity.tags ?? []), ...trustTags(doc)])];
+}
+
 interface Role {
   identity: Identity;
   grants: Map<string, Grant>;
@@ -176,6 +217,7 @@ function read(files: InputFile[]) {
         const arn = d.Arn as string;
         const r = role(arn, file);
         r.identity.createdAt = isoTime(d.CreateDate, file);
+        addTrust(r.identity, d.AssumeRolePolicyDocument);
         for (const m of arr(d.AttachedManagedPolicies)) {
           const pArn = String(m.PolicyArn);
           addPolicy(r, pArn, pArn, String(m.PolicyName), policies.get(pArn) ?? null);
@@ -187,6 +229,7 @@ function read(files: InputFile[]) {
       if (!roleArn(d.Arn) || serviceLinked(d)) continue;
       const r = role(d.Arn as string, file);
       r.identity.createdAt ??= isoTime(d.CreateDate, file);
+      addTrust(r.identity, d.AssumeRolePolicyDocument);
       r.lastUsed.push(isoTime(isObj(d.RoleLastUsed) ? d.RoleLastUsed.LastUsedDate : null, file));
     } else if (kind === "finding") {
       if (o.status !== "ACTIVE" || o.resourceType !== "AWS::IAM::Role" || !roleArn(o.resource)) continue;

@@ -19,6 +19,7 @@
 import { correlationKey } from "../correlate.ts";
 import { isoTime, readJson } from "../json.ts";
 import type { Mapper, SourceNotes } from "../mapper.ts";
+import { oidcTrustTag } from "../trust.ts";
 import type { Access, Credential, Grant, Identity, InputFile } from "../types.ts";
 
 /** Entra keeps no per-permission use, so this tool judges every grant over a fixed window. */
@@ -175,13 +176,15 @@ function read(files: InputFile[], asOf: Date) {
       const thirdParty = home.size && str(sp.appOwnerOrganizationId) && !home.has(str(sp.appOwnerOrganizationId))
         ? ["third-party", `publisher:${str(sp.appOwnerOrganizationId)}`, ...(isObj(sp.verifiedPublisher) && str(sp.verifiedPublisher.verifiedPublisherId) ? ["verified-publisher"] : [])]
         : [];
-      const tags = [...thirdParty, ...interactive];
-
       const own = owner(sp);
       const app = apps.get(str(sp.appId));
       if (app) sources.add(app.file);
       const appFics = app ? fics.filter((f) => f.app === str(app.o.id)) : [];
       for (const f of appFics) sources.add(f.file);
+      // Entra compares a subject literally. A flexible credential has an expression instead of one.
+      const trusts = appFics.map(({ o: f }) => (!str(f.subject) && f.claimsMatchingExpression
+        ? `trust-unread:${str(f.issuer)}` : oidcTrustTag(str(f.issuer), str(f.subject), true)));
+      const tags = [...new Set([...thirdParty, ...interactive, ...trusts])];
       const creds = [
         ...credentials(sp, file),
         ...(app ? credentials(app.o, app.file, "application/") : []),

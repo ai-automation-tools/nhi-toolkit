@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/analyzers-10-2ea44f?style=for-the-badge" alt="Analyzers: 10">
+  <img src="https://img.shields.io/badge/analyzers-11-2ea44f?style=for-the-badge" alt="Analyzers: 11">
   <img src="https://img.shields.io/badge/sources-18-2ea44f?style=for-the-badge" alt="Sources: 18">
   <a href="https://nhi-toolkit-demo.ai-automation-tools.dev/"><img src="https://img.shields.io/badge/demos-live-2ea44f?style=for-the-badge" alt="Live demos"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
@@ -59,6 +59,7 @@ real tenant or appliance.
 | 🧑‍💻 [**Human Use**](tools/human-use/) | Which non-human identities do people sign in through? | `nhi-human-use` | [README](tools/human-use/README.md) |
 | 🔁 [**Reuse**](tools/reuse/) | Which secrets and vaulted accounts serve more than one workload? | `nhi-reuse` | [README](tools/reuse/README.md) |
 | 🌍 [**Env Isolation**](tools/env-isolation/) | Which identities, grants and credentials work in production and in a non-production environment? | `nhi-env-isolation` | [README](tools/env-isolation/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/env-isolation/) |
+| 🤝 [**Federation Trust**](tools/federation-trust/) | Which cloud roles and apps trust more than the intended pipeline? | `nhi-federation-trust` | [README](tools/federation-trust/README.md) · [demo](https://nhi-toolkit-demo.ai-automation-tools.dev/federation-trust/) |
 | 📈 [**Drift**](tools/drift/) | What access did an identity gain since the last sync? | `nhi-drift` | [README](tools/drift/README.md) |
 
 They share the Agent Security Suite's [inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.2.json),
@@ -90,6 +91,7 @@ npm install --global @nhi-toolkit/credential-age @nhi-toolkit/orphan-owner   # a
 | `@nhi-toolkit/human-use` | `nhi-human-use` |
 | `@nhi-toolkit/reuse` | `nhi-reuse` |
 | `@nhi-toolkit/env-isolation` (on npm from the next release; until then run it from a clone) | `nhi-env-isolation` |
+| `@nhi-toolkit/federation-trust` (on npm from the next release; until then run it from a clone) | `nhi-federation-trust` |
 | `@nhi-toolkit/drift` | `nhi-drift` |
 | `@nhi-toolkit/core` | library: schema, validator, types, mappers |
 
